@@ -1,0 +1,210 @@
+/* ============================================================
+   PEYVAND Public Pages — Landing (PG-01) & Auth (PG-02)
+   ============================================================ */
+
+.pv-public-header {
+  background: var(--pv-surface);
+  border-bottom: 1px solid var(--pv-border);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.pv-public-nav {
+  max-width: var(--pv-container-max);
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pv-public-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pv-public-brand img {
+  width: 42px;
+  height: 42px;
+}
+
+.pv-hero {
+  background: linear-gradient(135deg, #0F3D5E 0%, #144B73 60%, #1A5C8A 100%);
+  color: #FFFFFF;
+  padding: 4.5rem 1.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.pv-hero-inner {
+  max-width: var(--pv-container-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.pv-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(243, 168, 51, 0.18);
+  border: 1px solid rgba(243, 168, 51, 0.45);
+  color: #FDE68A;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--pv-radius-pill);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 1.1rem;
+}
+
+.pv-hero h1 {
+  color: #FFFFFF;
+  font-size: 2.2rem;
+  line-height: 1.35;
+  margin-bottom: 1rem;
+}
+
+.pv-hero p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.02rem;
+  line-height: 1.8;
+  margin-bottom: 1.75rem;
+}
+
+.pv-hero-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--pv-radius-xl);
+  padding: 1.5rem;
+  backdrop-filter: blur(8px);
+}
+
+.pv-cycle-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+.pv-cycle-step:last-child {
+  border-bottom: none;
+}
+
+.pv-cycle-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pv-accent);
+  color: var(--pv-primary-dark);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pv-section {
+  max-width: var(--pv-container-max);
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem;
+}
+
+.pv-section-head {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 2.25rem;
+}
+
+.pv-feature-card {
+  background: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--pv-shadow-xs);
+  transition: transform var(--pv-transition), border-color var(--pv-transition);
+}
+
+.pv-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pv-primary-border);
+}
+
+.pv-feature-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-primary-soft);
+  color: var(--pv-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+
+/* Auth Page Layout */
+.pv-auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #EBF3F9 0%, #F8FAFC 55%);
+}
+
+.pv-auth-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.pv-auth-box {
+  width: 100%;
+  max-width: 480px;
+  background: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-radius-xl);
+  box-shadow: var(--pv-shadow-md);
+  overflow: hidden;
+}
+
+.pv-auth-banner {
+  background: var(--pv-primary);
+  color: #FFFFFF;
+  padding: 1.6rem 1.5rem;
+  text-align: center;
+}
+
+.pv-auth-banner img {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.65rem;
+}
+
+.pv-auth-body {
+  padding: 1.5rem;
+}
+
+.pv-demo-box {
+  background: var(--pv-gold-soft);
+  border: 1px solid #F3D9A4;
+  border-radius: var(--pv-radius-md);
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 900px) {
+  .pv-hero-inner {
+    grid-template-columns: 1fr;
+  }
+  .pv-hero h1 {
+    font-size: 1.7rem;
+  }
+}

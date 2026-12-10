@@ -1,0 +1,146 @@
+/**
+ * PEYVAND Centralized PermissionService & AccessControl (FR-02, NFR-02)
+ * Enforces BR-01, BR-03, BR-04, BR-05, BR-11, BR-12 consistently across the Frontend.
+ * Note: UI-level access control only; server-side authorization is mandatory in Phase 3.
+ */
+
+import { ROLES, resolvePath } from '../config/constants.js';
+import { DataRepository } from './storage.js';
+import { SessionService } from './session.js';
+
+export const PermissionService = {
+  isAdmin(user) {
+    return Boolean(user && user.role === ROLES.ADMIN);
+  },
+
+  isResearcher(user) {
+    return Boolean(user && user.role === ROLES.USER);
+  },
+
+  isPaperOwner(user, paper) {
+    return Boolean(user && paper && Number(paper.owner_id) === Number(user.id));
+  },
+
+  hasActiveShare(user, paperId) {
+    if (!user || !paperId) return false;
+    const shares = DataRepository.getAll('shares');
+    return shares.some(
+      (s) =>
+        Number(s.paper_id) === Number(paperId) &&
+        Number(s.recipient_id) === Number(user.id) &&
+        !s.is_revoked
+    );
+  },
+
+  /**
+   * BR-01 & BR-03: Owner, active share recipient, or Admin (for moderation overview)
+   */
+  canViewPaper(user, paper) {
+    if (!user || !paper) return false;
+    if (this.isAdmin(user)) return true;
+    if (this.isPaperOwner(user, paper)) return true;
+    return this.hasActiveShare(user, paper.id);
+  },
+
+  /**
+   * BR-05, BR-11, BR-12: Strictly Paper Owner ONLY (Recipient and Admin CANNOT edit scientific content)
+   */
+  canEditPaper(user, paper) {
+    return this.isPaperOwner(user, paper);
+  },
+
+  /**
+   * BR-10, BR-11, BR-12: Paper Owner OR Admin (moderation of violating content)
+   */
+  canDeletePaper(user, paper) {
+    if (!user || !paper) return false;
+    return this.isPaperOwner(user, paper) || this.isAdmin(user);
+  },
+
+  /**
+   * BR-05, BR-11, BR-12: Strictly Paper Owner ONLY
+   */
+  canManageSummary(user, paper) {
+    return this.isPaperOwner(user, paper);
+  },
+
+  /**
+   * BR-05, BR-06: Strictly Paper Owner ONLY (Recipients CANNOT re-share with 3rd parties)
+   */
+  canSharePaper(user, paper) {
+    return this.isPaperOwner(user, paper);
+  },
+
+  /**
+   * BR-04 & BR-12: Absolute privacy of personal notes — ONLY the author can view/edit/delete
+   * Neither Paper Owner, nor other Recipients, nor System Admin can view another user's private notes!
+   */
+  canAccessPrivateNote(user, note) {
+    return Boolean(user && note && Number(note.user_id) === Number(user.id));
+  },
+
+  /**
+   * FR-12 & FR-16: Owner or Active Share Recipient
+   */
+  canCommentOnPaper(user, paper) {
+    if (!user || !paper || this.isAdmin(user)) return false;
+    return this.isPaperOwner(user, paper) || this.hasActiveShare(user, paper.id);
+  },
+
+  /**
+   * BR-11: Only comment author can edit text
+   */
+  canEditComment(user, comment) {
+    return Boolean(user && comment && Number(comment.user_id) === Number(user.id));
+  },
+
+  /**
+   * BR-11: Comment author OR Paper Owner OR Admin can delete comment
+   */
+  canDeleteComment(user, comment, paper) {
+    if (!user || !comment) return false;
+    if (Number(comment.user_id) === Number(user.id)) return true;
+    if (paper && this.isPaperOwner(user, paper)) return true;
+    if (this.isAdmin(user)) return true;
+    return false;
+  },
+
+  /**
+   * Contextual role label for a specific paper
+   */
+  getPaperRoleLabel(user, paper) {
+    if (!user || !paper) return '';
+    if (this.isPaperOwner(user, paper)) return 'صاحب مقاله';
+    if (this.hasActiveShare(user, paper.id)) return 'گیرنده اشتراک (فقط خواندنی + نظر)';
+    if (this.isAdmin(user)) return 'ناظر سامانه (ادمین)';
+    return 'بدون دسترسی';
+  }
+};
+
+export const AccessControl = {
+  /**
+   * Guard executed at page startup.
+   * @param {string|string[]|null} allowedRoles - null (any logged-in user), 'USER', 'ADMIN', or ['USER','ADMIN']
+   */
+  requireAuth(allowedRoles = null) {
+    const user = SessionService.getCurrentUser();
+    if (!user) {
+      const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = resolvePath(`pages/public/auth.html?next=${returnUrl}`);
+      return null;
+    }
+
+    if (allowedRoles) {
+      const list = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
+      if (!list.includes(user.role)) {
+        window.location.href = resolvePath('pages/public/403.html');
+        return null;
+      }
+    }
+    return user;
+  },
+
+  denyWith403() {
+    window.location.href = resolvePath('pages/public/403.html');
+  }
+};
