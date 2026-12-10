@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "full_name": "سارا احمدی",
+    "email": "sara.ahmadi@peyvand.edu.ir",
+    "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
+    "role": "USER",
+    "is_active": true,
+    "created_at": "2026-09-12T08:30:00Z"
+  },
+  {
+    "id": 2,
+    "full_name": "علی رضایی",
+    "email": "ali.rezaei@peyvand.edu.ir",
+    "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
+    "role": "USER",
+    "is_active": true,
+    "created_at": "2026-09-14T10:15:00Z"
+  },
+  {
+    "id": 3,
+    "full_name": "دکتر مریم حسینی",
+    "email": "m.hosseini@peyvand.edu.ir",
+    "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
+    "role": "USER",
+    "is_active": true,
+    "created_at": "2026-09-10T07:45:00Z"
+  },
+  {
+    "id": 4,
+    "full_name": "نیما کریمی",
+    "email": "nima.karimi@peyvand.edu.ir",
+    "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
+    "role": "USER",
+    "is_active": false,
+    "created_at": "2026-09-18T14:20:00Z"
+  },
+  {
+    "id": 5,
+    "full_name": "مدیر سامانه پیوند",
+    "email": "admin@peyvand.edu.ir",
+    "password_hash": "sha256$c21ac72c6bd6ebf6b453e77083f9bac4f549b075b93f6272c51472a86650b46f",
+    "role": "ADMIN",
+    "is_active": true,
+    "created_at": "2026-09-01T08:00:00Z"
+  }
+]

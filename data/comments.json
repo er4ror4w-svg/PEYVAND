@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "paper_id": 101,
+    "user_id": 2,
+    "comment_text": "خلاصه بسیار دقیق و شفافی نوشته‌اید. اشاره به حذف کامل RNN و مزایای موازی‌سازی نقطه قوت اصلی این تحلیل است.",
+    "rating": 5,
+    "target_section": null,
+    "created_at": "2026-10-15T13:20:00Z",
+    "updated_at": null
+  },
+  {
+    "id": 2,
+    "paper_id": 101,
+    "user_id": 3,
+    "comment_text": "در بخش روش‌شناسی، خوب است نقش Masking در رمزگشا (Decoder) برای جلوگیری از نشت اطلاعات آینده نیز به‌طور خلاصه توضیح داده شود.",
+    "rating": 4,
+    "target_section": "روش‌شناسی (Methodology)",
+    "created_at": "2026-11-21T10:15:00Z",
+    "updated_at": null
+  },
+  {
+    "id": 3,
+    "paper_id": 101,
+    "user_id": 1,
+    "comment_text": "ممنون استاد گرامی؛ توضیح مکانیزم Masked Multi-Head Attention را به اسلاید ضمیمه اضافه خواهم کرد.",
+    "rating": null,
+    "target_section": "روش‌شناسی (Methodology)",
+    "created_at": "2026-11-21T14:40:00Z",
+    "updated_at": null
+  },
+  {
+    "id": 4,
+    "paper_id": 105,
+    "user_id": 1,
+    "comment_text": "در بخش نتایج و ارزیابی، آمار مقایسه نرخ خطا پیش و پس از اعمال middleware کنترل دسترسی بسیار گویاست.",
+    "rating": 5,
+    "target_section": "نتایج و ارزیابی (Results)",
+    "created_at": "2026-10-21T09:50:00Z",
+    "updated_at": null
+  },
+  {
+    "id": 5,
+    "paper_id": 108,
+    "user_id": 1,
+    "comment_text": "مرجع بسیار مفیدی برای طراحی جداول واسط در فاز پایگاه داده است.",
+    "rating": 5,
+    "target_section": "چکیده (Abstract)",
+    "created_at": "2026-11-24T17:05:00Z",
+    "updated_at": null
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "name": "هوش مصنوعی و یادگیری ماشین",
+    "slug": "ai-machine-learning",
+    "description": "مقالات حوزه یادگیری عمیق، شبکه‌های عصبی، یادگیری تقویتی و استدلال هوشمند.",
+    "is_active": true,
+    "created_by": 5,
+    "created_at": "2026-09-02T09:00:00Z"
+  },
+  {
+    "id": 2,
+    "name": "پردازش زبان طبیعی",
+    "slug": "natural-language-processing",
+    "description": "مدل‌های زبانی بزرگ، معماری ترنسفورمر، ترجمه ماشینی و تحلیل متن.",
+    "is_active": true,
+    "created_by": 5,
+    "created_at": "2026-09-02T09:05:00Z"
+  },
+  {
+    "id": 3,
+    "name": "مهندسی نرم‌افزار و معماری وب",
+    "slug": "software-web-architecture",
+    "description": "معماری‌های ماژولار، طراحی API، آزمون نرم‌افزار و مهندسی سیستم‌های وب.",
+    "is_active": true,
+    "created_by": 5,
+    "created_at": "2026-09-02T09:10:00Z"
+  },
+  {
+    "id": 4,
+    "name": "امنیت اطلاعات و شبکه‌ها",
+    "slug": "security-networks",
+    "description": "رمزنگاری، امنیت وب، کنترل دسترسی، احراز هویت و پروتکل‌های شبکه.",
+    "is_active": true,
+    "created_by": 5,
+    "created_at": "2026-09-02T09:15:00Z"
+  },
+  {
+    "id": 5,
+    "name": "تحلیل داده و کلان‌داده",
+    "slug": "data-analytics-big-data",
+    "description": "داده‌کاوی، پایگاه‌های داده تحلیلی، مصورسازی داده و یادگیری آماری.",
+    "is_active": true,
+    "created_by": 5,
+    "created_at": "2026-09-02T09:20:00Z"
+  },
+  {
+    "id": 6,
+    "name": "تعامل انسان و کامپیوتر",
+    "slug": "human-computer-interaction",
+    "description": "طراحی تجربه کاربری، دسترس‌پذیری رابط کاربری و ارزیابی کاربردپذیری.",
+    "is_active": true,
+    "created_by": 5,
+    "created_at": "2026-09-02T09:25:00Z"
+  },
+  {
+    "id": 7,
+    "name": "محاسبات کوانتومی (بایگانی)",
+    "slug": "quantum-computing-archived",
+    "description": "دسته‌بندی غیرفعال‌شده جهت آزمایش قوانین کسب‌وکار مرتبط با دسته‌بندی‌های غیرفعال.",
+    "is_active": false,
+    "created_by": 5,
+    "created_at": "2026-09-03T11:00:00Z"
+  }
+]

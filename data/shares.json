@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "paper_id": 101,
+    "owner_id": 1,
+    "recipient_id": 2,
+    "permission": "VIEW_AND_COMMENT",
+    "is_revoked": false,
+    "shared_at": "2026-10-12T10:00:00Z",
+    "revoked_at": null
+  },
+  {
+    "id": 2,
+    "paper_id": 101,
+    "owner_id": 1,
+    "recipient_id": 3,
+    "permission": "VIEW_AND_COMMENT",
+    "is_revoked": false,
+    "shared_at": "2026-11-19T09:00:00Z",
+    "revoked_at": null
+  },
+  {
+    "id": 3,
+    "paper_id": 105,
+    "owner_id": 2,
+    "recipient_id": 1,
+    "permission": "VIEW_AND_COMMENT",
+    "is_revoked": false,
+    "shared_at": "2026-10-17T14:00:00Z",
+    "revoked_at": null
+  },
+  {
+    "id": 4,
+    "paper_id": 102,
+    "owner_id": 1,
+    "recipient_id": 2,
+    "permission": "VIEW_AND_COMMENT",
+    "is_revoked": true,
+    "shared_at": "2026-10-09T09:00:00Z",
+    "revoked_at": "2026-10-25T16:40:00Z"
+  },
+  {
+    "id": 5,
+    "paper_id": 108,
+    "owner_id": 3,
+    "recipient_id": 1,
+    "permission": "VIEW_AND_COMMENT",
+    "is_revoked": false,
+    "shared_at": "2026-11-23T08:30:00Z",
+    "revoked_at": null
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "paper_id": 101,
+    "summary_id": 1,
+    "file_name": "transformer-architecture-slides.pptx",
+    "stored_path": "storage/attachments/transformer-architecture-slides.pptx",
+    "mime_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "file_size_kb": 1240,
+    "uploaded_at": "2026-10-05T18:15:00Z"
+  },
+  {
+    "id": 2,
+    "paper_id": 101,
+    "summary_id": 1,
+    "file_name": "scaled-dot-product-diagram.png",
+    "stored_path": "storage/attachments/scaled-dot-product-diagram.png",
+    "mime_type": "image/png",
+    "file_size_kb": 380,
+    "uploaded_at": "2026-10-05T18:20:00Z"
+  },
+  {
+    "id": 3,
+    "paper_id": 105,
+    "summary_id": 3,
+    "file_name": "owasp-api-checklist.docx",
+    "stored_path": "storage/attachments/owasp-api-checklist.docx",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "file_size_kb": 520,
+    "uploaded_at": "2026-10-16T19:20:00Z"
+  },
+  {
+    "id": 4,
+    "paper_id": 108,
+    "summary_id": 5,
+    "file_name": "erd-normalization-notes.pdf",
+    "stored_path": "storage/attachments/erd-normalization-notes.pdf",
+    "mime_type": "application/pdf",
+    "file_size_kb": 890,
+    "uploaded_at": "2026-11-22T11:15:00Z"
+  }
+]

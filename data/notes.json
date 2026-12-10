@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "paper_id": 101,
+    "user_id": 1,
+    "note_body": "فرمول تقسیم بر جذر d_k در بخش ۳.۲ بسیار مهم است؛ باید برای ارائه هفته آینده یک مثال عددی ساده از آن آماده کنم.",
+    "page_ref": "صفحه ۴",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-03T11:00:00Z",
+    "updated_at": "2026-10-03T11:00:00Z"
+  },
+  {
+    "id": 2,
+    "paper_id": 101,
+    "user_id": 1,
+    "note_body": "مقایسه پیچیدگی لایه Self-Attention با RNN در جدول ۱ را در بخش پیشینه پایان‌نامه نقل‌قول کنم.",
+    "page_ref": "صفحه ۶",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-04T16:30:00Z",
+    "updated_at": "2026-10-04T16:30:00Z"
+  },
+  {
+    "id": 3,
+    "paper_id": 101,
+    "user_id": 2,
+    "note_body": "یادداشت خصوصی علی: پیاده‌سازی Positional Encoding با توابع سینوسی و کسینوسی را در PyTorch بررسی کنم.",
+    "page_ref": "صفحه ۶",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-16T10:15:00Z",
+    "updated_at": "2026-10-16T10:15:00Z"
+  },
+  {
+    "id": 4,
+    "paper_id": 105,
+    "user_id": 1,
+    "note_body": "نکته خصوصی سارا: بخش کنترل دسترسی سطح شیء این مقاله مستقیماً با الگوی BR-01 در پروژه پیوند تطابق دارد.",
+    "page_ref": "صفحه ۹",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-20T18:00:00Z",
+    "updated_at": "2026-10-20T18:00:00Z"
+  }
+]

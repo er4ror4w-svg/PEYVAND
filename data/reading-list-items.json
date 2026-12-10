@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "reading_list_id": 1,
+    "paper_id": 101,
+    "added_at": "2026-10-01T10:00:00Z",
+    "display_order": 1
+  },
+  {
+    "id": 2,
+    "reading_list_id": 1,
+    "paper_id": 103,
+    "added_at": "2026-10-15T16:10:00Z",
+    "display_order": 2
+  },
+  {
+    "id": 3,
+    "reading_list_id": 1,
+    "paper_id": 105,
+    "added_at": "2026-10-18T09:00:00Z",
+    "display_order": 3
+  },
+  {
+    "id": 4,
+    "reading_list_id": 2,
+    "paper_id": 101,
+    "added_at": "2026-10-06T14:00:00Z",
+    "display_order": 1
+  },
+  {
+    "id": 5,
+    "reading_list_id": 2,
+    "paper_id": 102,
+    "added_at": "2026-10-08T11:30:00Z",
+    "display_order": 2
+  },
+  {
+    "id": 6,
+    "reading_list_id": 3,
+    "paper_id": 105,
+    "added_at": "2026-10-12T08:30:00Z",
+    "display_order": 1
+  },
+  {
+    "id": 7,
+    "reading_list_id": 3,
+    "paper_id": 101,
+    "added_at": "2026-10-14T11:00:00Z",
+    "display_order": 2
+  },
+  {
+    "id": 8,
+    "reading_list_id": 4,
+    "paper_id": 108,
+    "added_at": "2026-11-18T09:15:00Z",
+    "display_order": 1
+  },
+  {
+    "id": 9,
+    "reading_list_id": 4,
+    "paper_id": 101,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 2
+  }
+]

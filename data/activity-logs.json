@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "action": "PAPER_CREATED",
+    "entity_type": "Paper",
+    "entity_id": 101,
+    "description": "ثبت مقاله «Attention Is All You Need»",
+    "created_at": "2026-10-01T09:30:00Z"
+  },
+  {
+    "id": 2,
+    "user_id": 1,
+    "action": "STATUS_UPDATED",
+    "entity_type": "UserPaperStatus",
+    "entity_id": 1,
+    "description": "تغییر وضعیت مطالعه «Attention Is All You Need» به تمام‌شده",
+    "created_at": "2026-10-05T18:00:00Z"
+  },
+  {
+    "id": 3,
+    "user_id": 1,
+    "action": "PAPER_SHARED",
+    "entity_type": "PaperShare",
+    "entity_id": 1,
+    "description": "اشتراک‌گذاری «Attention Is All You Need» با علی رضایی",
+    "created_at": "2026-10-12T10:00:00Z"
+  },
+  {
+    "id": 4,
+    "user_id": 2,
+    "action": "COMMENT_ADDED",
+    "entity_type": "Comment",
+    "entity_id": 1,
+    "description": "ثبت نظر کلی روی مقاله «Attention Is All You Need»",
+    "created_at": "2026-10-15T13:20:00Z"
+  },
+  {
+    "id": 5,
+    "user_id": 2,
+    "action": "PAPER_SHARED",
+    "entity_type": "PaperShare",
+    "entity_id": 3,
+    "description": "اشتراک‌گذاری مقاله OWASP با سارا احمدی",
+    "created_at": "2026-10-17T14:00:00Z"
+  },
+  {
+    "id": 6,
+    "user_id": 3,
+    "action": "COMMENT_ADDED",
+    "entity_type": "Comment",
+    "entity_id": 2,
+    "description": "ثبت نظر بخشی (روش‌شناسی) روی «Attention Is All You Need»",
+    "created_at": "2026-11-21T10:15:00Z"
+  }
+]
