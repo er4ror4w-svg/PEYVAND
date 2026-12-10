@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./css/main.css">
   <link rel="stylesheet" href="./css/pages/landing.css">
 </head>
-<body>
+<body data-page="landing">
   <!-- Sticky Navigation -->
   <nav class="pv-landing-nav" aria-label="Main navigation">
     <div class="pv-landing-nav-inner">
@@ -183,52 +183,7 @@
     </div>
   </footer>
 
-  <script type="module">
-    import { StorageService } from './js/core/storage.js';
-    import { AuthService } from './js/services/authService.js';
-    import { ThemeService } from './js/core/theme.js';
-    import { I18n } from './js/core/i18n.js';
-    import { Toast } from './js/components/ui.js';
-    import { ROLES } from './js/config/constants.js';
-
-    ThemeService.init();
-    I18n.init();
-
-    const themeBtn = document.getElementById('landing-theme-toggle');
-    const langBtn = document.getElementById('landing-lang-toggle');
-
-    const syncButtons = () => {
-      themeBtn.textContent = ThemeService.isDark() ? '☀️' : '🌙';
-      langBtn.textContent = I18n.t('lang_toggle_label');
-    };
-    syncButtons();
-
-    themeBtn.addEventListener('click', () => {
-      const next = ThemeService.toggle();
-      syncButtons();
-      Toast.info(I18n.t(next === 'dark' ? 'toast_theme_dark' : 'toast_theme_light'));
-    });
-
-    langBtn.addEventListener('click', () => {
-      I18n.toggle();
-      syncButtons();
-      Toast.info(I18n.t('toast_lang_changed'));
-    });
-
-    await StorageService.init();
-
-    document.querySelectorAll('[data-demo-login]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const res = AuthService.login(btn.dataset.demoLogin, btn.dataset.demoPw);
-        if (!res.ok) {
-          Toast.error(res.error);
-          return;
-        }
-        window.location.href = res.user.role === ROLES.ADMIN
-          ? './pages/admin/dashboard.html'
-          : './pages/researcher/dashboard.html';
-      });
-    });
-  </script>
+  <script src="./js/dist/seed-data.js"></script>
+  <script src="./js/dist/peyvand-app.js"></script>
 </body>
 </html>

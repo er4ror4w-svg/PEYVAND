@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../../assets/logos/peyvand-logo.svg">
   <link rel="stylesheet" href="../../css/main.css">
 </head>
-<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:var(--pv-bg);">
+<body data-page="error" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:var(--pv-bg);">
   <div class="pv-card" style="max-width:480px;width:100%;text-align:center;">
     <div class="pv-card-body" style="padding:2.2rem 1.5rem;">
       <div style="font-size:3rem;margin-bottom:0.5rem;">🚫</div>
@@ -19,11 +19,8 @@
       </div>
     </div>
   </div>
-  <script type="module">
-    import { ThemeService } from '../../js/core/theme.js';
-    import { I18n } from '../../js/core/i18n.js';
-    ThemeService.init();
-    I18n.init();
-  </script>
+
+  <script src="../../js/dist/seed-data.js"></script>
+  <script src="../../js/dist/peyvand-app.js"></script>
 </body>
 </html>

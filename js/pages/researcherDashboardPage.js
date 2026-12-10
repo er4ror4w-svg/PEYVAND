@@ -205,8 +205,36 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       }
     }
 
+
+    // Shared With Me List
+    const sharedEl = document.getElementById('dash-shared-list');
+    if (sharedEl) {
+      if (sharedWithMe.length === 0) {
+        sharedEl.innerHTML = renderEmptyState({
+          icon: '🤝',
+          title: I18n.pick('هنوز مقاله‌ای با شما به اشتراک گذاشته نشده است', 'No papers shared with you yet'),
+          description: I18n.pick('مقالات اشتراکی سایر پژوهشگران و استاد راهنما در این بخش نمایش داده می‌شوند.', 'Papers shared by peers or advisors will appear here.')
+        });
+      } else {
+        sharedEl.innerHTML = sharedWithMe
+          .slice(0, 5)
+          .map(
+            (item) => `
+            <div style="padding:0.65rem 0;border-bottom:1px solid var(--pv-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+              <div style="min-width:0;">
+                <a href="./paper-detail.html?id=${item.paper.id}" class="fw-bold text-sm">${escapeHtml(item.paper.title)}</a>
+                <div class="text-xs text-muted">${escapeHtml(I18n.pick('اشتراک از:', 'Shared by:'))} ${escapeHtml(item.ownerName)}</div>
+              </div>
+              <a href="./paper-detail.html?id=${item.paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.pick('مشاهده', 'View'))}</a>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
     // Recent Activity Feed
-    const actEl = document.getElementById('dash-activity-feed');
+    const actEl = document.getElementById('dash-timeline');
     if (actEl) {
       const myLogs = DataRepository.getAll('activityLogs')
         .filter((l) => l.user_id === user.id)
@@ -225,7 +253,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
               .map(
                 (n) => `
               <div class="pv-note-item mb-2 text-xs">
-                <div>${escapeHtml(n.content.slice(0, 110))}${n.content.length > 110 ? '...' : ''}</div>
+                <div>${escapeHtml(String(n.note_body || '').slice(0, 110))}${String(n.note_body || '').length > 110 ? '...' : ''}</div>
               </div>
             `
               )

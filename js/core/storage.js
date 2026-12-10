@@ -62,16 +62,31 @@ export const StorageService = {
       seededAt: new Date().toISOString()
     };
 
-    await Promise.all(
-      SEED_ENTITIES.map(async ({ key, file }) => {
-        const url = resolvePath(`data/${file}`);
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`خطا در بارگذاری فایل داده اولیه: ${file} (${res.status})`);
-        }
-        db[key] = await res.json();
-      })
-    );
+    const isFileProtocol = typeof window !== 'undefined' && window.location && window.location.protocol === 'file:';
+    const embeddedSeed = typeof window !== 'undefined' && window.__PEYVAND_SEED_DATA__ ? window.__PEYVAND_SEED_DATA__ : null;
+
+    if (isFileProtocol && embeddedSeed) {
+      SEED_ENTITIES.forEach(({ key }) => {
+        db[key] = JSON.parse(JSON.stringify(embeddedSeed[key] || []));
+      });
+    } else {
+      await Promise.all(
+        SEED_ENTITIES.map(async ({ key, file }) => {
+          try {
+            const url = resolvePath(`data/${file}`);
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            db[key] = await res.json();
+          } catch (err) {
+            if (embeddedSeed && embeddedSeed[key]) {
+              db[key] = JSON.parse(JSON.stringify(embeddedSeed[key]));
+            } else {
+              throw new Error(`خطا در بارگذاری فایل داده اولیه: ${file} (${err.message})`);
+            }
+          }
+        })
+      );
+    }
 
     memoryDb = db;
     writeRawStorage(db);

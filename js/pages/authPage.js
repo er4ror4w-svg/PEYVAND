@@ -14,6 +14,7 @@ import { ROLES, resolvePath } from '../config/constants.js';
 import { getQueryParam } from '../utils/helpers.js';
 import { clearFormErrors, showFieldError, isValidEmail, isValidPassword } from '../utils/validation.js';
 
+(async function init() {
 ThemeService.init();
 I18n.init();
 
@@ -193,3 +194,5 @@ registerForm.addEventListener('submit', (e) => {
     window.location.href = resolvePath('pages/researcher/dashboard.html');
   }, 300);
 });
+
+})();
