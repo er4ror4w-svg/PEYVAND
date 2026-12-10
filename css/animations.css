@@ -1,0 +1,195 @@
+/* ============================================================
+   PEYVAND Purposeful Animations & Micro-Interactions
+   Smooth GPU-accelerated transforms + Reduced-Motion compliance
+   ============================================================ */
+
+@keyframes pvFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pvFadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pvDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pvToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pvShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes pvPulseSoft {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.12); opacity: 0.85; }
+}
+
+@keyframes pvBarGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes pvSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Smooth Theme & Language Transition */
+body,
+.pv-card,
+.pv-topbar,
+.pv-sidebar,
+.pv-input,
+.pv-select,
+.pv-textarea,
+.pv-table th,
+.pv-table td,
+.pv-modal-dialog,
+.pv-dropdown-panel {
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.2s ease,
+    box-shadow 0.24s ease;
+}
+
+/* Staggered Card Entrance */
+.pv-animate-in,
+.pv-card,
+.pv-stat-card {
+  animation: pvFadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pv-grid-4 > *:nth-child(1), .pv-grid-3 > *:nth-child(1) { animation-delay: 0.02s; }
+.pv-grid-4 > *:nth-child(2), .pv-grid-3 > *:nth-child(2) { animation-delay: 0.06s; }
+.pv-grid-4 > *:nth-child(3), .pv-grid-3 > *:nth-child(3) { animation-delay: 0.1s; }
+.pv-grid-4 > *:nth-child(4), .pv-grid-3 > *:nth-child(4) { animation-delay: 0.14s; }
+
+/* Interactive Paper & Stat Card Hover */
+.pv-card-interactive,
+.pv-paper-card,
+.pv-stat-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.pv-card-interactive:hover,
+.pv-paper-card:hover,
+.pv-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--pv-shadow-md);
+  border-color: var(--pv-primary-border);
+}
+
+/* Button Press Feedback */
+.pv-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Modal & Dropdown Entrance */
+.pv-modal-overlay.open {
+  animation: pvFadeScale 0.2s ease both;
+}
+.pv-modal-overlay.open .pv-modal-dialog {
+  animation: pvFadeScale 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pv-dropdown-panel.open {
+  animation: pvDropdownIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Toast Entrance */
+.pv-toast {
+  animation: pvToastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Skeleton Loader */
+.pv-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--pv-skeleton-base) 25%,
+    var(--pv-skeleton-shine) 50%,
+    var(--pv-skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: pvShimmer 1.35s infinite linear;
+  border-radius: var(--pv-radius-sm);
+}
+
+.pv-skeleton-line {
+  height: 14px;
+  margin-bottom: 0.55rem;
+}
+
+.pv-skeleton-title {
+  height: 22px;
+  width: 60%;
+  margin-bottom: 0.75rem;
+}
+
+/* Spinner */
+.pv-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--pv-border-strong);
+  border-top-color: var(--pv-primary);
+  border-radius: 50%;
+  animation: pvSpin 0.7s linear infinite;
+  display: inline-block;
+}
+
+/* Progress Bar Animation */
+.pv-progress-fill {
+  transform-origin: right center;
+  animation: pvBarGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[dir="ltr"] .pv-progress-fill {
+  transform-origin: left center;
+}
+
+/* Unread Notification Pulse */
+.pv-notif-dot {
+  animation: pvPulseSoft 2.2s infinite ease-in-out;
+}
+
+/* Reduced Motion Accessibility Standard */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

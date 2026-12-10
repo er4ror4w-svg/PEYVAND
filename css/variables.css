@@ -1,10 +1,11 @@
 /* ============================================================
-   PEYVAND Design System — Design Tokens & Official Palette
-   Phase 1 Locked Visual Identity
+   PEYVAND Design System — Design Tokens, Official Palette & Dark Theme
+   Phase 1 Locked Brand Identity + Professional Light/Dark Surfaces
    ============================================================ */
 
-:root {
-  /* Official Brand Palette */
+:root,
+[data-theme="light"] {
+  /* Official Phase 1 Brand Palette */
   --pv-primary: #0F3D5E;
   --pv-primary-dark: #0A2A42;
   --pv-primary-light: #175480;
@@ -37,27 +38,39 @@
   --pv-info: #0284C7;
   --pv-info-bg: #E0F2FE;
 
-  /* Neutrals & Surfaces */
+  /* Light Mode Neutrals & Surfaces */
   --pv-bg: #F8FAFC;
+  --pv-bg-elevated: #F1F5F9;
   --pv-surface: #FFFFFF;
   --pv-surface-muted: #F1F5F9;
+  --pv-surface-glass: rgba(255, 255, 255, 0.88);
   --pv-border: #E2E8F0;
   --pv-border-strong: #CBD5E1;
+
+  --pv-sidebar-bg: linear-gradient(180deg, #0F3D5E 0%, #0A2A42 100%);
+  --pv-sidebar-border: rgba(255, 255, 255, 0.12);
 
   --pv-text: #0F172A;
   --pv-text-secondary: #475569;
   --pv-text-muted: #64748B;
   --pv-text-inverse: #FFFFFF;
+  --pv-heading-color: #0F3D5E;
+
+  --pv-input-bg: #FFFFFF;
+  --pv-table-head-bg: #F1F5F9;
+  --pv-table-hover-bg: #F8FAFC;
+  --pv-skeleton-base: #E2E8F0;
+  --pv-skeleton-shine: #F8FAFC;
 
   /* Typography */
-  --pv-font-body: 'Vazirmatn', 'Noto Sans Arabic', 'Tahoma', system-ui, -apple-system, sans-serif;
-  --pv-font-heading: 'Noto Kufi Arabic', 'Vazirmatn', 'Tahoma', system-ui, sans-serif;
+  --pv-font-body: 'Vazirmatn', 'Noto Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+  --pv-font-heading: 'Noto Kufi Arabic', 'Vazirmatn', 'Inter', system-ui, sans-serif;
   --pv-font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
 
   /* Layout Dimensions */
-  --pv-sidebar-w: 268px;
+  --pv-sidebar-w: 272px;
   --pv-topbar-h: 68px;
-  --pv-container-max: 1280px;
+  --pv-container-max: 1320px;
 
   /* Spacing Scale */
   --pv-sp-1: 0.25rem;
@@ -70,18 +83,94 @@
   --pv-sp-10: 2.5rem;
 
   /* Radii */
-  --pv-radius-sm: 6px;
-  --pv-radius-md: 10px;
-  --pv-radius-lg: 14px;
-  --pv-radius-xl: 20px;
+  --pv-radius-sm: 8px;
+  --pv-radius-md: 12px;
+  --pv-radius-lg: 16px;
+  --pv-radius-xl: 22px;
   --pv-radius-pill: 999px;
 
   /* Elevation / Shadows */
   --pv-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --pv-shadow-sm: 0 2px 6px rgba(15, 61, 94, 0.06);
-  --pv-shadow-md: 0 8px 20px rgba(15, 61, 94, 0.08);
-  --pv-shadow-lg: 0 18px 40px rgba(15, 61, 94, 0.14);
+  --pv-shadow-sm: 0 2px 8px rgba(15, 61, 94, 0.06);
+  --pv-shadow-md: 0 10px 24px rgba(15, 61, 94, 0.09);
+  --pv-shadow-lg: 0 20px 44px rgba(15, 61, 94, 0.16);
 
   /* Transitions */
-  --pv-transition: 0.18s ease;
+  --pv-transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --pv-transition-slow: 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+/* English LTR Typography Override */
+[lang="en"],
+[dir="ltr"] {
+  --pv-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pv-font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ============================================================
+   Academic Dark Mode — Deep Slate-Navy Surfaces (High Contrast)
+   ============================================================ */
+[data-theme="dark"] {
+  --pv-primary: #38BDF8;
+  --pv-primary-dark: #0EA5E9;
+  --pv-primary-light: #7DD3FC;
+  --pv-primary-soft: rgba(56, 189, 248, 0.14);
+  --pv-primary-border: rgba(56, 189, 248, 0.32);
+
+  --pv-gold: #E29B35;
+  --pv-gold-dark: #C87D20;
+  --pv-gold-soft: rgba(243, 168, 51, 0.16);
+
+  --pv-accent: #F3A833;
+  --pv-accent-soft: rgba(243, 168, 51, 0.14);
+
+  /* Status Colors tuned for Dark Readability */
+  --pv-status-queued: #38BDF8;
+  --pv-status-queued-bg: rgba(2, 132, 199, 0.22);
+  --pv-status-reading: #FBBF24;
+  --pv-status-reading-bg: rgba(217, 119, 6, 0.22);
+  --pv-status-completed: #4ADE80;
+  --pv-status-completed-bg: rgba(21, 128, 61, 0.24);
+
+  --pv-danger: #F87171;
+  --pv-danger-dark: #EF4444;
+  --pv-danger-bg: rgba(220, 38, 38, 0.2);
+  --pv-warning: #FBBF24;
+  --pv-warning-bg: rgba(217, 119, 6, 0.22);
+  --pv-success: #4ADE80;
+  --pv-success-bg: rgba(21, 128, 61, 0.22);
+  --pv-info: #38BDF8;
+  --pv-info-bg: rgba(2, 132, 199, 0.22);
+
+  /* Dark Surfaces */
+  --pv-bg: #0B1420;
+  --pv-bg-elevated: #101D2E;
+  --pv-surface: #132236;
+  --pv-surface-muted: #1A2D46;
+  --pv-surface-glass: rgba(19, 34, 54, 0.88);
+  --pv-border: #233855;
+  --pv-border-strong: #324C70;
+
+  --pv-sidebar-bg: linear-gradient(180deg, #091727 0%, #07101C 100%);
+  --pv-sidebar-border: rgba(148, 163, 184, 0.14);
+
+  --pv-text: #F1F5F9;
+  --pv-text-secondary: #CBD5E1;
+  --pv-text-muted: #94A3B8;
+  --pv-text-inverse: #FFFFFF;
+  --pv-heading-color: #F8FAFC;
+
+  --pv-input-bg: #0E1B2B;
+  --pv-table-head-bg: #182A42;
+  --pv-table-hover-bg: rgba(56, 189, 248, 0.06);
+  --pv-skeleton-base: #1D314B;
+  --pv-skeleton-shine: #274060;
+
+  --pv-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --pv-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --pv-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42);
+  --pv-shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
 }

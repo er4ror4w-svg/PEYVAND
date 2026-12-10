@@ -1,7 +1,9 @@
 /**
  * PEYVAND Utility Helpers
- * XSS-safe escaping, pure-JS SHA-256 (works over HTTP/localhost), date/size formatting, debounce.
+ * XSS-safe escaping, bilingual date/size formatting, pure-JS SHA-256, debounce.
  */
+
+import { I18n } from '../core/i18n.js';
 
 export function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -17,7 +19,8 @@ export function formatPersianDate(isoString) {
   if (!isoString) return '—';
   try {
     const d = new Date(isoString);
-    return new Intl.DateTimeFormat('fa-IR', {
+    const locale = I18n.isEn() ? 'en-US' : 'fa-IR';
+    return new Intl.DateTimeFormat(locale, {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
@@ -31,7 +34,8 @@ export function formatPersianDateTime(isoString) {
   if (!isoString) return '—';
   try {
     const d = new Date(isoString);
-    return new Intl.DateTimeFormat('fa-IR', {
+    const locale = I18n.isEn() ? 'en-US' : 'fa-IR';
+    return new Intl.DateTimeFormat(locale, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -44,11 +48,11 @@ export function formatPersianDateTime(isoString) {
 }
 
 export function formatFileSize(kb) {
-  if (!kb || kb <= 0) return '۰ کیلوبایت';
+  if (!kb || kb <= 0) return I18n.pick('۰ کیلوبایت', '0 KB');
   if (kb >= 1024) {
-    return `${(kb / 1024).toFixed(2)} مگابایت`;
+    return `${(kb / 1024).toFixed(2)} ${I18n.pick('مگابایت', 'MB')}`;
   }
-  return `${Math.round(kb)} کیلوبایت`;
+  return `${Math.round(kb)} ${I18n.pick('کیلوبایت', 'KB')}`;
 }
 
 export function normalizeText(str) {
@@ -89,14 +93,13 @@ export function getQueryParam(name) {
 }
 
 export function getInitials(fullName) {
-  const parts = (fullName || 'کاربر').trim().split(/\s+/);
+  const parts = (fullName || 'U').trim().split(/\s+/);
   if (parts.length >= 2) return parts[0][0] + parts[1][0];
   return parts[0].slice(0, 2);
 }
 
 /**
  * Pure-JS SHA-256 for simulated frontend password hashing
- * (Works in non-HTTPS localhost environments; real bcrypt belongs in Phase 3 Backend)
  */
 export function sha256Hex(ascii) {
   function rightRotate(value, amount) {

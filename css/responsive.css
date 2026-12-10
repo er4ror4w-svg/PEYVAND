@@ -1,5 +1,6 @@
 /* ============================================================
-   PEYVAND Utility Classes & Responsive Breakpoints
+   PEYVAND Utility Classes & Responsive Breakpoints (RTL & LTR)
+   Verified for 1440x900, 1366x768, 768x1024, 390x844, 360x800
    ============================================================ */
 
 .d-flex { display: flex !important; }
@@ -35,31 +36,45 @@
 
 .hidden { display: none !important; }
 
-/* Responsive Breakpoints */
-@media (max-width: 1100px) {
+/* Prevent accidental horizontal overflow across all viewports */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Breakpoints */
+@media (max-width: 1120px) {
   .pv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pv-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pv-grid-sidebar, .pv-grid-sidebar-rev { grid-template-columns: 1fr; }
+  .pv-quick-search-wrap { max-width: 220px; }
 }
 
 @media (max-width: 900px) {
   .pv-sidebar {
     transform: translateX(100%);
   }
-  .pv-sidebar.open {
+  [dir="ltr"] .pv-sidebar {
+    transform: translateX(-100%);
+  }
+  .pv-sidebar.open,
+  [dir="ltr"] .pv-sidebar.open {
     transform: translateX(0);
   }
   .pv-main-wrapper {
-    margin-right: 0;
+    margin-inline-start: 0;
   }
   .pv-menu-toggle {
     display: inline-flex;
   }
   .pv-topbar {
-    padding: 0 1rem;
+    padding: 0 0.85rem;
   }
   .pv-page-content {
     padding: 1rem;
+  }
+  .pv-quick-search-wrap {
+    display: none;
   }
 }
 
@@ -68,10 +83,10 @@
     grid-template-columns: 1fr;
   }
   .pv-page-title {
-    font-size: 1.22rem;
+    font-size: 1.2rem;
   }
   .pv-stat-value {
-    font-size: 1.35rem;
+    font-size: 1.38rem;
   }
   .pv-modal-dialog {
     max-width: 100%;
@@ -79,5 +94,36 @@
   }
   .pv-topbar-actions .pv-btn-label {
     display: none;
+  }
+  .pv-breadcrumb {
+    font-size: 0.76rem;
+  }
+  .pv-filter-item {
+    min-width: 100%;
+  }
+  .pv-card-body {
+    padding: 1rem;
+  }
+  .pv-toast-container {
+    inset-inline-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .pv-topbar {
+    gap: 0.4rem;
+    padding: 0 0.6rem;
+  }
+  .pv-page-content {
+    padding: 0.75rem;
+  }
+  .pv-btn-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .pv-topbar-actions {
+    gap: 0.3rem;
   }
 }
