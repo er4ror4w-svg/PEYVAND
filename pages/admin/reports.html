@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>گزارش‌های آماری و تحلیلی ادمین (RP-01 تا RP-04) — سامانه پیوند</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+<body>
+  <div class="pv-app-shell">
+    <div id="pv-sidebar-mount"></div>
+    <div class="pv-main-wrapper">
+      <div id="pv-topbar-mount"></div>
+      <main class="pv-page-content">
+        <div class="pv-page-header">
+          <div>
+            <h1 class="pv-page-title">گزارش‌های آماری و تحلیلی مدیر سامانه (FR-14)</h1>
+            <p class="pv-page-subtitle">محاسبه پویا و لحظه‌ای چهار گزارش رسمی RP-01 تا RP-04 بر اساس داده‌های واقعی سامانه</p>
+          </div>
+        </div>
+
+        <div class="pv-tabs" role="tablist">
+          <button type="button" class="pv-tab-btn active" data-rp="rp01">RP-01: توزیع مقالات و نرخ تکمیل</button>
+          <button type="button" class="pv-tab-btn" data-rp="rp02">RP-02: فعالیت پژوهشی کاربران</button>
+          <button type="button" class="pv-tab-btn" data-rp="rp03">RP-03: شبکه هم‌اندیشی و نظرات</button>
+          <button type="button" class="pv-tab-btn" data-rp="rp04">RP-04: فضای فایل‌ها و کیفیت DOI</button>
+        </div>
+
+        <!-- RP-01 -->
+        <section id="panel-rp01">
+          <div class="pv-card mb-3">
+            <div class="pv-card-body">
+              <div class="pv-grid pv-grid-4">
+                <div><label class="pv-label" for="rp1-from">از تاریخ ثبت</label><input type="date" id="rp1-from" class="pv-input"></div>
+                <div><label class="pv-label" for="rp1-to">تا تاریخ ثبت</label><input type="date" id="rp1-to" class="pv-input"></div>
+                <div>
+                  <label class="pv-label" for="rp1-status">وضعیت دسته‌بندی</label>
+                  <select id="rp1-status" class="pv-select">
+                    <option value="all">همه دسته‌بندی‌ها</option>
+                    <option value="active">فقط فعال</option>
+                    <option value="inactive">فقط غیرفعال</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="pv-label" for="rp1-sort">مرتب‌سازی</label>
+                  <select id="rp1-sort" class="pv-select">
+                    <option value="papers_desc">بیشترین تعداد مقاله</option>
+                    <option value="completion_desc">بیشترین نرخ تکمیل مطالعه</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-grid pv-grid-sidebar mb-3">
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">جدول تحلیلی RP-01</h2></div><div class="pv-card-body" id="rp1-table"></div></div>
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">نمودار تعداد مقالات هر دسته</h2></div><div class="pv-card-body" id="rp1-chart"></div></div>
+          </div>
+        </section>
+
+        <!-- RP-02 -->
+        <section id="panel-rp02" class="hidden">
+          <div class="pv-card mb-3">
+            <div class="pv-card-body">
+              <div class="pv-grid pv-grid-4">
+                <div><label class="pv-label" for="rp2-search">جست‌وجوی پژوهشگر</label><input type="search" id="rp2-search" class="pv-input" placeholder="نام یا ایمیل..."></div>
+                <div><label class="pv-label" for="rp2-from">از تاریخ فعالیت</label><input type="date" id="rp2-from" class="pv-input"></div>
+                <div>
+                  <label class="pv-label" for="rp2-status">وضعیت حساب</label>
+                  <select id="rp2-status" class="pv-select">
+                    <option value="all">همه حساب‌ها</option>
+                    <option value="active">فقط فعال</option>
+                    <option value="inactive">فقط غیرفعال</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="pv-label" for="rp2-sort">مرتب‌سازی</label>
+                  <select id="rp2-sort" class="pv-select">
+                    <option value="completed_desc">بیشترین مقاله تمام‌شده</option>
+                    <option value="summaries_desc">بیشترین خلاصه نگارش‌شده</option>
+                    <option value="papers_desc">بیشترین مقاله ثبت‌شده</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-grid pv-grid-sidebar mb-3">
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">جدول فعالیت پژوهشگران (RP-02)</h2></div><div class="pv-card-body" id="rp2-table"></div></div>
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">مقایسه شاخص خلاصه‌نویسی</h2></div><div class="pv-card-body" id="rp2-chart"></div></div>
+          </div>
+        </section>
+
+        <!-- RP-03 -->
+        <section id="panel-rp03" class="hidden">
+          <div class="pv-card mb-3">
+            <div class="pv-card-body">
+              <div class="pv-grid pv-grid-4">
+                <div><label class="pv-label" for="rp3-cat">دسته‌بندی علمی</label><select id="rp3-cat" class="pv-select"><option value="">همه دسته‌بندی‌ها</option></select></div>
+                <div><label class="pv-label" for="rp3-min">حداقل تعامل (اشتراک + نظر)</label><input type="number" id="rp3-min" class="pv-input" min="0" value="0"></div>
+                <div>
+                  <label class="pv-label" for="rp3-ctype">تفکیک نوع نظرات</label>
+                  <select id="rp3-ctype" class="pv-select">
+                    <option value="all">همه نظرات (کلی + بخشی)</option>
+                    <option value="general">فقط نظرات کلی</option>
+                    <option value="sectioned">فقط نظرات بخشی (FR-16)</option>
+                  </select>
+                </div>
+                <div><label class="pv-label" for="rp3-from">از تاریخ تعامل</label><input type="date" id="rp3-from" class="pv-input"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-grid pv-grid-sidebar mb-3">
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">مقالات پراشتراک و پربازخورد (RP-03)</h2></div><div class="pv-card-body" id="rp3-table"></div></div>
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">نمودار تعامل هم‌اندیشی</h2></div><div class="pv-card-body" id="rp3-chart"></div></div>
+          </div>
+        </section>
+
+        <!-- RP-04 -->
+        <section id="panel-rp04" class="hidden">
+          <div class="pv-card mb-3">
+            <div class="pv-card-body">
+              <div class="pv-grid pv-grid-3">
+                <div><label class="pv-label" for="rp4-cat">دسته‌بندی علمی</label><select id="rp4-cat" class="pv-select"><option value="">همه دسته‌بندی‌ها</option></select></div>
+                <div>
+                  <label class="pv-label" for="rp4-ftype">نوع فایل</label>
+                  <select id="rp4-ftype" class="pv-select">
+                    <option value="all">همه فایل‌ها (PDF مقاله + ضمایم)</option>
+                    <option value="paper_pdf">فقط PDF اصلی مقالات</option>
+                    <option value="attachment">فقط فایل‌های ضمیمه خلاصه</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="pv-label" for="rp4-doi">وضعیت شناسه DOI</label>
+                  <select id="rp4-doi" class="pv-select">
+                    <option value="all">همه مقالات</option>
+                    <option value="with_doi">دارای DOI معتبر</option>
+                    <option value="without_doi">فاقد DOI</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <section class="pv-grid pv-grid-4 mb-3" id="rp4-kpis"></section>
+          <div class="pv-grid pv-grid-sidebar">
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">مصرف فضا و کیفیت فراداده به تفکیک دسته (RP-04)</h2></div><div class="pv-card-body" id="rp4-table"></div></div>
+            <div class="pv-card"><div class="pv-card-header"><h2 class="pv-card-title">پوشش شناسه DOI مقالات</h2></div><div class="pv-card-body" id="rp4-chart"></div></div>
+          </div>
+        </section>
+      </main>
+      <div id="pv-footer-mount"></div>
+    </div>
+  </div>
+  <script type="module" src="../../js/pages/adminReportsPage.js"></script>
+</body>
+</html>
