@@ -1,39 +1,29 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>خطای ۴۰۳ — دسترسی غیرمجاز | پیوند</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>403 — دسترسی غیرمجاز | پیوند (PEYVAND)</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/logos/peyvand-logo.svg">
   <link rel="stylesheet" href="../../css/main.css">
 </head>
-<body class="d-flex align-center" style="min-height:100vh;justify-content:center;padding:1.5rem;">
-  <main class="pv-card text-center" style="max-width:480px;width:100%;">
-    <div class="pv-card-body" style="padding:2.5rem 1.75rem;">
+<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:var(--pv-bg);">
+  <div class="pv-card" style="max-width:480px;width:100%;text-align:center;">
+    <div class="pv-card-body" style="padding:2.2rem 1.5rem;">
       <div style="font-size:3rem;margin-bottom:0.5rem;">🚫</div>
-      <div class="pv-badge pv-badge-danger mb-2">HTTP 403 Forbidden</div>
-      <h1 class="text-primary" style="font-size:1.45rem;">دسترسی غیرمجاز</h1>
-      <p class="text-muted text-sm mb-4">
-        شما مجوز لازم برای مشاهده این صفحه یا دسترسی به این منبع را ندارید. مطابق قوانین کنترل دسترسی سامانه پیوند (FR-02 و BR-01)، این درخواست متوقف شد.
-      </p>
-      <div class="d-flex gap-2" style="justify-content:center;flex-wrap:wrap;">
-        <a href="../../index.html" class="pv-btn pv-btn-secondary">صفحه معرفی</a>
-        <a href="./auth.html" class="pv-btn pv-btn-primary" id="go-home-btn">بازگشت به داشبورد مجاز</a>
+      <h1 class="pv-page-title mb-2" data-i18n="err_403_title">دسترسی غیرمجاز (403)</h1>
+      <p class="text-muted mb-4" data-i18n="err_403_desc">حساب کاربری شما مجوز دسترسی به این صفحه یا عملیات را ندارد.</p>
+      <div class="d-flex justify-center gap-2 flex-wrap" style="justify-content:center;">
+        <a href="../../index.html" class="pv-btn pv-btn-primary" data-i18n="auth_back_home">بازگشت به صفحه معرفی</a>
+        <a href="./auth.html" class="pv-btn pv-btn-outline" data-i18n="auth_tab_login">ورود به سامانه</a>
       </div>
     </div>
-  </main>
+  </div>
   <script type="module">
-    import { StorageService } from '../../js/core/storage.js';
-    import { SessionService } from '../../js/core/session.js';
-    import { ROLES } from '../../js/config/constants.js';
-    (async () => {
-      await StorageService.init();
-      const u = SessionService.getCurrentUser();
-      if (u) {
-        document.getElementById('go-home-btn').href =
-          u.role === ROLES.ADMIN ? '../admin/dashboard.html' : '../researcher/dashboard.html';
-      }
-    })();
+    import { ThemeService } from '../../js/core/theme.js';
+    import { I18n } from '../../js/core/i18n.js';
+    ThemeService.init();
+    I18n.init();
   </script>
 </body>
 </html>

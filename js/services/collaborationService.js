@@ -5,6 +5,7 @@
  */
 
 import { DataRepository } from '../core/storage.js';
+import { NotificationService } from './notificationService.js';
 import { PermissionService } from '../core/permissions.js';
 
 export const SharingService = {

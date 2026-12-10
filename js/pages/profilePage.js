@@ -1,12 +1,15 @@
 /**
  * Controller for PG-09: User Profile & Account Settings (Accessible by USER and ADMIN)
+ * Upgraded with Language & Theme preferences sync, password visibility toggles, and bilingual UI.
  */
 
 import { StorageService, DataRepository } from '../core/storage.js';
 import { AccessControl } from '../core/permissions.js';
-import { ROLES, ROLE_LABELS } from '../config/constants.js';
+import { ROLES } from '../config/constants.js';
 import { UserService } from '../services/authService.js';
 import { PrivateNoteService } from '../services/studyService.js';
+import { ThemeService } from '../core/theme.js';
+import { I18n } from '../core/i18n.js';
 import { renderAppShell, Toast } from '../components/ui.js';
 import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
 
@@ -17,42 +20,99 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
 
   const isAdmin = user.role === ROLES.ADMIN;
 
-  renderAppShell({
-    user,
-    activeNav: 'profile',
-    breadcrumbs: [
-      { label: isAdmin ? 'پنل مدیریت' : 'داشبورد', href: isAdmin ? '../admin/dashboard.html' : './dashboard.html' },
-      { label: 'پروفایل و تنظیمات حساب' }
-    ]
+  function mountShell() {
+    renderAppShell({
+      user,
+      activeNav: 'profile',
+      breadcrumbs: [
+        { label: isAdmin ? I18n.t('nav_admin_section') : I18n.t('nav_dashboard'), href: isAdmin ? '../admin/dashboard.html' : './dashboard.html' },
+        { label: I18n.t('nav_profile') }
+      ],
+      onLangChange: () => {
+        mountShell();
+        renderProfileUI();
+      }
+    });
+  }
+
+  // Password toggles
+  document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.togglePw);
+      if (!target) return;
+      const isPw = target.type === 'password';
+      target.type = isPw ? 'text' : 'password';
+      btn.textContent = isPw ? '🙈' : '👁️';
+    });
   });
 
-  // Populate fields
-  document.getElementById('prof-name').value = user.full_name;
-  document.getElementById('prof-email').value = user.email;
-  document.getElementById('prof-meta').innerHTML = `
-    <span class="pv-badge pv-badge-primary">${escapeHtml(ROLE_LABELS[user.role])}</span>
-    <span class="text-xs text-muted">عضویت از: ${formatPersianDate(user.created_at)}</span>
-  `;
+  const langSelect = document.getElementById('pref-lang-select');
+  const themeSelect = document.getElementById('pref-theme-select');
 
-  // Compute real stats
-  const myPapers = DataRepository.getAll('papers').filter((p) => p.owner_id === user.id).length;
-  const mySummaries = DataRepository.getAll('summaries').filter((s) => s.author_id === user.id).length;
-  const myNotes = PrivateNoteService.getMyAllNotesCount(user.id);
-  const myComments = DataRepository.getAll('comments').filter((c) => c.user_id === user.id).length;
-
-  document.getElementById('profile-stats').innerHTML = isAdmin
-    ? `
-      <div class="pv-stat-card"><div><div class="pv-stat-label">کل کاربران سامانه</div><div class="pv-stat-value">${DataRepository.getAll('users').length}</div></div><div class="pv-stat-icon" style="background:var(--pv-primary-soft);color:var(--pv-primary);">👥</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">کل مقالات ثبت‌شده</div><div class="pv-stat-value">${DataRepository.getAll('papers').length}</div></div><div class="pv-stat-icon" style="background:var(--pv-gold-soft);color:var(--pv-gold);">📚</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">دسته‌بندی‌های علمی</div><div class="pv-stat-value">${DataRepository.getAll('categories').length}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-completed-bg);color:var(--pv-status-completed);">🏷️</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">کل نظرات ثبت‌شده</div><div class="pv-stat-value">${DataRepository.getAll('comments').length}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-queued-bg);color:var(--pv-status-queued);">💬</div></div>
-    `
-    : `
-      <div class="pv-stat-card"><div><div class="pv-stat-label">مقالات ثبت‌شده من</div><div class="pv-stat-value">${myPapers}</div></div><div class="pv-stat-icon" style="background:var(--pv-primary-soft);color:var(--pv-primary);">📚</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">خلاصه‌های رسمی من</div><div class="pv-stat-value">${mySummaries}</div></div><div class="pv-stat-icon" style="background:var(--pv-gold-soft);color:var(--pv-gold);">📝</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">یادداشت‌های خصوصی من</div><div class="pv-stat-value">${myNotes}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-reading-bg);color:var(--pv-status-reading);">🔒</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">نظرات علمی ثبت‌شده</div><div class="pv-stat-value">${myComments}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-completed-bg);color:var(--pv-status-completed);">💬</div></div>
+  function renderProfileUI() {
+    I18n.translateDOM(document);
+    document.getElementById('prof-name').value = user.full_name;
+    document.getElementById('prof-email').value = user.email;
+    document.getElementById('prof-meta').innerHTML = `
+      <span class="pv-badge pv-badge-primary">${escapeHtml(I18n.t(`role_${user.role}`))}</span>
+      <span class="text-xs text-muted">${escapeHtml(I18n.pick('عضویت از:', 'Joined:'))} ${escapeHtml(formatPersianDate(user.created_at))}</span>
     `;
+
+    if (langSelect) langSelect.value = I18n.getLang();
+    if (themeSelect) themeSelect.value = ThemeService.get();
+
+    const setTxt = (id, fa, en) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = I18n.pick(fa, en);
+    };
+    setTxt('pref-lang-label', 'زبان رابط کاربری', 'Interface Language');
+    setTxt('pref-theme-label', 'تم بصری سامانه', 'Visual Theme');
+    setTxt('prof-info-heading', 'اطلاعات حساب کاربری', 'Account Information');
+    setTxt('prof-name-label', 'نام و نام خانوادگی', 'Full Name');
+    setTxt('prof-email-label', 'ایمیل (غیرقابل ویرایش)', 'Email (Read-Only)');
+    setTxt('prof-role-note', 'نقش کاربری از طریق پروفایل قابل تغییر نیست (کنترل دسترسی مبتنی بر نقش).', 'User role cannot be modified via profile settings (RBAC protection).');
+    setTxt('prof-pw-heading', 'تغییر رمز عبور (شبیه‌سازی سمت کاربر)', 'Change Password (Client-Side Simulation)');
+    setTxt('pw-cur-label', 'رمز عبور فعلی', 'Current Password');
+    setTxt('pw-new-label', 'رمز عبور جدید', 'New Password');
+    setTxt('pw-conf-label', 'تکرار رمز عبور جدید', 'Confirm New Password');
+    setTxt('pw-submit-btn', 'به‌روزرسانی رمز عبور', 'Update Password');
+
+    const myPapers = DataRepository.getAll('papers').filter((p) => p.owner_id === user.id).length;
+    const mySummaries = DataRepository.getAll('summaries').filter((s) => s.author_id === user.id).length;
+    const myNotes = PrivateNoteService.getMyAllNotesCount(user.id);
+    const myComments = DataRepository.getAll('comments').filter((c) => c.user_id === user.id).length;
+
+    document.getElementById('profile-stats').innerHTML = isAdmin
+      ? `
+        <div class="pv-stat-card"><div class="pv-stat-icon primary">👥</div><div><div class="pv-stat-value">${DataRepository.getAll('users').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل کاربران سامانه', 'Total Users'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon gold">📚</div><div><div class="pv-stat-value">${DataRepository.getAll('papers').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل مقالات ثبت‌شده', 'Total Papers'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon completed">🏷️</div><div><div class="pv-stat-value">${DataRepository.getAll('categories').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('دسته‌بندی‌های علمی', 'Categories'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon queued">💬</div><div><div class="pv-stat-value">${DataRepository.getAll('comments').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل نظرات ثبت‌شده', 'Total Comments'))}</div></div></div>
+      `
+      : `
+        <div class="pv-stat-card"><div class="pv-stat-icon primary">📚</div><div><div class="pv-stat-value">${myPapers}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('مقالات ثبت‌شده من', 'My Papers'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon gold">📝</div><div><div class="pv-stat-value">${mySummaries}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('خلاصه‌های رسمی من', 'My Summaries'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon reading">🔒</div><div><div class="pv-stat-value">${myNotes}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('یادداشت‌های خصوصی من', 'My Private Notes'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon completed">💬</div><div><div class="pv-stat-value">${myComments}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('نظرات علمی ثبت‌شده', 'My Comments'))}</div></div></div>
+      `;
+  }
+
+  if (langSelect) {
+    langSelect.addEventListener('change', () => {
+      I18n.apply(langSelect.value);
+      mountShell();
+      renderProfileUI();
+      Toast.info(I18n.t('toast_lang_changed'));
+    });
+  }
+
+  if (themeSelect) {
+    themeSelect.addEventListener('change', () => {
+      const next = ThemeService.apply(themeSelect.value);
+      mountShell();
+      Toast.info(I18n.t(next === 'dark' ? 'toast_theme_dark' : 'toast_theme_light'));
+    });
+  }
 
   document.getElementById('profile-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -63,7 +123,7 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
       Toast.error(res.error);
       return;
     }
-    Toast.success('نام نمایشی شما با موفقیت به‌روزرسانی شد.');
+    Toast.success(I18n.pick('نام نمایشی شما با موفقیت به‌روزرسانی شد.', 'Display name updated successfully.'));
     setTimeout(() => window.location.reload(), 450);
   });
 
@@ -79,6 +139,9 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
       return;
     }
     document.getElementById('password-form').reset();
-    Toast.success('رمز عبور شما با موفقیت تغییر یافت.');
+    Toast.success(I18n.pick('رمز عبور شما با موفقیت تغییر یافت.', 'Password updated successfully.'));
   });
+
+  mountShell();
+  renderProfileUI();
 })();

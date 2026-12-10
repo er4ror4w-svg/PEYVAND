@@ -1,165 +1,234 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>پیوند (PEYVAND) — سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات دانشجویی</title>
+  <title>پیوند (PEYVAND) | از مطالعه تا هم‌اندیشی</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logos/peyvand-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="./css/main.css">
   <link rel="stylesheet" href="./css/pages/landing.css">
 </head>
 <body>
-  <header class="pv-public-header">
-    <nav class="pv-public-nav" aria-label="ناوبری صفحه معرفی">
-      <a href="./index.html" class="pv-public-brand">
-        <img src="./assets/logos/peyvand-logo.svg" alt="لوگوی سامانه پیوند">
+  <!-- Sticky Navigation -->
+  <nav class="pv-landing-nav" aria-label="Main navigation">
+    <div class="pv-landing-nav-inner">
+      <a href="./index.html" class="pv-landing-brand">
+        <img src="./assets/logos/peyvand-logo.svg" alt="PEYVAND Logo">
         <div>
-          <div class="fw-bold text-primary" style="font-family:var(--pv-font-heading);font-size:1.1rem;">پیوند | PEYVAND</div>
-          <div class="text-xs text-gold">از مطالعه تا هم‌اندیشی</div>
+          <div class="fw-bold" style="font-family:var(--pv-font-heading);color:var(--pv-heading-color);font-size:1.05rem;" data-i18n="brand_title">پیوند | PEYVAND</div>
+          <div class="text-xs text-gold fw-bold" data-i18n="brand_slogan">از مطالعه تا هم‌اندیشی</div>
         </div>
       </a>
-      <div class="d-flex align-center gap-2" id="landing-nav-actions">
-        <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-secondary">ورود به سامانه</a>
-        <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-primary">ثبت‌نام رایگان</a>
+
+      <div class="pv-landing-links">
+        <a href="#features" data-i18n="landing_nav_features">امکانات کلیدی</a>
+        <a href="#workflow" data-i18n="landing_nav_workflow">نحوه کار</a>
+        <a href="#demo" data-i18n="landing_nav_demo">حساب‌های آزمایشی</a>
       </div>
-    </nav>
+
+      <div class="d-flex align-center gap-2">
+        <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="landing-lang-toggle" style="font-size:0.76rem;font-weight:700;" aria-label="Switch language">EN</button>
+        <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="landing-theme-toggle" aria-label="Toggle theme">🌙</button>
+        <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-outline pv-btn-sm" data-i18n="landing_nav_login">ورود</a>
+        <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-gold pv-btn-sm" data-i18n="landing_nav_register">ثبت‌نام رایگان</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="pv-hero">
+    <div class="pv-hero-inner">
+      <div>
+        <div class="pv-hero-pill">
+          <span>🎓</span>
+          <span data-i18n="landing_hero_pill">پلتفرم دانشگاهی مدیریت مطالعه و هم‌اندیشی پژوهشی</span>
+        </div>
+        <h1 data-i18n="landing_hero_title">مسیر پژوهش خود را از مطالعه فردی تا هم‌اندیشی علمی هوشمندانه مدیریت کنید</h1>
+        <p data-i18n="landing_hero_desc">پیوند (PEYVAND) محیطی یکپارچه برای بایگانی مقالات علمی، نگارش خلاصه‌های ساختاریافته، ثبت یادداشت‌های کاملاً خصوصی، مدیریت فهرست‌های مطالعه و تبادل دیدگاه علمی با هم‌کلاسی‌ها و استاد راهنما است.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-gold pv-btn-lg" data-i18n="landing_hero_cta_start">شروع کار با سامانه</a>
+          <a href="#demo" class="pv-btn pv-btn-secondary pv-btn-lg" data-i18n="landing_hero_cta_demo">ورود سریع آزمایشی</a>
+        </div>
+      </div>
+
+      <div class="pv-hero-preview">
+        <div class="d-flex justify-between align-center mb-3">
+          <span class="pv-badge pv-badge-gold" data-i18n="landing_preview_badge">پیش‌نمایش فضای کاری پژوهشگر</span>
+          <span class="text-xs" style="color:rgba(255,255,255,0.75);">v2.0 Frontend</span>
+        </div>
+        <h3 style="color:#FFFFFF;font-size:1.1rem;margin-bottom:1rem;" data-i18n="landing_preview_title">کتابخانه پژوهشی منظم و قابل جست‌وجو</h3>
+        <div class="pv-grid pv-grid-3 mb-3">
+          <div style="background:rgba(255,255,255,0.1);padding:0.85rem;border-radius:12px;text-align:center;">
+            <div style="font-size:1.45rem;font-weight:700;color:#F3A833;">8+</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.8);" data-i18n="landing_stat_papers">مقاله نمونه</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.1);padding:0.85rem;border-radius:12px;text-align:center;">
+            <div style="font-size:1.45rem;font-weight:700;color:#38BDF8;">4</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.8);" data-i18n="landing_stat_lists">فهرست مطالعه</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.1);padding:0.85rem;border-radius:12px;text-align:center;">
+            <div style="font-size:1.45rem;font-weight:700;color:#4ADE80;">RP 1–4</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.8);" data-i18n="landing_stat_reports">گزارش مدیریتی</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:0.85rem;">
+          <div class="d-flex justify-between align-center text-xs mb-2" style="color:rgba(255,255,255,0.85);">
+            <span>Deep Learning for Persian NLP</span>
+            <span class="pv-badge pv-badge-completed">✓</span>
+          </div>
+          <div class="pv-progress" style="height:8px;background:rgba(255,255,255,0.15);border:none;">
+            <div class="pv-progress-fill completed" style="width:76%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <!-- Hero Section -->
-    <section class="pv-hero">
-      <div class="pv-hero-inner">
+  <!-- Core Features -->
+  <section class="pv-section" id="features">
+    <div class="pv-section-header">
+      <h2 data-i18n="landing_features_title">امکانات کلیدی سامانه پیوند</h2>
+      <p class="text-muted mb-0" data-i18n="landing_features_sub">طراحی‌شده دقیقاً بر اساس نیازهای واقعی دانشجویان، پژوهشگران و اساتید دانشگاهی</p>
+    </div>
+    <div class="pv-grid pv-grid-3">
+      <article class="pv-feature-card">
+        <div class="pv-feature-icon">📚</div>
+        <h3 class="pv-card-title mb-2" data-i18n="feat_1_title">کتابخانه مقالات با کنترل DOI</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="feat_1_desc">ثبت مشخصات کامل کتاب‌شناختی، دسته‌بندی موضوعی، کنترل خودکار DOI تکراری و جست‌وجو و فیلتر چندمعیاره.</p>
+      </article>
+      <article class="pv-feature-card">
+        <div class="pv-feature-icon">🔒</div>
+        <h3 class="pv-card-title mb-2" data-i18n="feat_2_title">خلاصه‌نویسی و یادداشت کاملاً خصوصی</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="feat_2_desc">نگارش خلاصه ساختاریافته در کنار یادداشت‌های محرمانه که حتی در مقالات اشتراکی فقط برای خود شما نمایش داده می‌شوند.</p>
+      </article>
+      <article class="pv-feature-card">
+        <div class="pv-feature-icon">📊</div>
+        <h3 class="pv-card-title mb-2" data-i18n="feat_3_title">ردیابی مستقل وضعیت مطالعه</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="feat_3_desc">هر پژوهشگر وضعیت مطالعه خود (در صف، در حال مطالعه، تکمیل‌شده) را مستقل از سایر کاربران مدیریت می‌کند.</p>
+      </article>
+      <article class="pv-feature-card">
+        <div class="pv-feature-icon">🤝</div>
+        <h3 class="pv-card-title mb-2" data-i18n="feat_4_title">هم‌اندیشی و دیدگاه‌های بخش‌محور</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="feat_4_desc">اشتراک‌گذاری کنترل‌شده مقالات با امکان لغو فوری دسترسی و ثبت دیدگاه روی بخش‌های مختلف مقاله (چکیده، روش‌شناسی، نتایج).</p>
+      </article>
+      <article class="pv-feature-card">
+        <div class="pv-feature-icon">📑</div>
+        <h3 class="pv-card-title mb-2" data-i18n="feat_5_title">فهرست‌های مطالعه و نشان‌گذاری</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="feat_5_desc">دسته‌بندی مقالات پایان‌نامه یا دروس مختلف در فهرست‌های مطالعه با نوار پیشرفت و نشان‌گذاری علاقه‌مندی‌ها.</p>
+      </article>
+      <article class="pv-feature-card">
+        <div class="pv-feature-icon">🏛️</div>
+        <h3 class="pv-card-title mb-2" data-i18n="feat_6_title">پنل مدیریت و گزارش‌های تحلیلی</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="feat_6_desc">مدیریت دسته‌بندی‌ها، نظارت بر کاربران و محتوا و تولید ۴ گزارش آماری پویا (RP-01 تا RP-04) با نمودار.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="pv-section" id="workflow" style="padding-top:1rem;">
+    <div class="pv-section-header">
+      <h2 data-i18n="landing_workflow_title">چهار گام ساده از مطالعه تا هم‌اندیشی</h2>
+      <p class="text-muted mb-0" data-i18n="landing_workflow_sub">گردش کار پژوهشی شفاف برای بهره‌وری بیشتر در مطالعه مقالات علمی</p>
+    </div>
+    <div class="pv-grid pv-grid-4">
+      <div class="pv-step-card">
+        <div class="pv-step-num">1</div>
+        <h3 class="pv-card-title mb-2" data-i18n="step_1_title">ثبت مقاله و پیوست</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="step_1_desc">مقاله علمی را با عنوان، نویسنده، سال، DOI و فایل PDF در کتابخانه شخصی خود ثبت کنید.</p>
+      </div>
+      <div class="pv-step-card">
+        <div class="pv-step-num">2</div>
+        <h3 class="pv-card-title mb-2" data-i18n="step_2_title">مطالعه و خلاصه‌نویسی</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="step_2_desc">وضعیت مطالعه را به‌روز کنید، خلاصه علمی بنویسید و یادداشت‌های شخصی خود را ثبت نمایید.</p>
+      </div>
+      <div class="pv-step-card">
+        <div class="pv-step-num">3</div>
+        <h3 class="pv-card-title mb-2" data-i18n="step_3_title">اشتراک‌گذاری هدفمند</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="step_3_desc">مقاله را با هم‌گروهی یا استاد راهنما به اشتراک بگذارید؛ با حفظ کامل مالکیت و حریم یادداشت‌ها.</p>
+      </div>
+      <div class="pv-step-card">
+        <div class="pv-step-num">4</div>
+        <h3 class="pv-card-title mb-2" data-i18n="step_4_title">هم‌اندیشی و تحلیل</h3>
+        <p class="text-sm text-muted mb-0" data-i18n="step_4_desc">دیدگاه‌های علمی و بخش‌محور دریافت کنید و روند پیشرفت پژوهشی خود را در داشبورد ببینید.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Demo Strip -->
+  <section class="pv-section" id="demo" style="padding-top:1rem;">
+    <div class="pv-demo-strip">
+      <div class="d-flex justify-between align-center flex-wrap gap-3 mb-3">
         <div>
-          <div class="pv-hero-pill">✦ سامانه تخصصی مطالعه، خلاصه‌نویسی و ارزیابی مقالات دانشجویی</div>
-          <h1>چرخه مطالعه فردی را به <span style="color:#F3A833;">هم‌اندیشی علمی</span> پیوند دهید</h1>
-          <p>
-            در محیط‌های دانشگاهی، پراکندگی فایل‌های PDF، نبود تمایز میان یادداشت‌های خصوصی و خلاصه قابل اشتراک، و سردرگمی در پیگیری وضعیت مطالعه، سرعت پژوهش را کاهش می‌دهد.
-            سامانه <strong>پیوند (PEYVAND)</strong> بستر یکپارچه‌ای برای سازمان‌دهی مقالات، خلاصه‌نویسی ساختاریافته، ثبت یادداشت‌های کاملاً خصوصی و دریافت بازخورد دقیق از استاد و هم‌کلاسی‌ها فراهم می‌کند.
-          </p>
-          <div class="d-flex flex-wrap gap-2">
-            <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-gold pv-btn-lg">شروع کار با حساب پژوهشگر</a>
-            <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-secondary pv-btn-lg" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.35);">ورود با حساب‌های آزمایشی</a>
-          </div>
-        </div>
-
-        <div class="pv-hero-card" aria-label="چرخه مطالعه تا هم‌اندیشی">
-          <h2 style="color:#FFFFFF;font-size:1.1rem;margin-bottom:0.85rem;">چرخه چهارمرحله‌ای پیوند</h2>
-          <div class="pv-cycle-step">
-            <div class="pv-cycle-num">۱</div>
-            <div>
-              <div class="fw-bold">ثبت و کتابخانه شخصی</div>
-              <div class="text-sm" style="color:rgba(255,255,255,0.8);">ثبت فراداده مقاله، شناسه DOI و فایل PDF با جلوگیری خودکار از تکرار در کتابخانه شما.</div>
-            </div>
-          </div>
-          <div class="pv-cycle-step">
-            <div class="pv-cycle-num">۲</div>
-            <div>
-              <div class="fw-bold">فهرست مطالعه و پیگیری مستقل</div>
-              <div class="text-sm" style="color:rgba(255,255,255,0.8);">مدیریت وضعیت «در صف»، «در حال مطالعه» و «تمام‌شده» به‌صورت کاملاً مستقل برای هر پژوهشگر.</div>
-            </div>
-          </div>
-          <div class="pv-cycle-step">
-            <div class="pv-cycle-num">۳</div>
-            <div>
-              <div class="fw-bold">خلاصه‌نویسی رسمی و یادداشت خصوصی</div>
-              <div class="text-sm" style="color:rgba(255,255,255,0.8);">نگارش خلاصه ساختاریافته با فایل ضمیمه، جدا از یادداشت‌های کاملاً محرمانه حین مطالعه.</div>
-            </div>
-          </div>
-          <div class="pv-cycle-step">
-            <div class="pv-cycle-num">۴</div>
-            <div>
-              <div class="fw-bold">اشتراک‌گذاری کنترل‌شده و نظر بخشی</div>
-              <div class="text-sm" style="color:rgba(255,255,255,0.8);">اشتراک مقاله با استاد و هم‌کلاسی‌ها و تبادل نظر روی کل مقاله یا بخش‌های مشخص آن.</div>
-            </div>
-          </div>
+          <h2 class="pv-card-title" style="font-size:1.25rem;" data-i18n="landing_demo_title">ورود سریع با حساب‌های آزمایشی</h2>
+          <p class="text-sm text-muted mb-0 mt-1" data-i18n="landing_demo_sub">برای ارزیابی تمام نقش‌ها و قوانین کسب‌وکار، می‌توانید با یک کلیک وارد شوید:</p>
         </div>
       </div>
-    </section>
-
-    <!-- Core Features -->
-    <section class="pv-section">
-      <div class="pv-section-head">
-        <h2 class="text-primary">امکانات کلیدی سامانه پیوند</h2>
-        <p class="text-muted">طراحی‌شده مطابق منطق واقعی پژوهش دانشگاهی و قوانین شفاف مالکیت و حریم خصوصی.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="pv-btn pv-btn-primary" data-demo-login="sara.ahmadi@peyvand.edu.ir" data-demo-pw="User@1234" data-i18n="demo_sara_btn">ورود پژوهشگر (سارا احمدی)</button>
+        <button type="button" class="pv-btn pv-btn-outline" data-demo-login="ali.rezaei@peyvand.edu.ir" data-demo-pw="User@1234" data-i18n="demo_ali_btn">ورود پژوهشگر (علی رضایی)</button>
+        <button type="button" class="pv-btn pv-btn-outline" data-demo-login="m.hosseini@peyvand.edu.ir" data-demo-pw="User@1234" data-i18n="demo_advisor_btn">ورود استاد راهنما (دکتر حسینی)</button>
+        <button type="button" class="pv-btn pv-btn-gold" data-demo-login="admin@peyvand.edu.ir" data-demo-pw="Admin@1234" data-i18n="demo_admin_btn">ورود مدیر سامانه (Admin)</button>
       </div>
-      <div class="pv-grid pv-grid-3">
-        <article class="pv-feature-card">
-          <div class="pv-feature-icon" aria-hidden="true">📚</div>
-          <h3 style="font-size:1.05rem;">کتابخانه و جست‌وجوی پیشرفته</h3>
-          <p class="text-sm text-muted mb-0">جست‌وجوی متنی در عنوان، نویسندگان و متن خلاصه همراه با فیلتر ترکیبی دسته‌بندی و وضعیت مطالعه.</p>
-        </article>
-        <article class="pv-feature-card">
-          <div class="pv-feature-icon" aria-hidden="true">🔒</div>
-          <h3 style="font-size:1.05rem;">حریم خصوصی مطلق یادداشت‌ها</h3>
-          <p class="text-sm text-muted mb-0">یادداشت‌های شخصی هر کاربر فقط برای خود او قابل مشاهده است و حتی صاحب مقاله یا ادمین به آن‌ها دسترسی ندارد.</p>
-        </article>
-        <article class="pv-feature-card">
-          <div class="pv-feature-icon" aria-hidden="true">📝</div>
-          <h3 style="font-size:1.05rem;">خلاصه‌نویسی و فایل ضمیمه</h3>
-          <p class="text-sm text-muted mb-0">ثبت خلاصه رسمی مقاله همراه با فایل‌های جانبی (اسلاید، نمودار، PDF) که برای گیرندگان اشتراک به‌صورت فقط‌خواندنی نمایش داده می‌شود.</p>
-        </article>
-        <article class="pv-feature-card">
-          <div class="pv-feature-icon" aria-hidden="true">🤝</div>
-          <h3 style="font-size:1.05rem;">اشتراک‌گذاری امن با قابلیت لغو</h3>
-          <p class="text-sm text-muted mb-0">صاحب مقاله کنترل کامل بر اشتراک‌گذاری و لغو دسترسی دارد و گیرنده اشتراک مجاز به ویرایش مقاله یا اشتراک‌گذاری مجدد نیست.</p>
-        </article>
-        <article class="pv-feature-card">
-          <div class="pv-feature-icon" aria-hidden="true">💬</div>
-          <h3 style="font-size:1.05rem;">نظردهی کلی و بخشی (قابلیت امتیازی)</h3>
-          <p class="text-sm text-muted mb-0">ثبت بازخورد علمی روی کل مقاله یا بخش‌های مشخصی مانند چکیده، روش‌شناسی و نتایج برای هم‌اندیشی دقیق‌تر.</p>
-        </article>
-        <article class="pv-feature-card">
-          <div class="pv-feature-icon" aria-hidden="true">📈</div>
-          <h3 style="font-size:1.05rem;">پنل مدیریت و گزارش‌های تحلیلی</h3>
-          <p class="text-sm text-muted mb-0">مدیریت دسته‌بندی‌های علمی، نظارت بر محتوا و تولید چهار گزارش آماری پویا (RP-01 تا RP-04) برای مدیر سامانه.</p>
-        </article>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Role Overview -->
-    <section class="pv-section" style="padding-top:0;">
-      <div class="pv-card">
-        <div class="pv-card-body">
-          <div class="d-flex justify-between align-center flex-wrap gap-3">
-            <div>
-              <h2 class="text-primary mb-1" style="font-size:1.2rem;">آماده تجربه نسخه تعاملی فاز دوم پیوند هستید؟</h2>
-              <p class="text-sm text-muted mb-0">می‌توانید با حساب آزمایشی پژوهشگر یا مدیر سامانه وارد شوید و تمامی ۱۲ صفحه و تعاملات را در مرورگر آزمایش کنید.</p>
-            </div>
-            <div class="d-flex gap-2">
-              <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-primary">ورود به سامانه</a>
-              <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-secondary">ایجاد حساب جدید</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="pv-app-footer" style="justify-content:center;text-align:center;">
-    <div>
-      <strong>سامانه پیوند (PEYVAND)</strong> — «از مطالعه تا هم‌اندیشی» | پروژه درس برنامه‌نویسی وب (فاز دوم — Frontend)
+  <footer class="pv-landing-footer">
+    <div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;font-size:0.84rem;">
+      <span data-i18n="footer_left">سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات دانشجویی — پیوند (PEYVAND)</span>
+      <span data-i18n="footer_right">فاز دوم پیاده‌سازی Frontend | داده‌های نمایشی محلی (JSON + LocalStorage)</span>
     </div>
   </footer>
 
   <script type="module">
     import { StorageService } from './js/core/storage.js';
-    import { SessionService } from './js/core/session.js';
+    import { AuthService } from './js/services/authService.js';
+    import { ThemeService } from './js/core/theme.js';
+    import { I18n } from './js/core/i18n.js';
+    import { Toast } from './js/components/ui.js';
     import { ROLES } from './js/config/constants.js';
 
-    (async () => {
-      await StorageService.init();
-      const user = SessionService.getCurrentUser();
-      if (user) {
-        const dashUrl = user.role === ROLES.ADMIN ? './pages/admin/dashboard.html' : './pages/researcher/dashboard.html';
-        const actions = document.getElementById('landing-nav-actions');
-        actions.innerHTML = `
-          <a href="${dashUrl}" class="pv-btn pv-btn-primary">ورود به داشبورد (${user.full_name})</a>
-        `;
-      }
-    })();
+    ThemeService.init();
+    I18n.init();
+
+    const themeBtn = document.getElementById('landing-theme-toggle');
+    const langBtn = document.getElementById('landing-lang-toggle');
+
+    const syncButtons = () => {
+      themeBtn.textContent = ThemeService.isDark() ? '☀️' : '🌙';
+      langBtn.textContent = I18n.t('lang_toggle_label');
+    };
+    syncButtons();
+
+    themeBtn.addEventListener('click', () => {
+      const next = ThemeService.toggle();
+      syncButtons();
+      Toast.info(I18n.t(next === 'dark' ? 'toast_theme_dark' : 'toast_theme_light'));
+    });
+
+    langBtn.addEventListener('click', () => {
+      I18n.toggle();
+      syncButtons();
+      Toast.info(I18n.t('toast_lang_changed'));
+    });
+
+    await StorageService.init();
+
+    document.querySelectorAll('[data-demo-login]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = AuthService.login(btn.dataset.demoLogin, btn.dataset.demoPw);
+        if (!res.ok) {
+          Toast.error(res.error);
+          return;
+        }
+        window.location.href = res.user.role === ROLES.ADMIN
+          ? './pages/admin/dashboard.html'
+          : './pages/researcher/dashboard.html';
+      });
+    });
   </script>
 </body>
 </html>

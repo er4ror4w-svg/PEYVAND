@@ -387,6 +387,125 @@ const DICT = {
   }
 };
 
+
+const PHRASE_MAP_FA_TO_EN = {
+  'داشبورد پژوهشگر': 'Researcher Dashboard',
+  'آخرین مقالات در دسترس شما': 'Your Recent Accessible Papers',
+  'توزیع وضعیت مطالعه شخصی': 'Personal Reading Status Distribution',
+  'مقالات اشتراکی با من': 'Papers Shared With Me',
+  'آخرین فعالیت‌های پژوهشی': 'Recent Research Activity',
+  'کتابخانه مقالات و کاوش': 'Research Paper Library & Explorer',
+  'جست‌وجوی متنی': 'Text Search',
+  'دسته‌بندی علمی': 'Academic Category',
+  'همه دسته‌بندی‌ها': 'All Categories',
+  'وضعیت مطالعه من': 'My Reading Status',
+  'همه وضعیت‌ها': 'All Statuses',
+  'در صف مطالعه': 'Queued',
+  'در حال مطالعه': 'Reading',
+  'تمام‌شده': 'Completed',
+  'مالکیت و مرتب‌سازی': 'Scope & Sorting',
+  'همه مجاز': 'All Accessible',
+  'مقالات من': 'My Papers',
+  'اشتراکی با من': 'Shared With Me',
+  'جدیدترین': 'Newest',
+  'سال (نزولی)': 'Year (Newest)',
+  'سال (صعودی)': 'Year (Oldest)',
+  'عنوان (الفبا)': 'Title (A–Z)',
+  'پاک کردن فیلترها': 'Clear Filters',
+  'ثبت مقاله علمی جدید': 'Add New Research Paper',
+  'انتخاب دسته‌بندی فعال...': 'Select an active category...',
+  'شناسه DOI (اختیاری — یکتا در کتابخانه شما)': 'DOI (Optional — unique in your library)',
+  'لینک آنلاین مقاله (URL)': 'Online Paper Link (URL)',
+  'فایل PDF مقاله (حداکثر ۱۵ مگابایت — BR-14)': 'Paper PDF File (Max 15 MB — BR-14)',
+  'ثبت مقاله در کتابخانه': 'Save Paper to Library',
+  '📝 خلاصه رسمی مقاله (قابل مشاهده برای گیرندگان اشتراک)': '📝 Official Paper Summary (Visible to Shared Recipients)',
+  '📎 فایل‌های ضمیمه جانبی (اسلاید، نمودار، فایل مکمل)': '📎 Supporting Attachments (Slides, Diagrams, Files)',
+  '🔒 یادداشت‌های شخصی من': '🔒 My Strictly Private Notes',
+  'متن یادداشت جدید': 'New Private Note',
+  'ثبت یادداشت': 'Save Note',
+  'فهرست‌های مطالعه من': 'My Reading Lists',
+  '＋ ایجاد فهرست مطالعه جدید': '+ Create New Reading List',
+  'مرکز هم‌اندیشی، اشتراک‌گذاری و نظرات': 'Collaboration, Sharing & Comments Center',
+  '🤝 فضای اشتراک و نظردهی مقاله': '🤝 Paper Sharing & Discussion Space',
+  '📥 مقالات اشتراکی با من': '📥 Papers Shared With Me',
+  'انتخاب مقاله برای مدیریت اشتراک و هم‌اندیشی': 'Select a paper to manage sharing & comments',
+  '🔗 مدیریت اشتراک‌گذاری (FR-11)': '🔗 Manage Sharing (FR-11)',
+  '💬 رشته نظرات و بازخورد علمی (FR-12 و FR-16)': '💬 Scientific Comments & Feedback (FR-12 & FR-16)',
+  'همه نظرات': 'All Comments',
+  'فقط نظرات کلی': 'General Comments Only',
+  'فقط نظرات بخشی (FR-16)': 'Section Comments Only (FR-16)',
+  'قدیمی‌ترین': 'Oldest',
+  'نوع نظر': 'Comment Type',
+  'نظر کلی روی کل مقاله (FR-12)': 'General Paper Comment (FR-12)',
+  'نظر روی بخش مشخص مقاله — قابلیت امتیازی (FR-16)': 'Section-Specific Comment — Bonus (FR-16)',
+  'امتیاز علمی (اختیاری ۱ تا ۵)': 'Scientific Rating (Optional 1–5)',
+  'بدون امتیاز': 'No Rating',
+  '★★★★★ (۵ — عالی)': '★★★★★ (5 — Excellent)',
+  '★★★★☆ (۴ — خوب)': '★★★★☆ (4 — Good)',
+  '★★★☆☆ (۳ — متوسط)': '★★★☆☆ (3 — Average)',
+  '★★☆☆☆ (۲ — نیاز به بهبود)': '★★☆☆☆ (2 — Needs Work)',
+  '★☆☆☆☆ (۱ — ضعیف)': '★☆☆☆☆ (1 — Poor)',
+  'بخش هدف مقاله (target_section — FR-16)': 'Target Paper Section (FR-16)',
+  'ثبت نظر': 'Post Comment',
+  'مقالاتی که سایر پژوهشگران با شما به اشتراک گذاشته‌اند': 'Papers Shared With You by Other Researchers',
+  'داشبورد مدیریت و دسته‌بندی‌های علمی': 'Admin Dashboard & Academic Categories',
+  '＋ ایجاد دسته‌بندی جدید': '+ Create New Category',
+  'جدول مدیریت دسته‌بندی‌های علمی': 'Academic Categories Management Table',
+  'فقط فعال': 'Active Only',
+  'فقط غیرفعال': 'Inactive Only',
+  'مدیریت کاربران و نظارت بر محتوا': 'User Management & Content Moderation',
+  '👥 مدیریت کاربران': '👥 User Management',
+  '📚 نظارت بر مقالات': '📚 Paper Moderation',
+  '💬 نظارت بر نظرات': '💬 Comment Moderation',
+  'فهرست کاربران سامانه': 'System Users Directory',
+  'همه نقش‌ها': 'All Roles',
+  'پژوهشگر': 'Researcher',
+  'مدیر سامانه': 'System Admin',
+  'فعال': 'Active',
+  'غیرفعال': 'Inactive',
+  'فهرست مقالات ثبت‌شده جهت نظارت': 'Registered Papers for Moderation',
+  'فهرست نظرات ثبت‌شده جهت نظارت': 'Posted Comments for Moderation',
+  'گزارش‌های آماری و تحلیلی مدیر سامانه (FR-14)': 'Admin Statistical & Analytical Reports (FR-14)',
+  'RP-01: توزیع مقالات و نرخ تکمیل': 'RP-01: Paper Distribution & Completion Rate',
+  'RP-02: فعالیت پژوهشی کاربران': 'RP-02: User Research Activity',
+  'RP-03: شبکه هم‌اندیشی و نظرات': 'RP-03: Collaboration & Comments Network',
+  'RP-04: فضای فایل‌ها و کیفیت DOI': 'RP-04: Storage & DOI Metadata Quality',
+  'از تاریخ ثبت': 'From Date',
+  'تا تاریخ ثبت': 'To Date',
+  'وضعیت دسته‌بندی': 'Category Status',
+  'مرتب‌سازی': 'Sort By',
+  'بیشترین تعداد مقاله': 'Most Papers',
+  'بیشترین نرخ تکمیل مطالعه': 'Highest Completion Rate',
+  'جدول تحلیلی RP-01': 'RP-01 Analytical Table',
+  'نمودار تعداد مقالات هر دسته': 'Papers per Category Chart',
+  'جست‌وجوی پژوهشگر': 'Search Researcher',
+  'از تاریخ فعالیت': 'Activity From',
+  'وضعیت حساب': 'Account Status',
+  'همه حساب‌ها': 'All Accounts',
+  'بیشترین مقاله تمام‌شده': 'Most Completed Papers',
+  'بیشترین خلاصه نگارش‌شده': 'Most Written Summaries',
+  'بیشترین مقاله ثبت‌شده': 'Most Registered Papers',
+  'جدول فعالیت پژوهشگران (RP-02)': 'Researcher Activity Table (RP-02)',
+  'مقایسه شاخص خلاصه‌نویسی': 'Summarization Comparison',
+  'حداقل تعامل (اشتراک + نظر)': 'Min Interactions (Shares + Comments)',
+  'تفکیک نوع نظرات': 'Comment Type Filter',
+  'همه نظرات (کلی + بخشی)': 'All Comments (General + Section)',
+  'از تاریخ تعامل': 'Interaction From',
+  'مقالات پراشتراک و پربازخورد (RP-03)': 'Most Shared & Discussed Papers (RP-03)',
+  'نمودار تعامل هم‌اندیشی': 'Collaboration Engagement Chart',
+  'نوع فایل': 'File Type',
+  'همه فایل‌ها (PDF مقاله + ضمایم)': 'All Files (Paper PDFs + Attachments)',
+  'فقط PDF اصلی مقالات': 'Main Paper PDFs Only',
+  'فقط فایل‌های ضمیمه خلاصه': 'Summary Attachments Only',
+  'وضعیت شناسه DOI': 'DOI Coverage Status',
+  'همه مقالات': 'All Papers',
+  'دارای DOI معتبر': 'Has Valid DOI',
+  'فاقد DOI': 'Missing DOI',
+  'مصرف فضا و کیفیت فراداده به تفکیک دسته (RP-04)': 'Storage & Metadata Quality by Category (RP-04)',
+  'پوشش شناسه DOI مقالات': 'Paper DOI Coverage',
+  'چاپ گزارش': 'Print Report'
+};
+
 export const I18n = {
   getLang() {
     try {
@@ -471,6 +590,16 @@ export const I18n = {
     root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
       const key = el.getAttribute('data-i18n-aria');
       if (key) el.setAttribute('aria-label', this.t(key));
+    });
+    // Auto-translate static headings, labels, tabs, buttons, and options across internal pages
+    const isEn = this.isEn();
+    root.querySelectorAll('h1,h2,h3,label,button,th,option,a,span').forEach((el) => {
+      if (el.hasAttribute('data-i18n') || el.children.length > 0) return;
+      const orig = el.getAttribute('data-orig-fa') || el.textContent.trim();
+      if (PHRASE_MAP_FA_TO_EN[orig]) {
+        if (!el.hasAttribute('data-orig-fa')) el.setAttribute('data-orig-fa', orig);
+        el.textContent = isEn ? PHRASE_MAP_FA_TO_EN[orig] : orig;
+      }
     });
   },
 
