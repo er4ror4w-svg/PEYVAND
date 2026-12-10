@@ -1,0 +1,83 @@
+/* ============================================================
+   PEYVAND Utility Classes & Responsive Breakpoints
+   ============================================================ */
+
+.d-flex { display: flex !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.align-center { align-items: center !important; }
+.justify-between { justify-content: space-between !important; }
+.justify-end { justify-content: flex-end !important; }
+.gap-1 { gap: 0.35rem !important; }
+.gap-2 { gap: 0.65rem !important; }
+.gap-3 { gap: 1rem !important; }
+.gap-4 { gap: 1.5rem !important; }
+
+.mt-1 { margin-top: 0.35rem !important; }
+.mt-2 { margin-top: 0.75rem !important; }
+.mt-3 { margin-top: 1.25rem !important; }
+.mt-4 { margin-top: 1.75rem !important; }
+.mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: 0.35rem !important; }
+.mb-2 { margin-bottom: 0.75rem !important; }
+.mb-3 { margin-bottom: 1.25rem !important; }
+.mb-4 { margin-bottom: 1.75rem !important; }
+.w-100 { width: 100% !important; }
+
+.text-muted { color: var(--pv-text-muted) !important; }
+.text-primary { color: var(--pv-primary) !important; }
+.text-gold { color: var(--pv-gold) !important; }
+.text-danger { color: var(--pv-danger) !important; }
+.text-success { color: var(--pv-success) !important; }
+.text-sm { font-size: 0.84rem !important; }
+.text-xs { font-size: 0.76rem !important; }
+.fw-bold { font-weight: 700 !important; }
+.text-center { text-align: center !important; }
+
+.hidden { display: none !important; }
+
+/* Responsive Breakpoints */
+@media (max-width: 1100px) {
+  .pv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-grid-sidebar, .pv-grid-sidebar-rev { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .pv-sidebar {
+    transform: translateX(100%);
+  }
+  .pv-sidebar.open {
+    transform: translateX(0);
+  }
+  .pv-main-wrapper {
+    margin-right: 0;
+  }
+  .pv-menu-toggle {
+    display: inline-flex;
+  }
+  .pv-topbar {
+    padding: 0 1rem;
+  }
+  .pv-page-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .pv-grid-4, .pv-grid-3, .pv-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .pv-page-title {
+    font-size: 1.22rem;
+  }
+  .pv-stat-value {
+    font-size: 1.35rem;
+  }
+  .pv-modal-dialog {
+    max-width: 100%;
+    margin: 0;
+  }
+  .pv-topbar-actions .pv-btn-label {
+    display: none;
+  }
+}

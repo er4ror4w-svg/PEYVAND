@@ -1,0 +1,87 @@
+/* ============================================================
+   PEYVAND Design System — Design Tokens & Official Palette
+   Phase 1 Locked Visual Identity
+   ============================================================ */
+
+:root {
+  /* Official Brand Palette */
+  --pv-primary: #0F3D5E;
+  --pv-primary-dark: #0A2A42;
+  --pv-primary-light: #175480;
+  --pv-primary-soft: #EBF3F9;
+  --pv-primary-border: #C5D9EA;
+
+  --pv-gold: #C87D20;
+  --pv-gold-dark: #A66516;
+  --pv-gold-soft: #FDF5E9;
+
+  --pv-accent: #F3A833;
+  --pv-accent-soft: #FEF8EC;
+
+  /* Official Reading Status Colors */
+  --pv-status-queued: #0284C7;
+  --pv-status-queued-bg: #E0F2FE;
+  --pv-status-reading: #D97706;
+  --pv-status-reading-bg: #FEF3C7;
+  --pv-status-completed: #15803D;
+  --pv-status-completed-bg: #DCFCE7;
+
+  /* Semantic Feedback Colors */
+  --pv-danger: #DC2626;
+  --pv-danger-dark: #B91C1C;
+  --pv-danger-bg: #FEE2E2;
+  --pv-warning: #D97706;
+  --pv-warning-bg: #FEF3C7;
+  --pv-success: #15803D;
+  --pv-success-bg: #DCFCE7;
+  --pv-info: #0284C7;
+  --pv-info-bg: #E0F2FE;
+
+  /* Neutrals & Surfaces */
+  --pv-bg: #F8FAFC;
+  --pv-surface: #FFFFFF;
+  --pv-surface-muted: #F1F5F9;
+  --pv-border: #E2E8F0;
+  --pv-border-strong: #CBD5E1;
+
+  --pv-text: #0F172A;
+  --pv-text-secondary: #475569;
+  --pv-text-muted: #64748B;
+  --pv-text-inverse: #FFFFFF;
+
+  /* Typography */
+  --pv-font-body: 'Vazirmatn', 'Noto Sans Arabic', 'Tahoma', system-ui, -apple-system, sans-serif;
+  --pv-font-heading: 'Noto Kufi Arabic', 'Vazirmatn', 'Tahoma', system-ui, sans-serif;
+  --pv-font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+
+  /* Layout Dimensions */
+  --pv-sidebar-w: 268px;
+  --pv-topbar-h: 68px;
+  --pv-container-max: 1280px;
+
+  /* Spacing Scale */
+  --pv-sp-1: 0.25rem;
+  --pv-sp-2: 0.5rem;
+  --pv-sp-3: 0.75rem;
+  --pv-sp-4: 1rem;
+  --pv-sp-5: 1.25rem;
+  --pv-sp-6: 1.5rem;
+  --pv-sp-8: 2rem;
+  --pv-sp-10: 2.5rem;
+
+  /* Radii */
+  --pv-radius-sm: 6px;
+  --pv-radius-md: 10px;
+  --pv-radius-lg: 14px;
+  --pv-radius-xl: 20px;
+  --pv-radius-pill: 999px;
+
+  /* Elevation / Shadows */
+  --pv-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --pv-shadow-sm: 0 2px 6px rgba(15, 61, 94, 0.06);
+  --pv-shadow-md: 0 8px 20px rgba(15, 61, 94, 0.08);
+  --pv-shadow-lg: 0 18px 40px rgba(15, 61, 94, 0.14);
+
+  /* Transitions */
+  --pv-transition: 0.18s ease;
+}

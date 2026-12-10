@@ -1,0 +1,89 @@
+/* ============================================================
+   PEYVAND Base Reset & RTL Typography Ergonomics
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  direction: rtl;
+}
+
+body {
+  margin: 0;
+  font-family: var(--pv-font-body);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--pv-text);
+  background-color: var(--pv-bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--pv-font-heading);
+  color: var(--pv-text);
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+a {
+  color: var(--pv-primary);
+  text-decoration: none;
+  transition: color var(--pv-transition);
+}
+
+a:hover {
+  color: var(--pv-gold);
+}
+
+img, svg {
+  max-width: 100%;
+  display: block;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2.5px solid var(--pv-accent);
+  outline-offset: 2px;
+}
+
+/* LTR helper for DOI, URL, emails, English titles */
+.ltr-text, [dir="ltr"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.mono-text {
+  font-family: var(--pv-font-mono);
+  font-size: 0.85em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
