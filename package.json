@@ -1,0 +1,10 @@
+{
+  "name": "peyvand-frontend",
+  "version": "1.0.0",
+  "description": "PEYVAND (پیوند) — Scholarly Paper Reading, Summarization & Collaboration Frontend (Phase 2)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests/domain.test.mjs"
+  }
+}
