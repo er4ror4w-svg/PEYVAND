@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="لوگوی سامانه پیوند">
+  <defs>
+    <linearGradient id="peyvand-navy" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F3D5E"/>
+      <stop offset="100%" stop-color="#175480"/>
+    </linearGradient>
+    <linearGradient id="peyvand-gold" x1="16" y1="12" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3A833"/>
+      <stop offset="100%" stop-color="#C87D20"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#peyvand-navy)"/>
+  <!-- Open Book / Paper Pages -->
+  <path d="M12 22C12 19.8 13.8 18 16 18H27C29.8 18 32 20.2 32 23V47C32 45.3 30.2 44 28 44H16C13.8 44 12 42.2 12 40V22Z" fill="#FFFFFF" fill-opacity="0.14" stroke="#E2E8F0" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M52 22C52 19.8 50.2 18 48 18H37C34.2 18 32 20.2 32 23V47C32 45.3 33.8 44 36 44H48C50.2 44 52 42.2 52 40V22Z" fill="#FFFFFF" fill-opacity="0.14" stroke="#E2E8F0" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Spine -->
+  <line x1="32" y1="22" x2="32" y2="48" stroke="#F3A833" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Three Interconnected Knowledge Nodes (Heart of PEYVAND) -->
+  <line x1="32" y1="15" x2="22" y2="30" stroke="url(#peyvand-gold)" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="32" y1="15" x2="42" y2="30" stroke="url(#peyvand-gold)" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="22" y1="30" x2="42" y2="30" stroke="#F3A833" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
+  <circle cx="32" cy="15" r="4.5" fill="#F3A833" stroke="#0F3D5E" stroke-width="1.5"/>
+  <circle cx="22" cy="30" r="3.8" fill="#FFFFFF" stroke="#C87D20" stroke-width="2"/>
+  <circle cx="42" cy="30" r="3.8" fill="#FFFFFF" stroke="#C87D20" stroke-width="2"/>
+</svg>
