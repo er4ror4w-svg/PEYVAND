@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خطای ۴۰۳ — دسترسی غیرمجاز | پیوند</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+<body class="d-flex align-center" style="min-height:100vh;justify-content:center;padding:1.5rem;">
+  <main class="pv-card text-center" style="max-width:480px;width:100%;">
+    <div class="pv-card-body" style="padding:2.5rem 1.75rem;">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">🚫</div>
+      <div class="pv-badge pv-badge-danger mb-2">HTTP 403 Forbidden</div>
+      <h1 class="text-primary" style="font-size:1.45rem;">دسترسی غیرمجاز</h1>
+      <p class="text-muted text-sm mb-4">
+        شما مجوز لازم برای مشاهده این صفحه یا دسترسی به این منبع را ندارید. مطابق قوانین کنترل دسترسی سامانه پیوند (FR-02 و BR-01)، این درخواست متوقف شد.
+      </p>
+      <div class="d-flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+        <a href="../../index.html" class="pv-btn pv-btn-secondary">صفحه معرفی</a>
+        <a href="./auth.html" class="pv-btn pv-btn-primary" id="go-home-btn">بازگشت به داشبورد مجاز</a>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { StorageService } from '../../js/core/storage.js';
+    import { SessionService } from '../../js/core/session.js';
+    import { ROLES } from '../../js/config/constants.js';
+    (async () => {
+      await StorageService.init();
+      const u = SessionService.getCurrentUser();
+      if (u) {
+        document.getElementById('go-home-btn').href =
+          u.role === ROLES.ADMIN ? '../admin/dashboard.html' : '../researcher/dashboard.html';
+      }
+    })();
+  </script>
+</body>
+</html>
