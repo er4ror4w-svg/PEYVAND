@@ -73,7 +73,8 @@ export function validateAttachmentFile(file) {
 /**
  * Displays inline field error inside a form
  */
-export function showFieldError(inputEl, message) {
+export function showFieldError(inputElOrId, message) {
+  const inputEl = typeof inputElOrId === 'string' ? document.getElementById(inputElOrId) : inputElOrId;
   if (!inputEl) return;
   inputEl.classList.add('is-invalid');
   let errEl = inputEl.parentElement.querySelector('.pv-error-text');
@@ -91,3 +92,5 @@ export function clearFormErrors(formEl) {
   formEl.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
   formEl.querySelectorAll('.pv-error-text').forEach((el) => el.remove());
 }
+
+export const isValidPassword = isStrongPassword;

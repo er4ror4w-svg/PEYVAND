@@ -181,7 +181,7 @@ registerForm.addEventListener('submit', (e) => {
   }
   if (!valid) return;
 
-  const res = AuthService.register({ fullName, email, password, fieldOfStudy });
+  const res = AuthService.register({ fullName, email, password, confirmPassword: confirmPw });
   if (!res.ok) {
     showAlert(res.error);
     Toast.error(res.error);

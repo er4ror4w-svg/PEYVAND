@@ -80,6 +80,16 @@ export const SharingService = {
         reactivated.id,
         `فعال‌سازی مجدد اشتراک «${paper.title}» با ${recipient.full_name}`
       );
+      NotificationService.add({
+      userId: recipient.id,
+      type: 'info',
+      icon: '🤝',
+      title_fa: 'اشتراک‌گذاری مقاله جدید',
+      title_en: 'New Shared Paper',
+      body_fa: `${ownerUser.full_name} مقاله «${paper.title}» را با شما به اشتراک گذاشت.`,
+      body_en: `${ownerUser.full_name} shared "${paper.title}" with you.`,
+      link: 'pages/researcher/collaboration.html'
+    });
       return { ok: true, share: reactivated, reactivated: true };
     }
 
@@ -100,6 +110,16 @@ export const SharingService = {
       share.id,
       `اشتراک‌گذاری «${paper.title}» با ${recipient.full_name}`
     );
+    NotificationService.add({
+      userId: recipient.id,
+      type: 'info',
+      icon: '🤝',
+      title_fa: 'اشتراک‌گذاری مقاله جدید',
+      title_en: 'New Shared Paper',
+      body_fa: `${ownerUser.full_name} مقاله «${paper.title}» را با شما به اشتراک گذاشت.`,
+      body_en: `${ownerUser.full_name} shared "${paper.title}" with you.`,
+      link: 'pages/researcher/collaboration.html'
+    });
     return { ok: true, share, reactivated: false };
   },
 
