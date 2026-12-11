@@ -27,8 +27,8 @@ export const READING_STATUS = {
 
 export const READING_STATUS_META = {
   QUEUED: { label: 'در صف مطالعه', badgeClass: 'pv-badge-queued', color: '#0284C7', icon: '◷' },
-  READING: { label: 'در حال مطالعه', badgeClass: 'pv-badge-reading', color: '#D97706', icon: '📖' },
-  COMPLETED: { label: 'تمام‌شده', badgeClass: 'pv-badge-completed', color: '#15803D', icon: '✓' }
+  READING: { label: 'در حال مطالعه', badgeClass: 'pv-badge-reading', color: '#D97706', icon: 'book-open' },
+  COMPLETED: { label: 'تمام‌شده', badgeClass: 'pv-badge-completed', color: '#15803D', icon: 'check-circle' }
 };
 
 // Official Paper Sections for Bonus Feature FR-16 (Phase 1 p. 9)

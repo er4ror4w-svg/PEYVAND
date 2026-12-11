@@ -1,0 +1,269 @@
+/**
+ * PG-01: Landing Page Dynamic Controller
+ * Computes real-time system stats, Top Featured Papers (with transparent engagement ranking),
+ * Newest Papers, Popular Categories, Active Researchers, Theme/Language toggles, and Demo Login.
+ */
+
+import { StorageService, DataRepository } from '../core/storage.js';
+import { AuthService } from '../services/authService.js';
+import { ThemeService } from '../core/theme.js';
+import { I18n } from '../core/i18n.js';
+import { Toast } from '../components/ui.js';
+import { pvIcon } from '../components/icons.js';
+import { ROLES } from '../config/constants.js';
+import { escapeHtml, getInitials } from '../utils/helpers.js';
+
+export function computeTopPapers(papers, shares, comments, summaries) {
+  const summarySet = new Set(summaries.map((s) => s.paper_id));
+  return papers
+    .map((p) => {
+      const activeShares = shares.filter((s) => s.paper_id === p.id && !s.is_revoked).length;
+      const paperComments = comments.filter((c) => c.paper_id === p.id);
+      const rated = paperComments.filter((c) => typeof c.rating === 'number');
+      const avgRating = rated.length ? rated.reduce((sum, c) => sum + c.rating, 0) / rated.length : 0;
+      const hasSummary = summarySet.has(p.id);
+      const score = activeShares * 3 + paperComments.length * 2 + Math.round(avgRating) + (hasSummary ? 2 : 0);
+      return {
+        ...p,
+        activeShares,
+        commentCount: paperComments.length,
+        avgRating: rated.length ? Number(avgRating.toFixed(1)) : null,
+        hasSummary,
+        score
+      };
+    })
+    .sort((a, b) => b.score - a.score || b.publication_year - a.publication_year);
+}
+
+(async function init() {
+  ThemeService.init();
+  I18n.init();
+
+  const themeBtn = document.getElementById('landing-theme-toggle');
+  const langBtn = document.getElementById('landing-lang-toggle');
+
+  const syncButtons = () => {
+    if (themeBtn) themeBtn.innerHTML = pvIcon(ThemeService.isDark() ? 'sun' : 'moon', 18);
+    if (langBtn) langBtn.textContent = I18n.t('lang_toggle_label');
+  };
+  syncButtons();
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = ThemeService.toggle();
+      syncButtons();
+      Toast.info(I18n.t(next === 'dark' ? 'toast_theme_dark' : 'toast_theme_light'));
+    });
+  }
+
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      I18n.toggle();
+      syncButtons();
+      Toast.info(I18n.t('toast_lang_changed'));
+    });
+  }
+
+  await StorageService.init();
+
+  const users = DataRepository.getAll('users');
+  const categories = DataRepository.getAll('categories');
+  const papers = DataRepository.getAll('papers');
+  const summaries = DataRepository.getAll('summaries');
+  const shares = DataRepository.getAll('shares');
+  const comments = DataRepository.getAll('comments');
+  const readingLists = DataRepository.getAll('readingLists');
+
+  const userMap = new Map(users.map((u) => [u.id, u]));
+  const catMap = new Map(categories.map((c) => [c.id, c]));
+  const activeResearchers = users.filter((u) => u.role === ROLES.USER && u.is_active);
+  const activeSharesCount = shares.filter((s) => !s.is_revoked).length;
+
+  // 1. Live Hero Preview & System Stats Bar
+  const heroPapers = document.getElementById('hero-stat-papers');
+  const heroLists = document.getElementById('hero-stat-lists');
+  if (heroPapers) heroPapers.textContent = String(papers.length);
+  if (heroLists) heroLists.textContent = String(readingLists.length);
+
+  const statsEl = document.getElementById('landing-live-stats');
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <div class="pv-stat-card">
+        <div class="pv-stat-icon primary">${pvIcon('books', 24)}</div>
+        <div>
+          <div class="pv-stat-value">${papers.length}</div>
+          <div class="pv-stat-label">مقاله علمی نمایه‌شده</div>
+        </div>
+      </div>
+      <div class="pv-stat-card">
+        <div class="pv-stat-icon completed">${pvIcon('users-three', 24)}</div>
+        <div>
+          <div class="pv-stat-value">${activeResearchers.length}</div>
+          <div class="pv-stat-label">پژوهشگر و استاد فعال</div>
+        </div>
+      </div>
+      <div class="pv-stat-card">
+        <div class="pv-stat-icon gold">${pvIcon('note-pencil', 24)}</div>
+        <div>
+          <div class="pv-stat-value">${summaries.length}</div>
+          <div class="pv-stat-label">خلاصه ساختاریافته</div>
+        </div>
+      </div>
+      <div class="pv-stat-card">
+        <div class="pv-stat-icon queued">${pvIcon('chat-circle-dots', 24)}</div>
+        <div>
+          <div class="pv-stat-value">${activeSharesCount + comments.length}</div>
+          <div class="pv-stat-label">تعامل اشتراک و دیدگاه</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Top & Featured Papers (Ranked transparently from real data)
+  const ranked = computeTopPapers(papers, shares, comments, summaries);
+  const topEl = document.getElementById('landing-top-papers');
+  if (topEl) {
+    topEl.innerHTML = ranked
+      .slice(0, 6)
+      .map((p, idx) => {
+        const owner = userMap.get(p.owner_id);
+        const cat = catMap.get(p.category_id);
+        return `
+          <article class="pv-paper-card">
+            <div class="pv-paper-cover">
+              <span class="pv-badge" style="background:rgba(168,213,184,0.18);color:#A8D5B8;border:1px solid rgba(168,213,184,0.28);">${escapeHtml(cat ? cat.name : 'عمومی')}</span>
+              <span class="pv-badge" style="background:rgba(22,163,74,0.25);color:#FFFFFF;border:1px solid rgba(0,255,30,0.35);">رتبه #${idx + 1} • امتیاز ${p.score}</span>
+            </div>
+            <div class="pv-paper-card-body">
+              <h3 class="pv-paper-title mb-0">${escapeHtml(p.title)}</h3>
+              <div class="pv-paper-meta">
+                <span>${escapeHtml(p.authors)}</span>
+                <span>• ${p.publication_year}</span>
+              </div>
+              <div class="d-flex flex-wrap gap-1 mt-1">
+                <span class="pv-badge pv-badge-primary">${pvIcon('share-network', 13)} ${p.activeShares} اشتراک</span>
+                <span class="pv-badge pv-badge-queued">${pvIcon('chat-circle-dots', 13)} ${p.commentCount} دیدگاه</span>
+                ${p.avgRating ? `<span class="pv-badge pv-badge-gold">${pvIcon('star-fill', 13)} ${p.avgRating} / 5</span>` : ''}
+                ${p.hasSummary ? `<span class="pv-badge pv-badge-completed">${pvIcon('check-circle', 13)} دارای خلاصه</span>` : ''}
+              </div>
+              <div class="d-flex justify-between align-center mt-auto pt-2 text-xs text-muted" style="border-top:1px solid var(--pv-border);">
+                <span>ثبت‌شده توسط: <strong>${escapeHtml(owner ? owner.full_name : '—')}</strong></span>
+                <a href="./pages/public/auth.html?mode=login" class="fw-bold" style="color:var(--pv-primary);">ورود و مطالعه</a>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  // 3. Newest Papers
+  const newestEl = document.getElementById('landing-newest-papers');
+  if (newestEl) {
+    const newest = [...papers].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 4);
+    newestEl.innerHTML = newest
+      .map((p) => {
+        const cat = catMap.get(p.category_id);
+        const owner = userMap.get(p.owner_id);
+        return `
+          <div class="pv-card">
+            <div class="pv-card-body d-flex flex-column gap-2">
+              <div class="d-flex justify-between align-center gap-2">
+                <span class="pv-badge pv-badge-muted">${escapeHtml(cat ? cat.name : '—')}</span>
+                <span class="text-xs fw-bold" style="color:var(--pv-primary);">${p.publication_year}</span>
+              </div>
+              <div class="fw-bold text-sm" style="color:var(--pv-heading-color);line-height:1.55;">${escapeHtml(p.title)}</div>
+              <div class="text-xs text-muted">${escapeHtml(p.authors)}</div>
+              <div class="text-xs text-muted mt-auto pt-2" style="border-top:1px solid var(--pv-border);">مالک: ${escapeHtml(owner ? owner.full_name : '—')}</div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  // 4. Popular Categories
+  const catsEl = document.getElementById('landing-popular-categories');
+  if (catsEl) {
+    const activeCats = categories
+      .filter((c) => c.is_active)
+      .map((c) => ({
+        ...c,
+        count: papers.filter((p) => p.category_id === c.id).length
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    const maxCount = Math.max(1, ...activeCats.map((c) => c.count));
+    catsEl.innerHTML = activeCats
+      .map((c) => {
+        const pct = Math.round((c.count / maxCount) * 100);
+        return `
+          <div class="pv-card">
+            <div class="pv-card-body">
+              <div class="d-flex justify-between align-center mb-2">
+                <div class="d-flex align-center gap-2">
+                  <span style="color:var(--pv-primary);display:inline-flex;">${pvIcon('tag', 18)}</span>
+                  <strong class="text-sm">${escapeHtml(c.name)}</strong>
+                </div>
+                <span class="pv-badge pv-badge-primary">${c.count} مقاله</span>
+              </div>
+              <p class="text-xs text-muted mb-2">${escapeHtml(c.description || '')}</p>
+              <div class="pv-progress" style="height:6px;">
+                <div class="pv-progress-fill completed" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  // 5. Active Researchers
+  const resEl = document.getElementById('landing-active-researchers');
+  if (resEl) {
+    const rankedUsers = activeResearchers
+      .map((u) => ({
+        ...u,
+        paperCount: papers.filter((p) => p.owner_id === u.id).length,
+        summaryCount: summaries.filter((s) => s.author_id === u.id).length,
+        commentCount: comments.filter((c) => c.user_id === u.id).length
+      }))
+      .sort((a, b) => (b.paperCount + b.summaryCount) - (a.paperCount + a.summaryCount))
+      .slice(0, 6);
+
+    resEl.innerHTML = rankedUsers
+      .map(
+        (u) => `
+        <div class="pv-card">
+          <div class="pv-card-body d-flex align-center gap-3">
+            <div class="pv-avatar" style="width:44px;height:44px;font-size:0.95rem;flex-shrink:0;">${escapeHtml(getInitials(u.full_name))}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="fw-bold text-sm" style="color:var(--pv-heading-color);">${escapeHtml(u.full_name)}</div>
+              <div class="text-xs text-muted mb-1" style="direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.email)}</div>
+              <div class="d-flex flex-wrap gap-1">
+                <span class="pv-badge pv-badge-primary">${u.paperCount} مقاله</span>
+                <span class="pv-badge pv-badge-completed">${u.summaryCount} خلاصه</span>
+                <span class="pv-badge pv-badge-muted">${u.commentCount} دیدگاه</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  // Demo quick-login buttons
+  document.querySelectorAll('[data-demo-login]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = AuthService.login(btn.dataset.demoLogin, btn.dataset.demoPw);
+      if (!res.ok) {
+        Toast.error(res.error);
+        return;
+      }
+      window.location.href = res.user.role === ROLES.ADMIN
+        ? './pages/admin/dashboard.html'
+        : './pages/researcher/dashboard.html';
+    });
+  });
+})();

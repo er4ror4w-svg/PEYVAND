@@ -22,7 +22,8 @@
           <a href="./papers.html" class="pv-btn pv-btn-secondary">بازگشت به کتابخانه</a>
         </div>
 
-        <section class="pv-card" style="max-width:840px;">
+        <div class="pv-grid pv-grid-sidebar">
+        <section class="pv-card">
           <div class="pv-card-body">
             <div id="paper-form-alert" class="hidden"></div>
 
@@ -79,6 +80,14 @@
             </form>
           </div>
         </section>
+
+        <aside class="pv-card" style="align-self:start;position:sticky;top:84px;">
+          <div class="pv-card-header">
+            <h2 class="pv-card-title">پیش‌نمایش زنده کارت مقاله</h2>
+          </div>
+          <div class="pv-card-body" id="paper-live-preview"></div>
+        </aside>
+        </div>
       </main>
       <div id="pv-footer-mount"></div>
     </div>

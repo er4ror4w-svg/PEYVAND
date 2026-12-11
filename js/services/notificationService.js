@@ -11,7 +11,7 @@ function getSeedNotifications() {
       id: 1,
       user_id: 1,
       type: 'info',
-      icon: '🤝',
+      icon: 'share-network',
       title_fa: 'اشتراک‌گذاری مقاله جدید',
       title_en: 'New Shared Paper',
       body_fa: 'علی رضایی یک دیدگاه جدید روی مقاله مشترک «معماری‌های ریزسرویس» ثبت کرد.',
@@ -24,7 +24,7 @@ function getSeedNotifications() {
       id: 2,
       user_id: 1,
       type: 'success',
-      icon: '✓',
+      icon: 'check-circle',
       title_fa: 'تکمیل خلاصه مقاله',
       title_en: 'Paper Summary Saved',
       body_fa: 'خلاصه ساختاریافته مقاله «یادگیری عمیق برای تحلیل متون فارسی» با موفقیت ذخیره شد.',
@@ -37,7 +37,7 @@ function getSeedNotifications() {
       id: 3,
       user_id: 2,
       type: 'info',
-      icon: '📄',
+      icon: 'file-pdf',
       title_fa: 'مقاله جدید با شما به اشتراک گذاشته شد',
       title_en: 'A Paper Was Shared With You',
       body_fa: 'سارا احمدی مقاله «یادگیری عمیق برای تحلیل متون فارسی» را با شما به اشتراک گذاشت.',
@@ -50,7 +50,7 @@ function getSeedNotifications() {
       id: 4,
       user_id: 3,
       type: 'warning',
-      icon: '💬',
+      icon: 'chat-circle-dots',
       title_fa: 'درخواست بازخورد استاد راهنما',
       title_en: 'Advisor Feedback Requested',
       body_fa: 'دانشجو سارا احمدی مقاله خود را برای هم‌اندیشی علمی به اشتراک گذاشته است.',
@@ -63,7 +63,7 @@ function getSeedNotifications() {
       id: 5,
       user_id: 5,
       type: 'info',
-      icon: '📈',
+      icon: 'chart-line-up',
       title_fa: 'گزارش‌های تحلیلی به‌روزرسانی شد',
       title_en: 'Analytical Reports Updated',
       body_fa: 'شاخص‌های گزارش‌های مدیریتی RP-01 تا RP-04 بر اساس آخرین فعالیت‌ها آماده مشاهده است.',
@@ -109,7 +109,7 @@ export const NotificationService = {
     return this.getForUser(userId).filter((n) => !n.read).length;
   },
 
-  add({ userId, type = 'info', icon = '🔔', title_fa, title_en, body_fa, body_en, link = '' }) {
+  add({ userId, type = 'info', icon = 'bell', title_fa, title_en, body_fa, body_en, link = '' }) {
     const all = readAll();
     const nextId = all.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
     const item = {

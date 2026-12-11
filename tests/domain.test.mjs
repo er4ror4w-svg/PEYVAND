@@ -32,8 +32,8 @@ const assert = (cond, msg) => {
 };
 
 await StorageService.init();
-assert(DataRepository.getAll('users').length === 5, 'Seed loaded 5 users');
-assert(DataRepository.getAll('papers').length === 8, 'Seed loaded 8 papers');
+assert(DataRepository.getAll('users').length === 12, 'Seed loaded 12 users');
+assert(DataRepository.getAll('papers').length === 24, 'Seed loaded 24 papers');
 
 // 1. Auth tests
 assert(!AuthService.login('sara.ahmadi@peyvand.edu.ir', 'WrongPass').ok, 'Login rejects wrong password');
@@ -129,10 +129,10 @@ const rp1 = ReportService.getRP01();
 const rp2 = ReportService.getRP02();
 const rp3 = ReportService.getRP03();
 const rp4 = ReportService.getRP04();
-assert(rp1.length === 7 && rp2.length === 4 && rp3.length > 0 && rp4.summary.totalPapers === 8, 'FR-14: All 4 Admin Reports (RP-01..RP-04) dynamically computed');
+assert(rp1.length === 7 && rp2.length === 11 && rp3.length > 0 && rp4.summary.totalPapers === 24, 'FR-14: All 4 Admin Reports (RP-01..RP-04) dynamically computed');
 
 // 12. Reset to seed
 await StorageService.reset();
-assert(DataRepository.getAll('papers').length === 8, 'StorageService.reset() cleanly restores seed data');
+assert(DataRepository.getAll('papers').length === 24, 'StorageService.reset() cleanly restores seed data');
 
 console.log(`\nALL ${passed} AUTOMATED DOMAIN & BUSINESS RULE TESTS PASSED!`);

@@ -7,6 +7,7 @@ import { AccessControl } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { CategoryService } from '../services/paperService.js';
 import { renderAppShell, renderEmptyState, Modal, Toast } from '../components/ui.js';
+import { pvIcon } from '../components/icons.js';
 import { escapeHtml } from '../utils/helpers.js';
 
 (async function init() {
@@ -70,10 +71,10 @@ import { escapeHtml } from '../utils/helpers.js';
     const activeShares = DataRepository.getAll('shares').filter((s) => !s.is_revoked).length;
 
     document.getElementById('admin-kpis').innerHTML = `
-      <div class="pv-stat-card"><div><div class="pv-stat-label">کل کاربران سامانه</div><div class="pv-stat-value">${users.length}</div></div><div class="pv-stat-icon" style="background:var(--pv-primary-soft);color:var(--pv-primary);">👥</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">کل مقالات ثبت‌شده</div><div class="pv-stat-value">${papers.length}</div></div><div class="pv-stat-icon" style="background:var(--pv-gold-soft);color:var(--pv-gold);">📚</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">دسته‌بندی‌های فعال</div><div class="pv-stat-value" style="color:var(--pv-status-completed);">${allCats.filter((c) => c.is_active).length} / ${allCats.length}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-completed-bg);color:var(--pv-status-completed);">🏷️</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">اشتراک‌های فعال</div><div class="pv-stat-value" style="color:var(--pv-status-queued);">${activeShares}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-queued-bg);color:var(--pv-status-queued);">🤝</div></div>
+      <div class="pv-stat-card"><div><div class="pv-stat-label">کل کاربران سامانه</div><div class="pv-stat-value">${users.length}</div></div><div class="pv-stat-icon" style="background:var(--pv-primary-soft);color:var(--pv-primary);">${pvIcon('users', 22)}</div></div>
+      <div class="pv-stat-card"><div><div class="pv-stat-label">کل مقالات ثبت‌شده</div><div class="pv-stat-value">${papers.length}</div></div><div class="pv-stat-icon" style="background:var(--pv-gold-soft);color:var(--pv-gold);">${pvIcon('books', 22)}</div></div>
+      <div class="pv-stat-card"><div><div class="pv-stat-label">دسته‌بندی‌های فعال</div><div class="pv-stat-value" style="color:var(--pv-status-completed);">${allCats.filter((c) => c.is_active).length} / ${allCats.length}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-completed-bg);color:var(--pv-status-completed);">${pvIcon('tag', 22)}</div></div>
+      <div class="pv-stat-card"><div><div class="pv-stat-label">اشتراک‌های فعال</div><div class="pv-stat-value" style="color:var(--pv-status-queued);">${activeShares}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-queued-bg);color:var(--pv-status-queued);">${pvIcon('share-network', 22)}</div></div>
     `;
 
     let cats = CategoryService.getAll({ search: searchInput.value });
@@ -82,7 +83,7 @@ import { escapeHtml } from '../utils/helpers.js';
 
     const wrap = document.getElementById('categories-table-wrap');
     if (cats.length === 0) {
-      wrap.innerHTML = renderEmptyState({ icon: '🏷️', title: 'دسته‌بندی‌ای با این فیلتر یافت نشد' });
+      wrap.innerHTML = renderEmptyState({ icon: 'tag', title: 'دسته‌بندی‌ای با این فیلتر یافت نشد' });
       return;
     }
 

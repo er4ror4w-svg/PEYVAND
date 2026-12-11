@@ -38,5 +38,85 @@
     "mime_type": "application/pdf",
     "file_size_kb": 890,
     "uploaded_at": "2026-11-22T11:15:00Z"
+  },
+  {
+    "id": 5,
+    "paper_id": 109,
+    "summary_id": 6,
+    "file_name": "bert_architecture_slides.pptx",
+    "stored_path": "/uploads/attachments/bert_architecture_slides.pptx",
+    "mime_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "file_size_kb": 1240,
+    "uploaded_at": "2026-10-17T10:15:00Z"
+  },
+  {
+    "id": 6,
+    "paper_id": 111,
+    "summary_id": 8,
+    "file_name": "lora_rank_comparison.png",
+    "stored_path": "/uploads/attachments/lora_rank_comparison.png",
+    "mime_type": "image/png",
+    "file_size_kb": 410,
+    "uploaded_at": "2026-10-21T16:45:00Z"
+  },
+  {
+    "id": 7,
+    "paper_id": 112,
+    "summary_id": 9,
+    "file_name": "diffusion_schedule_notes.pdf",
+    "stored_path": "/uploads/attachments/diffusion_schedule_notes.pdf",
+    "mime_type": "application/pdf",
+    "file_size_kb": 680,
+    "uploaded_at": "2026-10-23T11:30:00Z"
+  },
+  {
+    "id": 8,
+    "paper_id": 114,
+    "summary_id": 11,
+    "file_name": "raft_state_machine_diagram.png",
+    "stored_path": "/uploads/attachments/raft_state_machine_diagram.png",
+    "mime_type": "image/png",
+    "file_size_kb": 320,
+    "uploaded_at": "2026-10-27T15:00:00Z"
+  },
+  {
+    "id": 9,
+    "paper_id": 117,
+    "summary_id": 14,
+    "file_name": "rest_constraints_table.docx",
+    "stored_path": "/uploads/attachments/rest_constraints_table.docx",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "file_size_kb": 290,
+    "uploaded_at": "2026-11-02T11:45:00Z"
+  },
+  {
+    "id": 10,
+    "paper_id": 118,
+    "summary_id": 15,
+    "file_name": "monolith_vs_microservices.pdf",
+    "stored_path": "/uploads/attachments/monolith_vs_microservices.pdf",
+    "mime_type": "application/pdf",
+    "file_size_kb": 540,
+    "uploaded_at": "2026-11-04T13:30:00Z"
+  },
+  {
+    "id": 11,
+    "paper_id": 119,
+    "summary_id": 16,
+    "file_name": "tls13_handshake_flow.png",
+    "stored_path": "/uploads/attachments/tls13_handshake_flow.png",
+    "mime_type": "image/png",
+    "file_size_kb": 275,
+    "uploaded_at": "2026-11-06T16:00:00Z"
+  },
+  {
+    "id": 12,
+    "paper_id": 123,
+    "summary_id": 17,
+    "file_name": "parsbert_benchmarks.pdf",
+    "stored_path": "/uploads/attachments/parsbert_benchmarks.pdf",
+    "mime_type": "application/pdf",
+    "file_size_kb": 710,
+    "uploaded_at": "2026-11-19T10:40:00Z"
   }
 ]

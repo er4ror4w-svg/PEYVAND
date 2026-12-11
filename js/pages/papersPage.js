@@ -222,6 +222,8 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
                   <div class="d-flex flex-wrap align-center gap-1 mt-1">
                     ${renderStatusBadge(p.userStatus)}
                     ${p.hasSummary ? `<span class="pv-badge pv-badge-gold">${escapeHtml(I18n.pick('دارای خلاصه', 'Summary'))}</span>` : ''}
+                    ${p.shareCount > 0 ? `<span class="pv-badge pv-badge-muted" title="${escapeHtml(I18n.pick('تعداد اشتراک‌گذاری', 'Shares'))}">${pvIcon('share-network', 12)} ${p.shareCount}</span>` : ''}
+                    ${p.commentCount > 0 ? `<span class="pv-badge pv-badge-muted" title="${escapeHtml(I18n.pick('تعداد دیدگاه', 'Comments'))}">${pvIcon('chat-circle-dots', 12)} ${p.commentCount}</span>` : ''}
                     ${
                       p.isOwner
                         ? `<span class="pv-badge pv-badge-primary">${escapeHtml(I18n.pick('مالک', 'Owner'))}</span>`

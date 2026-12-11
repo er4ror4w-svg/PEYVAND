@@ -10,10 +10,11 @@ import { PaperService, CategoryService } from '../services/paperService.js';
 import { ReadingProgressService, ReadingListService } from '../services/studyService.js';
 import { SharingService } from '../services/collaborationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
+import { RecentViewService } from '../services/recentViewService.js';
 import { I18n } from '../core/i18n.js';
 import { renderAppShell, renderEmptyState, Toast } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
-import { renderDonutChart } from '../components/charts.js';
+import { renderDonutChart, renderHorizontalBarChart } from '../components/charts.js';
 import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
 
 (async function init() {
@@ -238,6 +239,52 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
             }
           });
         });
+      }
+    }
+
+    // Category Distribution Bar Chart
+    const catChartEl = document.getElementById('dash-category-chart');
+    if (catChartEl) {
+      const catCounts = new Map();
+      accessiblePapers.forEach((p) => {
+        const name = categories.get(p.category_id) || I18n.pick('سایر', 'Other');
+        catCounts.set(name, (catCounts.get(name) || 0) + 1);
+      });
+      const catRows = Array.from(catCounts.entries())
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+      renderHorizontalBarChart(catChartEl, catRows);
+    }
+
+    // Recently Viewed Papers (via RecentViewService)
+    const rvEl = document.getElementById('dash-recent-views');
+    if (rvEl) {
+      const paperById = new Map(accessiblePapers.map((p) => [p.id, p]));
+      const recentViewed = RecentViewService.getRecent(user.id)
+        .map((entry) => ({ paper: paperById.get(entry.paperId), viewedAt: entry.viewedAt }))
+        .filter((x) => Boolean(x.paper))
+        .slice(0, 5);
+
+      if (recentViewed.length === 0) {
+        rvEl.innerHTML = renderEmptyState({
+          icon: 'clock',
+          title: I18n.pick('هنوز مقاله‌ای را اخیراً باز نکرده‌اید', 'No recently viewed papers'),
+          description: I18n.pick('با باز کردن هر مقاله از کتابخانه، دسترسی سریع به آن در اینجا ثبت می‌شود.', 'Papers you open will appear here for quick access.')
+        });
+      } else {
+        rvEl.innerHTML = recentViewed
+          .map(
+            (item) => `
+            <div style="padding:0.6rem 0;border-bottom:1px solid var(--pv-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+              <div style="min-width:0;">
+                <a href="./paper-detail.html?id=${item.paper.id}" class="fw-bold text-sm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.paper.title)}</a>
+                <div class="text-xs text-muted">${escapeHtml(categories.get(item.paper.category_id) || '—')} • ${escapeHtml(formatPersianDateTime(item.viewedAt))}</div>
+              </div>
+              <a href="./paper-detail.html?id=${item.paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.pick('ادامه', 'Open'))}</a>
+            </div>
+          `
+          )
+          .join('');
       }
     }
 

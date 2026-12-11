@@ -81,7 +81,7 @@ import { getQueryParam, escapeHtml, formatPersianDateTime } from '../utils/helpe
   const accessiblePapers = PaperService.getAccessiblePapers(user);
   if (accessiblePapers.length === 0) {
     panelHub.innerHTML = renderEmptyState({
-      icon: '🤝',
+      icon: 'share-network',
       title: 'هنوز مقاله‌ای برای اشتراک‌گذاری یا هم‌اندیشی ندارید',
       description: 'ابتدا یک مقاله ثبت کنید تا بتوانید آن را با استاد یا هم‌کلاسی‌ها به اشتراک بگذارید.',
       actionHtml: '<a href="./paper-form.html" class="pv-btn pv-btn-primary pv-btn-sm">ثبت مقاله جدید</a>'
@@ -230,7 +230,7 @@ import { getQueryParam, escapeHtml, formatPersianDateTime } from '../utils/helpe
 
     if (comments.length === 0) {
       listEl.innerHTML = renderEmptyState({
-        icon: '💬',
+        icon: 'chat-circle-dots',
         title: 'هنوز نظری ثبت نشده است',
         description: 'اولین نظر علمی (کلی یا روی یک بخش مشخص مقاله) را ثبت کنید.'
       });
@@ -333,7 +333,7 @@ import { getQueryParam, escapeHtml, formatPersianDateTime } from '../utils/helpe
     const shared = SharingService.getPapersSharedWithMe(user.id);
     if (shared.length === 0) {
       container.innerHTML = renderEmptyState({
-        icon: '📥',
+        icon: 'share-network',
         title: 'مقاله اشتراکی فعالی با شما وجود ندارد',
         description: 'مقالاتی که استاد یا هم‌کلاسی‌ها با شما به اشتراک بگذارند اینجا نمایش داده می‌شوند.'
       });

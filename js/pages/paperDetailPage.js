@@ -9,6 +9,9 @@ import { AccessControl, PermissionService } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { PaperService, CategoryService } from '../services/paperService.js';
 import { UserService } from '../services/authService.js';
+import { FavoriteService } from '../services/favoriteService.js';
+import { RecentViewService } from '../services/recentViewService.js';
+import { pvIcon } from '../components/icons.js';
 import {
   ReadingProgressService,
   SummaryService,
@@ -51,6 +54,7 @@ import {
   const canEditSummary = PermissionService.canManageSummary(user, paper);
   const category = CategoryService.getById(paper.category_id);
   const owner = UserService.getUserById(paper.owner_id);
+  RecentViewService.record(user.id, paper.id);
 
   renderAppShell({
     user,
@@ -78,12 +82,13 @@ import {
           <div class="d-flex flex-wrap gap-2">
             ${
               user.role === ROLES.USER
-                ? `<a href="./collaboration.html?paperId=${paper.id}" class="pv-btn pv-btn-gold pv-btn-sm">🤝 اشتراک‌گذاری و نظرات</a>`
+                ? `<button type="button" id="btn-toggle-fav" class="pv-btn pv-btn-secondary pv-btn-sm">${pvIcon(FavoriteService.isFavorite(user.id, paper.id) ? 'star-fill' : 'star', 15)} <span>${FavoriteService.isFavorite(user.id, paper.id) ? 'نشان‌شده' : 'نشان‌گذاری'}</span></button>
+                   <a href="./collaboration.html?paperId=${paper.id}" class="pv-btn pv-btn-gold pv-btn-sm">${pvIcon('share-network', 15)} اشتراک‌گذاری و نظرات</a>`
                 : ''
             }
             ${
               isOwner
-                ? `<a href="./paper-form.html?id=${paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">✏️ ویرایش مقاله</a>`
+                ? `<a href="./paper-form.html?id=${paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${pvIcon('note-pencil', 15)} ویرایش مقاله</a>`
                 : ''
             }
           </div>
@@ -100,12 +105,12 @@ import {
           <div class="d-flex flex-wrap gap-2 align-center">
             ${
               paper.paper_url
-                ? `<a href="${escapeHtml(paper.paper_url)}" target="_blank" rel="noopener noreferrer" class="pv-btn pv-btn-secondary pv-btn-sm">🔗 لینک اصلی مقاله</a>`
+                ? `<a href="${escapeHtml(paper.paper_url)}" target="_blank" rel="noopener noreferrer" class="pv-btn pv-btn-secondary pv-btn-sm">${pvIcon('link', 15)} لینک اصلی مقاله</a>`
                 : ''
             }
             ${
               paper.file_name
-                ? `<button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" id="btn-view-pdf">📄 فایل PDF: ${escapeHtml(paper.file_name)} (${formatFileSize(paper.file_size_kb)})</button>`
+                ? `<button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" id="btn-view-pdf">${pvIcon('file-pdf', 15)} فایل PDF: ${escapeHtml(paper.file_name)} (${formatFileSize(paper.file_size_kb)})</button>`
                 : '<span class="text-xs text-muted">فایل PDF بارگذاری نشده است</span>'
             }
           </div>
@@ -128,6 +133,15 @@ import {
         </div>
       </div>
     `;
+
+    const favBtn = document.getElementById('btn-toggle-fav');
+    if (favBtn) {
+      favBtn.addEventListener('click', () => {
+        const added = FavoriteService.toggle(user.id, paper.id);
+        Toast.info(added ? 'مقاله به علاقه‌مندی‌ها اضافه شد.' : 'مقاله از علاقه‌مندی‌ها حذف شد.');
+        renderHeader();
+      });
+    }
 
     const statusSel = document.getElementById('detail-status-select');
     if (statusSel) {
@@ -209,7 +223,7 @@ import {
       });
     } else if (!summary) {
       bodyEl.innerHTML = renderEmptyState({
-        icon: '📝',
+        icon: 'file-text',
         title: 'خلاصه‌ای ثبت نشده است',
         description: 'صاحب مقاله هنوز خلاصه رسمی این مقاله را وارد نکرده است.'
       });
@@ -340,7 +354,7 @@ import {
     const myNotes = PrivateNoteService.getMyNotesForPaper(user, paper.id);
     if (myNotes.length === 0) {
       notesListEl.innerHTML = renderEmptyState({
-        icon: '🗒️',
+        icon: 'note-pencil',
         title: 'یادداشت شخصی ثبت نکرده‌اید',
         description: 'یادداشت‌های شما روی این مقاله فقط برای خودتان نمایش داده می‌شود.'
       });

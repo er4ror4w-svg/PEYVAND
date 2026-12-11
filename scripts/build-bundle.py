@@ -57,6 +57,7 @@ SHARED_MODULES = [
     "js/core/session.js",
     "js/core/permissions.js",
     "js/services/favoriteService.js",
+    "js/services/recentViewService.js",
     "js/services/notificationService.js",
     "js/services/authService.js",
     "js/services/paperService.js",
@@ -69,6 +70,7 @@ SHARED_MODULES = [
 ]
 
 PAGE_CONTROLLERS = [
+    ("landing", "js/pages/landingPage.js"),
     ("auth", "js/pages/authPage.js"),
     ("dashboard", "js/pages/researcherDashboardPage.js"),
     ("papers", "js/pages/papersPage.js"),
@@ -121,51 +123,6 @@ parts.append("""
   /* --- Page Registry --- */
   const PEYVAND_PAGES = {};
 
-  PEYVAND_PAGES['landing'] = async function () {
-    ThemeService.init();
-    I18n.init();
-
-    const themeBtn = document.getElementById('landing-theme-toggle');
-    const langBtn = document.getElementById('landing-lang-toggle');
-
-    const syncButtons = () => {
-      if (themeBtn) themeBtn.innerHTML = pvIcon(ThemeService.isDark() ? 'sun' : 'moon', 18);
-      if (langBtn) langBtn.textContent = I18n.t('lang_toggle_label');
-    };
-    syncButtons();
-
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const next = ThemeService.toggle();
-        syncButtons();
-        Toast.info(I18n.t(next === 'dark' ? 'toast_theme_dark' : 'toast_theme_light'));
-      });
-    }
-
-    if (langBtn) {
-      langBtn.addEventListener('click', () => {
-        I18n.toggle();
-        syncButtons();
-        Toast.info(I18n.t('toast_lang_changed'));
-      });
-    }
-
-    await StorageService.init();
-
-    document.querySelectorAll('[data-demo-login]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const res = AuthService.login(btn.dataset.demoLogin, btn.dataset.demoPw);
-        if (!res.ok) {
-          Toast.error(res.error);
-          return;
-        }
-        window.location.href = res.user.role === ROLES.ADMIN
-          ? './pages/admin/dashboard.html'
-          : './pages/researcher/dashboard.html';
-      });
-    });
-  };
-
   PEYVAND_PAGES['error'] = async function () {
     ThemeService.init();
     I18n.init();
@@ -204,6 +161,7 @@ parts.append("""
     ThemeService,
     I18n,
     FavoriteService,
+    RecentViewService,
     NotificationService,
     pvIcon,
     PEYVAND_PAGES

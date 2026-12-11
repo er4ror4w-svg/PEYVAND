@@ -61,5 +61,166 @@
     "paper_id": 101,
     "added_at": "2026-11-20T10:00:00Z",
     "display_order": 2
+  },
+  {
+    "id": 10,
+    "reading_list_id": 5,
+    "paper_id": 111,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 10
+  },
+  {
+    "id": 11,
+    "reading_list_id": 5,
+    "paper_id": 101,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 11
+  },
+  {
+    "id": 12,
+    "reading_list_id": 5,
+    "paper_id": 123,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 12
+  },
+  {
+    "id": 13,
+    "reading_list_id": 6,
+    "paper_id": 109,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 13
+  },
+  {
+    "id": 14,
+    "reading_list_id": 6,
+    "paper_id": 110,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 14
+  },
+  {
+    "id": 15,
+    "reading_list_id": 6,
+    "paper_id": 101,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 15
+  },
+  {
+    "id": 16,
+    "reading_list_id": 6,
+    "paper_id": 123,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 16
+  },
+  {
+    "id": 17,
+    "reading_list_id": 7,
+    "paper_id": 119,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 17
+  },
+  {
+    "id": 18,
+    "reading_list_id": 7,
+    "paper_id": 120,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 18
+  },
+  {
+    "id": 19,
+    "reading_list_id": 7,
+    "paper_id": 105,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 19
+  },
+  {
+    "id": 20,
+    "reading_list_id": 8,
+    "paper_id": 117,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 20
+  },
+  {
+    "id": 21,
+    "reading_list_id": 8,
+    "paper_id": 118,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 21
+  },
+  {
+    "id": 22,
+    "reading_list_id": 8,
+    "paper_id": 102,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 22
+  },
+  {
+    "id": 23,
+    "reading_list_id": 9,
+    "paper_id": 114,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 23
+  },
+  {
+    "id": 24,
+    "reading_list_id": 9,
+    "paper_id": 116,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 24
+  },
+  {
+    "id": 25,
+    "reading_list_id": 10,
+    "paper_id": 115,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 25
+  },
+  {
+    "id": 26,
+    "reading_list_id": 10,
+    "paper_id": 121,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 26
+  },
+  {
+    "id": 27,
+    "reading_list_id": 10,
+    "paper_id": 106,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 27
+  },
+  {
+    "id": 28,
+    "reading_list_id": 11,
+    "paper_id": 122,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 28
+  },
+  {
+    "id": 29,
+    "reading_list_id": 11,
+    "paper_id": 124,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 29
+  },
+  {
+    "id": 30,
+    "reading_list_id": 12,
+    "paper_id": 112,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 30
+  },
+  {
+    "id": 31,
+    "reading_list_id": 12,
+    "paper_id": 113,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 31
+  },
+  {
+    "id": 32,
+    "reading_list_id": 12,
+    "paper_id": 103,
+    "added_at": "2026-11-20T10:00:00Z",
+    "display_order": 32
   }
 ]

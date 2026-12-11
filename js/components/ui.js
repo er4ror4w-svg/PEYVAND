@@ -13,6 +13,7 @@ import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { NotificationService } from '../services/notificationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
+import { RecentViewService } from '../services/recentViewService.js';
 import { pvIcon } from './icons.js';
 
 const SIDEBAR_COLLAPSE_KEY = 'peyvand_sidebar_collapsed';
@@ -688,17 +689,33 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
       }
       const shares = DataRepository.getAll('shares').filter((s) => s.recipient_id === user.id && !s.is_revoked);
       const sharedIds = new Set(shares.map((s) => s.paper_id));
+      const matchedPages = menu
+        .filter((m) => normalizeText(`${m.label} ${m.id}`).includes(q))
+        .slice(0, 3);
       const papers = DataRepository.getAll('papers')
         .filter((p) => isAdmin || p.owner_id === user.id || sharedIds.has(p.id))
         .filter((p) => normalizeText(`${p.title} ${p.authors} ${p.doi || ''}`).includes(q))
-        .slice(0, 6);
+        .slice(0, 5);
 
-      if (papers.length === 0) {
+      if (matchedPages.length === 0 && papers.length === 0) {
         qsResults.innerHTML = `<div class="text-center text-muted text-sm" style="padding:0.9rem;">${escapeHtml(
           I18n.t('quick_search_empty')
         )}</div>`;
       } else {
-        qsResults.innerHTML = papers
+        const pageRows = matchedPages
+          .map(
+            (m) => `
+            <a class="pv-qs-item" href="${m.href}">
+              <div style="min-width:0;">
+                <div class="fw-bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.label)}</div>
+                <div class="text-xs text-muted">${escapeHtml(I18n.pick('صفحه سامانه', 'App Page'))}</div>
+              </div>
+              <span class="pv-badge pv-badge-muted">${pvIcon(m.icon, 14)}</span>
+            </a>
+          `
+          )
+          .join('');
+        const paperRows = papers
           .map(
             (p) => `
             <a class="pv-qs-item" href="${resolvePath(`pages/researcher/paper-detail.html?id=${p.id}`)}">
@@ -711,6 +728,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
           `
           )
           .join('');
+        qsResults.innerHTML = pageRows + paperRows;
       }
       qsResults.classList.add('open');
     };
@@ -757,6 +775,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
       await StorageService.reset();
       NotificationService.reset();
       FavoriteService.clearAll();
+      RecentViewService.clearAll();
       Toast.success(I18n.t('toast_reset_done'));
       setTimeout(() => window.location.reload(), 450);
     });

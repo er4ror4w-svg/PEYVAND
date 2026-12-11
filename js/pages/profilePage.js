@@ -11,6 +11,7 @@ import { PrivateNoteService } from '../services/studyService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { renderAppShell, Toast } from '../components/ui.js';
+import { pvIcon } from '../components/icons.js';
 import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
 
 (async function init() {
@@ -42,7 +43,7 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
       if (!target) return;
       const isPw = target.type === 'password';
       target.type = isPw ? 'text' : 'password';
-      btn.textContent = isPw ? '🙈' : '👁️';
+      btn.innerHTML = pvIcon(isPw ? 'eye-slash' : 'eye', 17);
     });
   });
 
@@ -84,16 +85,16 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
 
     document.getElementById('profile-stats').innerHTML = isAdmin
       ? `
-        <div class="pv-stat-card"><div class="pv-stat-icon primary">👥</div><div><div class="pv-stat-value">${DataRepository.getAll('users').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل کاربران سامانه', 'Total Users'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon gold">📚</div><div><div class="pv-stat-value">${DataRepository.getAll('papers').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل مقالات ثبت‌شده', 'Total Papers'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon completed">🏷️</div><div><div class="pv-stat-value">${DataRepository.getAll('categories').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('دسته‌بندی‌های علمی', 'Categories'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon queued">💬</div><div><div class="pv-stat-value">${DataRepository.getAll('comments').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل نظرات ثبت‌شده', 'Total Comments'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('users', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('users').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل کاربران سامانه', 'Total Users'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('books', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('papers').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل مقالات ثبت‌شده', 'Total Papers'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('tag', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('categories').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('دسته‌بندی‌های علمی', 'Categories'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon queued">${pvIcon('chat-circle-dots', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('comments').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل نظرات ثبت‌شده', 'Total Comments'))}</div></div></div>
       `
       : `
-        <div class="pv-stat-card"><div class="pv-stat-icon primary">📚</div><div><div class="pv-stat-value">${myPapers}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('مقالات ثبت‌شده من', 'My Papers'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon gold">📝</div><div><div class="pv-stat-value">${mySummaries}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('خلاصه‌های رسمی من', 'My Summaries'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon reading">🔒</div><div><div class="pv-stat-value">${myNotes}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('یادداشت‌های خصوصی من', 'My Private Notes'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon completed">💬</div><div><div class="pv-stat-value">${myComments}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('نظرات علمی ثبت‌شده', 'My Comments'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('books', 22)}</div><div><div class="pv-stat-value">${myPapers}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('مقالات ثبت‌شده من', 'My Papers'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('file-text', 22)}</div><div><div class="pv-stat-value">${mySummaries}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('خلاصه‌های رسمی من', 'My Summaries'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon reading">${pvIcon('lock', 22)}</div><div><div class="pv-stat-value">${myNotes}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('یادداشت‌های خصوصی من', 'My Private Notes'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('chat-circle-dots', 22)}</div><div><div class="pv-stat-value">${myComments}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('نظرات علمی ثبت‌شده', 'My Comments'))}</div></div></div>
       `;
   }
 

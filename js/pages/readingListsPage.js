@@ -115,7 +115,7 @@ import { escapeHtml } from '../utils/helpers.js';
 
     if (lists.length === 0) {
       container.innerHTML = renderEmptyState({
-        icon: '📑',
+        icon: 'bookmark-simple',
         title: 'هنوز فهرست مطالعه‌ای ایجاد نکرده‌اید',
         description: 'با ایجاد فهرست‌های موضوعی، مقالات مرتبط با هر درس یا پروژه را جداگانه پیگیری کنید.'
       });

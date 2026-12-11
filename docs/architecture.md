@@ -25,3 +25,11 @@
 ## ۳. محدودیت‌های معماری فاز دوم و مسیر انتقال به فاز سوم
 - تمام کنترل‌های `PermissionService` و `SessionService` در سطح مرورگر هستند و برای امنیت واقعی باید در فاز سوم توسط میان‌افزارهای FastAPI (`Depends(get_current_user)` و `Depends(require_admin)`) و پایگاه داده `PostgreSQL` اجرا شوند.
 - الگوریتم هش شبیه‌سازی‌شده SHA-256 در فاز سوم با `bcrypt` سمت سرور جایگزین خواهد شد.
+
+---
+
+## ماژول‌های اضافه‌شده در نسخه Enhanced Final
+
+- `js/services/recentViewService.js`: سرویس نگهداری تاریخچه بازدید اخیر مقالات به ازای هر کاربر در `localStorage` (سقف ۸ مقاله، پاک‌سازی خودکار هنگام Reset Demo).
+- `js/pages/landingPage.js`: کنترلر پویا برای `PG-01` با تابع شفاف رتبه‌بندی `computeTopPapers`.
+- `tests/enhanced-suite.mjs`: مجموعه ۲۳ تست خودکار برای راستی‌آزمایی FK، سرویس‌های جدید و حذف کامل ایموجی‌ها.

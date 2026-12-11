@@ -4,7 +4,8 @@
   "description": "PEYVAND (پیوند) Phase 2 Frontend — Academic Paper Reading, Summarization & Evaluation Platform",
   "type": "module",
   "scripts": {
-    "test": "node tests/domain.test.mjs && node tests/extended-suite.mjs && node tests/bundle-boot.test.mjs",
+    "test": "node tests/domain.test.mjs && node tests/extended-suite.mjs && node tests/bundle-boot.test.mjs && node tests/enhanced-suite.mjs",
+    "test:enhanced": "node tests/enhanced-suite.mjs",
     "test:domain": "node tests/domain.test.mjs",
     "test:extended": "node tests/extended-suite.mjs",
     "test:e2e": "node tests/e2e.cdp.mjs",

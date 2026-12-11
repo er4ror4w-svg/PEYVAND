@@ -38,5 +38,105 @@
     "visibility": "PRIVATE_ONLY",
     "created_at": "2026-10-20T18:00:00Z",
     "updated_at": "2026-10-20T18:00:00Z"
+  },
+  {
+    "id": 5,
+    "paper_id": 111,
+    "user_id": 1,
+    "note_body": "مقدار r=8 در لایه‌های Query و Value بهترین تعادل بین حافظه و دقت در آزمایش‌های من بود. برای فصل سوم پایان‌نامه حتماً ارجاع دهم.",
+    "page_ref": "صفحه ۶، جدول ۴",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-21T17:00:00Z",
+    "updated_at": "2026-10-21T17:00:00Z"
+  },
+  {
+    "id": 6,
+    "paper_id": 109,
+    "user_id": 6,
+    "note_body": "مقایسه دقیق‌تر مکانیزم WordPiece در BERT با BPE در GPT برای ارائه سمینار هفته آینده آماده شود.",
+    "page_ref": "صفحه ۴",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-17T12:10:00Z",
+    "updated_at": "2026-10-17T12:10:00Z"
+  },
+  {
+    "id": 7,
+    "paper_id": 110,
+    "user_id": 6,
+    "note_body": "نکته کلیدی شخصی: بررسی تفاوت Prompt Engineering در حالت Zero-Shot و 5-Shot روی داده‌های فارسی.",
+    "page_ref": "صفحه ۱۸",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-19T14:20:00Z",
+    "updated_at": "2026-10-19T14:20:00Z"
+  },
+  {
+    "id": 8,
+    "paper_id": 114,
+    "user_id": 9,
+    "note_body": "شبیه‌سازی سناریوی Split Vote در Raft و نقش Randomized Election Timeout باید در کد تمرینی پیاده‌سازی شود.",
+    "page_ref": "صفحه ۵، بخش ۵.۲",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-27T16:15:00Z",
+    "updated_at": "2026-10-27T16:15:00Z"
+  },
+  {
+    "id": 9,
+    "paper_id": 117,
+    "user_id": 8,
+    "note_body": "برای کلاس درس برنامه‌نویسی وب: تأکید روی تفاوت HATEOAS و RESTful عملی در پروژه‌های دانشجویی.",
+    "page_ref": "فصل ۵",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-11-02T14:00:00Z",
+    "updated_at": "2026-11-02T14:00:00Z"
+  },
+  {
+    "id": 10,
+    "paper_id": 119,
+    "user_id": 7,
+    "note_body": "بررسی خطرات Replay Attack در حالت 0-RTT پروتکل TLS 1.3 برای بخش امنیت گزارش پروژه.",
+    "page_ref": "بخش ۲.۳",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-11-06T18:00:00Z",
+    "updated_at": "2026-11-06T18:00:00Z"
+  },
+  {
+    "id": 11,
+    "paper_id": 123,
+    "user_id": 3,
+    "note_body": "پیشنهاد به سارا و ریحانه برای استفاده از ParsBERT v3 به عنوان Baseline ارزیابی.",
+    "page_ref": "بخش آزمایش‌ها",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-11-19T11:30:00Z",
+    "updated_at": "2026-11-19T11:30:00Z"
+  },
+  {
+    "id": 12,
+    "paper_id": 123,
+    "user_id": 1,
+    "note_body": "یادداشت خصوصی روی مقاله اشتراکی استاد حسینی: تست توکنایزر ParsBERT روی متون علمی دارای نیم‌فاصله.",
+    "page_ref": "جدول ۲",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-11-20T09:45:00Z",
+    "updated_at": "2026-11-20T09:45:00Z"
+  },
+  {
+    "id": 13,
+    "paper_id": 115,
+    "user_id": 10,
+    "note_body": "نحوه عملکرد Combiner در کاهش ترافیک شبکه میان فاز Map و Reduce بسیار کاربردی است.",
+    "page_ref": "بخش ۴.۳",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-29T13:00:00Z",
+    "updated_at": "2026-10-29T13:00:00Z"
+  },
+  {
+    "id": 14,
+    "paper_id": 112,
+    "user_id": 12,
+    "note_body": "بازبینی فرمول‌بندی ELBO در بخش ۳ مقاله و پیاده‌سازی ساده آن با PyTorch.",
+    "page_ref": "صفحه ۳",
+    "visibility": "PRIVATE_ONLY",
+    "created_at": "2026-10-23T15:10:00Z",
+    "updated_at": "2026-10-23T15:10:00Z"
   }
 ]

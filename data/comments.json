@@ -48,5 +48,135 @@
     "target_section": "چکیده (Abstract)",
     "created_at": "2026-11-24T17:05:00Z",
     "updated_at": null
+  },
+  {
+    "id": 6,
+    "paper_id": 109,
+    "user_id": 1,
+    "comment_text": "توضیح تفاوت Masked LM و Causal LM در خلاصه بسیار روشن است. پیشنهاد می‌کنم جدول مقایسه BERT-Base و BERT-Large هم اشاره شود.",
+    "rating": 5,
+    "target_section": "Methodology",
+    "created_at": "2026-10-19T10:20:00Z",
+    "updated_at": "2026-10-19T10:20:00Z"
+  },
+  {
+    "id": 7,
+    "paper_id": 109,
+    "user_id": 3,
+    "comment_text": "بسیار دقیق و ساختاریافته؛ برای مبنای نظری فصل دوم پایان‌نامه کاملاً مناسب است.",
+    "rating": 5,
+    "target_section": null,
+    "created_at": "2026-10-19T16:40:00Z",
+    "updated_at": "2026-10-19T16:40:00Z"
+  },
+  {
+    "id": 8,
+    "paper_id": 111,
+    "user_id": 2,
+    "comment_text": "تحلیل کاهش حافظه GPU در روش LoRA واقعاً کاربردی است. روی مدل‌های فارسی هم تست شده؟",
+    "rating": 5,
+    "target_section": "Results",
+    "created_at": "2026-10-23T09:15:00Z",
+    "updated_at": "2026-10-23T09:15:00Z"
+  },
+  {
+    "id": 9,
+    "paper_id": 111,
+    "user_id": 6,
+    "comment_text": "در بخش روش‌شناسی، انتخاب رتبه r=4 تا r=16 نکته کلیدی مقاله است و در خلاصه به‌خوبی پوشش داده شده.",
+    "rating": 5,
+    "target_section": "Methodology",
+    "created_at": "2026-10-23T14:30:00Z",
+    "updated_at": "2026-10-23T14:30:00Z"
+  },
+  {
+    "id": 10,
+    "paper_id": 111,
+    "user_id": 3,
+    "comment_text": "مقاله‌ای کلیدی برای پژوهش‌های کم‌منبع دانشگاهی؛ ضمیمه نمودار مقایسه رتبه بسیار کمک‌کننده بود.",
+    "rating": 5,
+    "target_section": "Conclusion",
+    "created_at": "2026-10-24T11:05:00Z",
+    "updated_at": "2026-10-24T11:05:00Z"
+  },
+  {
+    "id": 11,
+    "paper_id": 114,
+    "user_id": 8,
+    "comment_text": "تجزیه مسئله اجماع به سه زیرمسئله در Raft نقطه قوت اصلی آموزش سیستم‌های توزیع‌شده است.",
+    "rating": 5,
+    "target_section": "Introduction",
+    "created_at": "2026-10-29T10:00:00Z",
+    "updated_at": "2026-10-29T10:00:00Z"
+  },
+  {
+    "id": 12,
+    "paper_id": 117,
+    "user_id": 1,
+    "comment_text": "این رساله درک بسیار دقیقی از تفاوت معماری REST واقعی با RPC روی HTTP می‌دهد.",
+    "rating": 5,
+    "target_section": "Abstract",
+    "created_at": "2026-11-03T12:10:00Z",
+    "updated_at": "2026-11-03T12:10:00Z"
+  },
+  {
+    "id": 13,
+    "paper_id": 117,
+    "user_id": 2,
+    "comment_text": "جدول ضمیمه قیود شش‌گانه REST برای طراحی فاز سوم پروژه وب فوق‌العاده مفید است.",
+    "rating": 4,
+    "target_section": "Methodology",
+    "created_at": "2026-11-03T18:20:00Z",
+    "updated_at": "2026-11-03T18:20:00Z"
+  },
+  {
+    "id": 14,
+    "paper_id": 118,
+    "user_id": 1,
+    "comment_text": "استدلال مقاله درباره برتری Modular Monolith در تیم‌های کوچک دقیقاً با تصمیم معماری پروژه پیوند همسو است.",
+    "rating": 5,
+    "target_section": "Conclusion",
+    "created_at": "2026-11-05T09:50:00Z",
+    "updated_at": "2026-11-05T09:50:00Z"
+  },
+  {
+    "id": 15,
+    "paper_id": 119,
+    "user_id": 9,
+    "comment_text": "نمودار مقایسه Handshake در TLS 1.2 و 1.3 خیلی شفاف است؛ نکته 0-RTT هم جای بحث امنیتی دارد.",
+    "rating": 4,
+    "target_section": "Results",
+    "created_at": "2026-11-08T11:30:00Z",
+    "updated_at": "2026-11-08T11:30:00Z"
+  },
+  {
+    "id": 16,
+    "paper_id": 123,
+    "user_id": 1,
+    "comment_text": "مقایسه عملکرد ParsBERT با mBERT روی دیتاست‌های فارسی نشان می‌دهد مدل‌های تک‌زبانه برتری محسوسی دارند.",
+    "rating": 5,
+    "target_section": "Results",
+    "created_at": "2026-11-20T10:15:00Z",
+    "updated_at": "2026-11-20T10:15:00Z"
+  },
+  {
+    "id": 17,
+    "paper_id": 123,
+    "user_id": 6,
+    "comment_text": "پیشنهاد می‌کنم در بخش نتیجه‌گیری به محدودیت طول ۵۱۲ توکن و چالش متون حقوقی/علمی بلند فارسی هم اشاره شود.",
+    "rating": 5,
+    "target_section": "Conclusion",
+    "created_at": "2026-11-20T15:40:00Z",
+    "updated_at": "2026-11-20T15:40:00Z"
+  },
+  {
+    "id": 18,
+    "paper_id": 101,
+    "user_id": 1,
+    "comment_text": "پاسخ به بازخورد استاد و علی: بخش پیچیدگی محاسباتی O(n^2) و راه‌حل‌های جدیدتر به خلاصه اضافه شد.",
+    "rating": null,
+    "target_section": "Methodology",
+    "created_at": "2026-10-12T11:00:00Z",
+    "updated_at": "2026-10-12T11:00:00Z"
   }
 ]

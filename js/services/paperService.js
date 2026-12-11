@@ -344,6 +344,13 @@ export const PaperService = {
     const progressList = DataRepository.getAll('readingProgress').filter((r) => r.user_id === user.id);
     const progressMap = new Map(progressList.map((r) => [r.paper_id, r.status]));
     const summaryMap = new Map(summaries.map((s) => [s.paper_id, s]));
+    const shareCountMap = new Map();
+    DataRepository.getAll('shares')
+      .filter((s) => !s.is_revoked)
+      .forEach((s) => shareCountMap.set(s.paper_id, (shareCountMap.get(s.paper_id) || 0) + 1));
+    const commentCountMap = new Map();
+    DataRepository.getAll('comments')
+      .forEach((c) => commentCountMap.set(c.paper_id, (commentCountMap.get(c.paper_id) || 0) + 1));
 
     if (scope === 'owned') {
       papers = papers.filter((p) => p.owner_id === user.id);
@@ -382,6 +389,12 @@ export const PaperService = {
       papers.sort((a, b) => a.publication_year - b.publication_year);
     } else if (sort === 'title_asc') {
       papers.sort((a, b) => a.title.localeCompare(b.title, 'fa'));
+    } else if (sort === 'popular') {
+      const scoreOf = (p) =>
+        (shareCountMap.get(p.id) || 0) * 3 +
+        (commentCountMap.get(p.id) || 0) * 2 +
+        (summaryMap.has(p.id) ? 1 : 0);
+      papers.sort((a, b) => scoreOf(b) - scoreOf(a) || b.publication_year - a.publication_year);
     }
 
     const total = papers.length;
@@ -390,7 +403,9 @@ export const PaperService = {
       ...p,
       userStatus: progressMap.get(p.id) || READING_STATUS.QUEUED,
       hasSummary: summaryMap.has(p.id),
-      isOwner: p.owner_id === user.id
+      isOwner: p.owner_id === user.id,
+      shareCount: shareCountMap.get(p.id) || 0,
+      commentCount: commentCountMap.get(p.id) || 0
     }));
 
     return { items, total, page, pageSize };

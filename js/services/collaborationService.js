@@ -83,7 +83,7 @@ export const SharingService = {
       NotificationService.add({
       userId: recipient.id,
       type: 'info',
-      icon: '🤝',
+      icon: 'share-network',
       title_fa: 'اشتراک‌گذاری مقاله جدید',
       title_en: 'New Shared Paper',
       body_fa: `${ownerUser.full_name} مقاله «${paper.title}» را با شما به اشتراک گذاشت.`,
@@ -113,7 +113,7 @@ export const SharingService = {
     NotificationService.add({
       userId: recipient.id,
       type: 'info',
-      icon: '🤝',
+      icon: 'share-network',
       title_fa: 'اشتراک‌گذاری مقاله جدید',
       title_en: 'New Shared Paper',
       body_fa: `${ownerUser.full_name} مقاله «${paper.title}» را با شما به اشتراک گذاشت.`,

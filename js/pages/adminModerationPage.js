@@ -57,7 +57,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     const wrap = document.getElementById('users-table-wrap');
 
     if (users.length === 0) {
-      wrap.innerHTML = renderEmptyState({ icon: '👥', title: 'کاربری با این مشخصات یافت نشد' });
+      wrap.innerHTML = renderEmptyState({ icon: 'users', title: 'کاربری با این مشخصات یافت نشد' });
       return;
     }
 
@@ -122,7 +122,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     const wrap = document.getElementById('mod-papers-wrap');
 
     if (papers.length === 0) {
-      wrap.innerHTML = renderEmptyState({ icon: '📚', title: 'مقاله‌ای در سامانه ثبت نشده است' });
+      wrap.innerHTML = renderEmptyState({ icon: 'books', title: 'مقاله‌ای در سامانه ثبت نشده است' });
       return;
     }
 
@@ -191,7 +191,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     const wrap = document.getElementById('mod-comments-wrap');
 
     if (comments.length === 0) {
-      wrap.innerHTML = renderEmptyState({ icon: '💬', title: 'نظری در سامانه ثبت نشده است' });
+      wrap.innerHTML = renderEmptyState({ icon: 'chat-circle-dots', title: 'نظری در سامانه ثبت نشده است' });
       return;
     }
 
