@@ -67,7 +67,13 @@ export function runAdvancedSearch(user, filters) {
 
   // Category
   if (filters.categoryId) {
-    papers = papers.filter((p) => Number(p.category_id) === Number(filters.categoryId));
+    const allowedIds = new Set(CategoryService.getDescendantIds(Number(filters.categoryId)));
+    papers = papers.filter(
+      (p) =>
+        allowedIds.has(Number(p.category_id)) ||
+        (p.subtopic_id && allowedIds.has(Number(p.subtopic_id))) ||
+        (Array.isArray(p.related_category_ids) && p.related_category_ids.some((rid) => allowedIds.has(Number(rid))))
+    );
   }
 
   // Reading status
@@ -96,7 +102,7 @@ export function runAdvancedSearch(user, filters) {
     papers = papers.filter((p) => {
       const sum = summaryMap.get(p.id);
       const haystack = normalizeText(
-        `${p.title} ${p.authors} ${p.doi || ''} ${catMap.get(p.category_id) || ''} ${sum?.summary_text || ''} ${sum?.key_findings || ''}`
+        `${p.title} ${p.title_en || ''} ${p.authors} ${p.doi || ''} ${(p.keywords || []).join(' ')} ${p.venue || ''} ${catMap.get(p.category_id) || ''} ${p.subtopic_id ? catMap.get(p.subtopic_id) || '' : ''} ${sum?.summary_text || ''} ${sum?.key_findings || ''}`
       );
       return tokens.every((tok) => haystack.includes(tok));
     });

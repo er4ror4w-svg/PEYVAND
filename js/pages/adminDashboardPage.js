@@ -156,6 +156,47 @@ import { escapeHtml } from '../utils/helpers.js';
   }
 
   document.getElementById('btn-new-cat').addEventListener('click', () => openCategoryModal(null));
+  
+    // Topic Analytics Summary (Top Used & Unused Topics + direct link to PG-15)
+    let topicBox = document.getElementById('admin-topic-analytics');
+    if (!topicBox) {
+      const mainEl = document.querySelector('main');
+      if (mainEl) {
+        topicBox = document.createElement('section');
+        topicBox.id = 'admin-topic-analytics';
+        topicBox.className = 'pv-card mb-4';
+        mainEl.appendChild(topicBox);
+      }
+    }
+    if (topicBox) {
+      const tStats = CategoryService.getStats();
+      topicBox.innerHTML = `
+        <div class="pv-card-header flex-wrap gap-2">
+          <div>
+            <h2 class="pv-card-title">آمار موضوعات علمی و دسته‌بندی‌ها</h2>
+            <div class="text-xs text-muted">${tStats.totalTopics} موضوع (${tStats.rootTopics} حوزه اصلی و ${tStats.subtopics} زیرموضوع) — ${tStats.unusedTopics.length} موضوع بدون مقاله</div>
+          </div>
+          <a href="./categories.html" class="pv-btn pv-btn-primary pv-btn-sm">مدیریت جامع موضوعات و زیرموضوع‌ها</a>
+        </div>
+        <div class="pv-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="text-xs fw-bold text-muted mb-2">موضوعات پرکاربرد (بر اساس تعداد مقاله):</div>
+              <div class="d-flex flex-wrap gap-1">
+                ${tStats.topUsed.slice(0, 6).map((t) => `<span class="pv-badge pv-badge-primary">${escapeHtml(t.name)} (${t.totalPaperCount})</span>`).join('') || '<span class="text-xs text-muted">داده‌ای ثبت نشده</span>'}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="text-xs fw-bold text-muted mb-2">نمونه موضوعات بدون مقاله (آماده گسترش):</div>
+              <div class="d-flex flex-wrap gap-1">
+                ${tStats.unusedTopics.slice(0, 6).map((t) => `<span class="pv-badge pv-badge-neutral">${escapeHtml(t.name)}</span>`).join('') || '<span class="text-xs text-muted">همه موضوعات دارای مقاله هستند</span>'}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
   searchInput.addEventListener('input', render);
   statusFilter.addEventListener('change', render);
   render();

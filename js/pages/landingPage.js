@@ -8,9 +8,12 @@ import { StorageService, DataRepository } from '../core/storage.js';
 import { AuthService } from '../services/authService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
-import { Toast } from '../components/ui.js';
+import { Toast, Modal } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
 import { AvatarService } from '../components/avatars.js';
+import { initHeroNetwork } from '../components/heroNetwork.js';
+import { SessionService } from '../core/session.js';
+import { PermissionService } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { escapeHtml, getInitials } from '../utils/helpers.js';
 
@@ -267,4 +270,36 @@ export function computeTopPapers(papers, shares, comments, summaries) {
         : './pages/researcher/dashboard.html';
     });
   });
+
+  // Mount living Knowledge-Network + subtle Islamic Girih canvas animation on Hero
+  initHeroNetwork('pv-hero-network-canvas');
+
+  // Show active signed-in user in Landing topbar with direct Dashboard / Admin Panel entry + Logout
+  const authActions = document.getElementById('landing-auth-actions');
+  const activeUser = SessionService.getCurrentUser();
+  if (authActions && activeUser) {
+    const canAdmin = PermissionService.canAccessAdminPanel(activeUser);
+    authActions.innerHTML = `
+      <a href="${canAdmin ? './pages/admin/dashboard.html' : './pages/researcher/dashboard.html'}" class="pv-btn pv-btn-primary pv-btn-sm d-flex align-center gap-2">
+        ${AvatarService.renderAvatar(activeUser, 22)}
+        <span>${escapeHtml(activeUser.full_name.split(' ')[0])} — ${canAdmin ? 'پنل مدیریت' : 'داشبورد'}</span>
+      </a>
+      <button type="button" class="pv-btn pv-btn-outline pv-btn-sm" id="landing-logout-btn">${pvIcon('sign-out', 15)} خروج</button>
+    `;
+    const lOut = document.getElementById('landing-logout-btn');
+    if (lOut) {
+      lOut.addEventListener('click', async () => {
+        const ok = await Modal.confirm({
+          title: 'خروج از حساب کاربری',
+          message: 'آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟',
+          confirmText: 'خروج از حساب',
+          danger: false
+        });
+        if (!ok) return;
+        AuthService.logout();
+        window.location.replace('./pages/public/auth.html?logged_out=1');
+      });
+    }
+  }
+
 })();

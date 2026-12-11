@@ -1,12 +1,16 @@
 /**
  * Controller for PG-09: User Profile & Account Settings (Accessible by USER and ADMIN)
- * Upgraded with Language & Theme preferences sync, password visibility toggles, and bilingual UI.
+ * Unified identity editing (first_name, last_name, unique @username, email, bio),
+ * dynamic Research Interests linked to CategoryService, privacy toggle, 16-Avatar SVG gallery,
+ * and instant live propagation across Header, Sidebar, Dashboard, and all views.
  */
 
 import { StorageService, DataRepository } from '../core/storage.js';
-import { AccessControl } from '../core/permissions.js';
+import { AccessControl, PermissionService } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { UserService } from '../services/authService.js';
+import { CategoryService } from '../services/paperService.js';
+import { RbacService } from '../services/rbacService.js';
 import { PrivateNoteService } from '../services/studyService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
@@ -14,20 +18,21 @@ import { renderAppShell, Toast } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
 import { AvatarService } from '../components/avatars.js';
 import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
+import { clearFormErrors, showFieldError } from '../utils/validation.js';
 
 (async function init() {
   await StorageService.init();
-  const user = AccessControl.requireAuth([ROLES.USER, ROLES.ADMIN]);
+  let user = AccessControl.requireAuth([ROLES.USER, ROLES.ADMIN]);
   if (!user) return;
 
-  const isAdmin = user.role === ROLES.ADMIN;
+  const canAdmin = PermissionService.canAccessAdminPanel(user);
 
   function mountShell() {
     renderAppShell({
       user,
       activeNav: 'profile',
       breadcrumbs: [
-        { label: isAdmin ? I18n.t('nav_admin_section') : I18n.t('nav_dashboard'), href: isAdmin ? '../admin/dashboard.html' : './dashboard.html' },
+        { label: canAdmin ? I18n.t('nav_admin_section') : I18n.t('nav_dashboard'), href: canAdmin ? '../admin/dashboard.html' : './dashboard.html' },
         { label: I18n.t('nav_profile') }
       ],
       onLangChange: () => {
@@ -37,8 +42,9 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
     });
   }
 
-  // Password toggles
+  // Password visibility toggles
   document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+    btn.innerHTML = pvIcon('eye', 17);
     btn.addEventListener('click', () => {
       const target = document.getElementById(btn.dataset.togglePw);
       if (!target) return;
@@ -50,53 +56,84 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
 
   const langSelect = document.getElementById('pref-lang-select');
   const themeSelect = document.getElementById('pref-theme-select');
+  let selectedInterests = new Set((user.research_interests || []).map(Number));
+
+  function renderInterestsPicker() {
+    const grid = document.getElementById('prof-interests-grid');
+    const privacyEl = document.getElementById('prof-show-interests');
+    if (privacyEl) {
+      privacyEl.checked = user.privacy_settings?.show_interests_public !== false;
+    }
+    if (!grid) return;
+
+    const topics = CategoryService.getAll({ activeOnly: true });
+    grid.innerHTML = topics
+      .map((t) => {
+        const active = selectedInterests.has(Number(t.id));
+        return `
+          <button type="button" class="pv-btn pv-btn-sm ${active ? 'pv-btn-primary' : 'pv-btn-secondary'}" data-interest-id="${t.id}" style="border-radius:var(--pv-radius-pill);">
+            ${pvIcon(t.icon || 'tag', 14)}
+            <span>${escapeHtml(t.name)}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    grid.querySelectorAll('[data-interest-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.interestId);
+        if (selectedInterests.has(id)) selectedInterests.delete(id);
+        else selectedInterests.add(id);
+        renderInterestsPicker();
+      });
+    });
+  }
 
   function renderProfileUI() {
     I18n.translateDOM(document);
-    document.getElementById('prof-name').value = user.full_name;
-    document.getElementById('prof-email').value = user.email;
+    const fnEl = document.getElementById('prof-firstname');
+    const lnEl = document.getElementById('prof-lastname');
+    const unEl = document.getElementById('prof-username');
+    const emEl = document.getElementById('prof-email');
+    const bioEl = document.getElementById('prof-bio');
+
+    const parts = (user.full_name || '').split(/\s+/);
+    if (fnEl) fnEl.value = user.first_name || parts[0] || '';
+    if (lnEl) lnEl.value = user.last_name || parts.slice(1).join(' ') || '';
+    if (unEl) unEl.value = user.username || '';
+    if (emEl) emEl.value = user.email || '';
+    if (bioEl) bioEl.value = user.bio || '';
+
+    const roleName = RbacService.getUserRole(user.id)?.name || I18n.t(`role_${user.role}`);
     document.getElementById('prof-meta').innerHTML = `
-      <span class="pv-badge pv-badge-primary">${escapeHtml(I18n.t(`role_${user.role}`))}</span>
+      <span class="pv-badge pv-badge-primary">${escapeHtml(roleName)}</span>
+      ${user.username ? `<span class="pv-badge pv-badge-neutral" dir="ltr">@${escapeHtml(user.username)}</span>` : ''}
       <span class="text-xs text-muted">${escapeHtml(I18n.pick('عضویت از:', 'Joined:'))} ${escapeHtml(formatPersianDate(user.created_at))}</span>
     `;
 
     if (langSelect) langSelect.value = I18n.getLang();
     if (themeSelect) themeSelect.value = ThemeService.get();
 
-    const setTxt = (id, fa, en) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = I18n.pick(fa, en);
-    };
-    setTxt('pref-lang-label', 'زبان رابط کاربری', 'Interface Language');
-    setTxt('pref-theme-label', 'تم بصری سامانه', 'Visual Theme');
-    setTxt('prof-info-heading', 'اطلاعات حساب کاربری', 'Account Information');
-    setTxt('prof-name-label', 'نام و نام خانوادگی', 'Full Name');
-    setTxt('prof-email-label', 'ایمیل (غیرقابل ویرایش)', 'Email (Read-Only)');
-    setTxt('prof-role-note', 'نقش کاربری از طریق پروفایل قابل تغییر نیست (کنترل دسترسی مبتنی بر نقش).', 'User role cannot be modified via profile settings (RBAC protection).');
-    setTxt('prof-pw-heading', 'تغییر رمز عبور (شبیه‌سازی سمت کاربر)', 'Change Password (Client-Side Simulation)');
-    setTxt('pw-cur-label', 'رمز عبور فعلی', 'Current Password');
-    setTxt('pw-new-label', 'رمز عبور جدید', 'New Password');
-    setTxt('pw-conf-label', 'تکرار رمز عبور جدید', 'Confirm New Password');
-    setTxt('pw-submit-btn', 'به‌روزرسانی رمز عبور', 'Update Password');
-
-    const myPapers = DataRepository.getAll('papers').filter((p) => p.owner_id === user.id).length;
-    const mySummaries = DataRepository.getAll('summaries').filter((s) => s.author_id === user.id).length;
+    const myPapers = DataRepository.getAll('papers').filter((p) => Number(p.owner_id) === Number(user.id)).length;
+    const mySummaries = DataRepository.getAll('summaries').filter((s) => Number(s.author_id) === Number(user.id)).length;
     const myNotes = PrivateNoteService.getMyAllNotesCount(user.id);
-    const myComments = DataRepository.getAll('comments').filter((c) => c.user_id === user.id).length;
+    const myComments = DataRepository.getAll('comments').filter((c) => Number(c.user_id) === Number(user.id)).length;
 
-    document.getElementById('profile-stats').innerHTML = isAdmin
+    document.getElementById('profile-stats').innerHTML = canAdmin
       ? `
-        <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('users', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('users').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل کاربران سامانه', 'Total Users'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('books', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('papers').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل مقالات ثبت‌شده', 'Total Papers'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('tag', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('categories').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('دسته‌بندی‌های علمی', 'Categories'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon queued">${pvIcon('chat-circle-dots', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('comments').length}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('کل نظرات ثبت‌شده', 'Total Comments'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('users', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('users').length}</div><div class="pv-stat-label">کل کاربران سامانه</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('books', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('papers').length}</div><div class="pv-stat-label">کل مقالات ثبت‌شده</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('tag', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('categories').length}</div><div class="pv-stat-label">موضوعات علمی سامانه</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon queued">${pvIcon('chat-circle-dots', 22)}</div><div><div class="pv-stat-value">${DataRepository.getAll('comments').length}</div><div class="pv-stat-label">کل نظرات ثبت‌شده</div></div></div>
       `
       : `
-        <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('books', 22)}</div><div><div class="pv-stat-value">${myPapers}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('مقالات ثبت‌شده من', 'My Papers'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('file-text', 22)}</div><div><div class="pv-stat-value">${mySummaries}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('خلاصه‌های رسمی من', 'My Summaries'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon reading">${pvIcon('lock', 22)}</div><div><div class="pv-stat-value">${myNotes}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('یادداشت‌های خصوصی من', 'My Private Notes'))}</div></div></div>
-        <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('chat-circle-dots', 22)}</div><div><div class="pv-stat-value">${myComments}</div><div class="pv-stat-label">${escapeHtml(I18n.pick('نظرات علمی ثبت‌شده', 'My Comments'))}</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('books', 22)}</div><div><div class="pv-stat-value">${myPapers}</div><div class="pv-stat-label">مقالات ثبت‌شده من</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('file-text', 22)}</div><div><div class="pv-stat-value">${mySummaries}</div><div class="pv-stat-label">خلاصه‌های رسمی من</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon reading">${pvIcon('lock', 22)}</div><div><div class="pv-stat-value">${myNotes}</div><div class="pv-stat-label">یادداشت‌های خصوصی من</div></div></div>
+        <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('chat-circle-dots', 22)}</div><div><div class="pv-stat-value">${myComments}</div><div class="pv-stat-label">نظرات علمی ثبت‌شده</div></div></div>
       `;
+
+    renderInterestsPicker();
   }
 
   if (langSelect) {
@@ -116,18 +153,52 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
     });
   }
 
-  document.getElementById('profile-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const res = UserService.updateProfile(user.id, {
-      fullName: document.getElementById('prof-name').value
+  // Save Research Interests & Privacy
+  const saveIntBtn = document.getElementById('btn-save-interests');
+  if (saveIntBtn) {
+    saveIntBtn.addEventListener('click', () => {
+      const showPublic = document.getElementById('prof-show-interests')?.checked !== false;
+      const res = UserService.updateProfile(user.id, {
+        researchInterests: Array.from(selectedInterests),
+        privacySettings: { show_interests_public: showPublic }
+      });
+      if (!res.ok) return Toast.error(res.error);
+      user = res.user;
+      Toast.success('علایق پژوهشی و تنظیمات حریم خصوصی ذخیره شد و در داشبورد اعمال گردید.');
     });
-    if (!res.ok) {
-      Toast.error(res.error);
-      return;
-    }
-    Toast.success(I18n.pick('نام نمایشی شما با موفقیت به‌روزرسانی شد.', 'Display name updated successfully.'));
-    setTimeout(() => window.location.reload(), 450);
-  });
+  }
+
+  // Save Unified Identity Form
+  const profileForm = document.getElementById('profile-form');
+  if (profileForm) {
+    profileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFormErrors(profileForm);
+      const res = UserService.updateProfile(user.id, {
+        firstName: document.getElementById('prof-firstname').value,
+        lastName: document.getElementById('prof-lastname').value,
+        username: document.getElementById('prof-username').value,
+        email: document.getElementById('prof-email').value,
+        bio: document.getElementById('prof-bio').value
+      });
+      if (!res.ok) {
+        const map = {
+          firstName: 'prof-firstname',
+          lastName: 'prof-lastname',
+          username: 'prof-username',
+          email: 'prof-email'
+        };
+        if (res.field && map[res.field]) showFieldError(map[res.field], res.error);
+        Toast.error(res.error);
+        return;
+      }
+      user = res.user;
+      mountShell();
+      renderProfileUI();
+      renderAvatarPicker();
+      Toast.success('اطلاعات حساب کاربری ذخیره شد و در تمام بخش‌های سامانه به‌روز گردید.');
+    });
+  }
 
   document.getElementById('password-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -143,7 +214,6 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
     document.getElementById('password-form').reset();
     Toast.success(I18n.pick('رمز عبور شما با موفقیت تغییر یافت.', 'Password updated successfully.'));
   });
-
 
   // 16-Avatar Minimal SVG Picker
   let pendingAvatarId = AvatarService.getAvatarId(user.id);

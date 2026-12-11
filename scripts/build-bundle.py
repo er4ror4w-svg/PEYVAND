@@ -71,6 +71,7 @@ SHARED_MODULES = [
     "js/components/icons.js",
     "js/components/avatars.js",
     "js/components/charts.js",
+    "js/components/heroNetwork.js",
     "js/components/ui.js",
 ]
 
@@ -88,6 +89,7 @@ PAGE_CONTROLLERS = [
     ("admin-moderation", "js/pages/adminModerationPage.js"),
     ("admin-reports", "js/pages/adminReportsPage.js"),
     ("admin-roles", "js/pages/adminRolesPage.js"),
+    ("admin-categories", "js/pages/adminCategoriesPage.js"),
     ("search", "js/pages/searchPage.js"),
 ]
 
@@ -207,6 +209,7 @@ HTML_PAGE_MAP = {
     "pages/admin/moderation.html": ("admin-moderation", "../../"),
     "pages/admin/reports.html": ("admin-reports", "../../"),
     "pages/admin/roles.html": ("admin-roles", "../../"),
+    "pages/admin/categories.html": ("admin-categories", "../../"),
     "pages/researcher/search.html": ("search", "../../"),
 }
 

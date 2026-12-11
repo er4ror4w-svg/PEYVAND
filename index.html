@@ -35,14 +35,17 @@
       <div class="d-flex align-center gap-2">
         <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="landing-lang-toggle" style="font-size:0.75rem;font-weight:700;" aria-label="Switch language">EN</button>
         <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="landing-theme-toggle" aria-label="Toggle theme"></button>
-        <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-outline pv-btn-sm" data-i18n="landing_nav_login">ورود</a>
-        <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-primary pv-btn-sm" data-i18n="landing_nav_register">ثبت‌نام رایگان</a>
+        <div id="landing-auth-actions" class="d-flex align-center gap-2">
+          <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-outline pv-btn-sm" data-i18n="landing_nav_login">ورود</a>
+          <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-primary pv-btn-sm" data-i18n="landing_nav_register">ثبت‌نام رایگان</a>
+        </div>
       </div>
     </div>
   </nav>
 
   <!-- Hero Section -->
   <header class="pv-hero">
+    <canvas id="pv-hero-network-canvas" class="pv-hero-network-canvas" aria-hidden="true"></canvas>
     <div class="pv-hero-inner">
       <div>
         <div class="pv-hero-pill">

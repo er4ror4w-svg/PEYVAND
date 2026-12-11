@@ -6,7 +6,22 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-09-12T08:30:00Z"
+    "created_at": "2026-09-12T08:30:00Z",
+    "first_name": "سارا",
+    "last_name": "احمدی",
+    "username": "sara_ahmadi",
+    "bio": "پژوهشگر کارشناسی ارشد هوش مصنوعی و پردازش زبان طبیعی",
+    "research_interests": [
+      1,
+      2,
+      28,
+      27
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-12T08:30:00Z"
   },
   {
     "id": 2,
@@ -15,7 +30,22 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-09-14T10:15:00Z"
+    "created_at": "2026-09-14T10:15:00Z",
+    "first_name": "علی",
+    "last_name": "رضایی",
+    "username": "ali_rezaei",
+    "bio": "دانشجوی مهندسی نرم‌افزار و علاقه‌مند به معماری وب و امنیت",
+    "research_interests": [
+      3,
+      11,
+      4,
+      18
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-14T10:15:00Z"
   },
   {
     "id": 3,
@@ -24,7 +54,22 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-09-10T07:45:00Z"
+    "created_at": "2026-09-10T07:45:00Z",
+    "first_name": "دکتر مریم",
+    "last_name": "حسینی",
+    "username": "dr_hosseini",
+    "bio": "عضو هیئت علمی و استاد راهنمای پژوهشکده هوش مصنوعی",
+    "research_interests": [
+      1,
+      2,
+      9,
+      28
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-10T07:45:00Z"
   },
   {
     "id": 4,
@@ -33,7 +78,20 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": false,
-    "created_at": "2026-09-18T14:20:00Z"
+    "created_at": "2026-09-18T14:20:00Z",
+    "first_name": "نیما",
+    "last_name": "کریمی",
+    "username": "nima_karimi",
+    "bio": "پژوهشگر مهمان (حساب غیرفعال آزمایشی)",
+    "research_interests": [
+      5,
+      13
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-18T14:20:00Z"
   },
   {
     "id": 5,
@@ -42,7 +100,22 @@
     "password_hash": "sha256$c21ac72c6bd6ebf6b453e77083f9bac4f549b075b93f6272c51472a86650b46f",
     "role": "ADMIN",
     "is_active": true,
-    "created_at": "2026-09-01T08:00:00Z"
+    "created_at": "2026-09-01T08:00:00Z",
+    "first_name": "مدیر ارشد",
+    "last_name": "سامانه پیوند",
+    "username": "peyvand_superadmin",
+    "bio": "مدیر ارشد و سرپرست فنی سامانه پژوهشی پیوند",
+    "research_interests": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-01T08:00:00Z"
   },
   {
     "id": 6,
@@ -51,7 +124,21 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-09-18T10:15:00Z"
+    "created_at": "2026-09-18T10:15:00Z",
+    "first_name": "ریحانه",
+    "last_name": "موسوی",
+    "username": "reyhane_mousavi",
+    "bio": "پژوهشگر حوزه علم داده و بازیابی اطلاعات",
+    "research_interests": [
+      5,
+      29,
+      13
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-18T10:15:00Z"
   },
   {
     "id": 7,
@@ -60,7 +147,21 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-09-21T14:20:00Z"
+    "created_at": "2026-09-21T14:20:00Z",
+    "first_name": "امیرحسین",
+    "last_name": "صادقی",
+    "username": "amir_sadeghi",
+    "bio": "پژوهشگر شبکه‌های عصبی عمیق و بینایی ماشین",
+    "research_interests": [
+      9,
+      10,
+      25
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-21T14:20:00Z"
   },
   {
     "id": 8,
@@ -69,7 +170,22 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-09-25T09:00:00Z"
+    "created_at": "2026-09-25T09:00:00Z",
+    "first_name": "دکتر زهرا",
+    "last_name": "فرهادی",
+    "username": "dr_farhadi",
+    "bio": "مدیر محتوای علمی، موضوعات پژوهشی و نظارت سامانه پیوند",
+    "research_interests": [
+      1,
+      3,
+      6,
+      11
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-09-25T09:00:00Z"
   },
   {
     "id": 9,
@@ -78,7 +194,21 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-10-02T11:45:00Z"
+    "created_at": "2026-10-02T11:45:00Z",
+    "first_name": "پارسا",
+    "last_name": "جلالی",
+    "username": "parsa_jalali",
+    "bio": "پژوهشگر امنیت سایبری و شبکه‌های کامپیوتری",
+    "research_interests": [
+      4,
+      12,
+      18
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-10-02T11:45:00Z"
   },
   {
     "id": 10,
@@ -87,7 +217,20 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-10-06T16:10:00Z"
+    "created_at": "2026-10-06T16:10:00Z",
+    "first_name": "مهسا",
+    "last_name": "نادری",
+    "username": "mahsa_naderi",
+    "bio": "پژوهشگر تعامل انسان و کامپیوتر و طراحی تجربه کاربری علمی",
+    "research_interests": [
+      6,
+      19
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-10-06T16:10:00Z"
   },
   {
     "id": 11,
@@ -96,7 +239,21 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-10-11T08:50:00Z"
+    "created_at": "2026-10-11T08:50:00Z",
+    "first_name": "سینا",
+    "last_name": "رضوانی",
+    "username": "sina_rezvani",
+    "bio": "کاربر و دانشجوی کارشناسی مهندسی کامپیوتر",
+    "research_interests": [
+      3,
+      16,
+      17
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-10-11T08:50:00Z"
   },
   {
     "id": 12,
@@ -105,6 +262,20 @@
     "password_hash": "sha256$a3b4e977f5c945d45f5fe0bd1ece9fb2bf177ab01a81e7dd0f2e056633be09a3",
     "role": "USER",
     "is_active": true,
-    "created_at": "2026-10-15T13:30:00Z"
+    "created_at": "2026-10-15T13:30:00Z",
+    "first_name": "کیمیا",
+    "last_name": "شریفی",
+    "username": "kimia_sharifi",
+    "bio": "دانشجوی علاقه‌مند به زیست‌فناوری و یادگیری ماشین",
+    "research_interests": [
+      8,
+      20,
+      22
+    ],
+    "privacy_settings": {
+      "show_interests_public": true,
+      "show_email_to_peers": false
+    },
+    "updated_at": "2026-10-15T13:30:00Z"
   }
 ]

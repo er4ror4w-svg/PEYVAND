@@ -46,7 +46,7 @@ const comments = DataRepository.getAll('comments');
 const logs = DataRepository.getAll('activityLogs');
 
 assert(users.length === 12, 'Enriched seed contains 12 demo users');
-assert(categories.length === 7, 'Seed contains 7 categories (6 active + 1 archived)');
+assert(categories.length >= 25 && categories.some((c) => !c.is_active) && categories.some((c) => Boolean(c.parent_id)), 'Seed contains extensible hierarchical scientific topics (>=25 + subtopics + archived)');
 assert(papers.length === 24, 'Enriched seed contains 24 papers');
 assert(summaries.length >= 15, `Enriched seed contains ${summaries.length} summaries`);
 assert(lists.length >= 10 && listItems.length >= 25, `Enriched seed contains ${lists.length} lists & ${listItems.length} items`);

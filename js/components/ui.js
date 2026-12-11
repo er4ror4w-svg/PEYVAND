@@ -8,6 +8,8 @@
 import { READING_STATUS_META, ROLES, resolvePath } from '../config/constants.js';
 import { escapeHtml, getInitials, formatPersianDateTime, normalizeText } from '../utils/helpers.js';
 import { SessionService } from '../core/session.js';
+import { PermissionService } from '../core/permissions.js';
+import { AuthService } from '../services/authService.js';
 import { StorageService, DataRepository } from '../core/storage.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
@@ -316,12 +318,14 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
   registerGlobalShortcuts();
   mountBackToTop();
 
-  const isAdmin = user.role === ROLES.ADMIN;
+  const canAdmin = PermissionService.canAccessAdminPanel(user);
+  const inAdminArea = String(activeNav || '').startsWith('admin-');
+  const isAdmin = canAdmin && (inAdminArea || user.role === ROLES.ADMIN);
   const isDark = ThemeService.isDark();
 
-  const incomingSharesCount = isAdmin
-    ? 0
-    : DataRepository.getAll('shares').filter((s) => s.recipient_id === user.id && !s.is_revoked).length;
+  const incomingSharesCount = DataRepository.getAll('shares').filter(
+    (s) => Number(s.recipient_id) === Number(user.id) && !s.is_revoked
+  ).length;
 
   const researcherMenu = [
     { id: 'dashboard', label: I18n.t('nav_dashboard'), icon: 'squares-four', href: resolvePath('pages/researcher/dashboard.html') },
@@ -339,15 +343,17 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     { id: 'profile', label: I18n.t('nav_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html') }
   ];
 
-  const adminMenu = [
-    { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: 'squares-four', href: resolvePath('pages/admin/dashboard.html') },
-    { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'users', href: resolvePath('pages/admin/moderation.html') },
-    { id: 'admin-roles', label: I18n.pick('نقش‌ها و سطح دسترسی', 'Roles & Permissions'), icon: 'shield-check', href: resolvePath('pages/admin/roles.html') },
-    { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: 'chart-line-up', href: resolvePath('pages/admin/reports.html') },
-    { id: 'profile', label: I18n.t('nav_admin_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html') }
+  const adminMenuAll = [
+    { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: 'squares-four', href: resolvePath('pages/admin/dashboard.html'), perm: null },
+    { id: 'admin-categories', label: I18n.pick('مدیریت موضوعات و دسته‌بندی‌ها', 'Scientific Topics'), icon: 'tag', href: resolvePath('pages/admin/categories.html'), perm: 'categories.view' },
+    { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'users', href: resolvePath('pages/admin/moderation.html'), perm: 'users.view' },
+    { id: 'admin-roles', label: I18n.pick('نقش‌ها و سطح دسترسی', 'Roles & Permissions'), icon: 'shield-check', href: resolvePath('pages/admin/roles.html'), perm: 'roles.view' },
+    { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: 'chart-line-up', href: resolvePath('pages/admin/reports.html'), perm: 'reports.view' },
+    { id: 'profile', label: I18n.t('nav_admin_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html'), perm: null }
   ];
+  const adminMenu = adminMenuAll.filter((m) => !m.perm || PermissionService.hasRbacPermission(user, m.perm));
 
-  const menu = isAdmin ? adminMenu : researcherMenu;
+  const menu = (canAdmin && (inAdminArea || (user.role === ROLES.ADMIN && activeNav === 'profile'))) ? adminMenu : researcherMenu;
   const sidebarEl = document.getElementById('pv-sidebar-mount');
   const topbarEl = document.getElementById('pv-topbar-mount');
   const footerEl = document.getElementById('pv-footer-mount');
@@ -493,9 +499,21 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
             <div class="pv-dropdown-panel pv-profile-menu" id="pv-profile-menu" role="menu">
               <div style="padding:0.75rem 0.9rem;border-bottom:1px solid var(--pv-border);">
                 <div class="fw-bold text-sm">${escapeHtml(user.full_name)}</div>
-                <div class="text-xs text-muted">${escapeHtml(user.email)}</div>
+                <div class="text-xs text-muted" dir="ltr" style="text-align:right;">${user.username ? '@' + escapeHtml(user.username) + ' · ' : ''}${escapeHtml(user.email)}</div>
+                <span class="pv-badge pv-badge-primary mt-1" style="font-size:0.7rem;">${escapeHtml((RbacService.getUserRole(user.id)?.name) || I18n.t(`role_${user.role}`))}</span>
               </div>
               <div style="padding:0.4rem;">
+                ${
+                  canAdmin
+                    ? inAdminArea
+                      ? `<a href="${resolvePath('pages/researcher/dashboard.html')}" class="pv-btn pv-btn-ghost pv-btn-sm w-100" style="justify-content:flex-start;">
+                          ${pvIcon('books', 16)} <span>${escapeHtml(I18n.pick('ورود به فضای پژوهشگر', 'Researcher Workspace'))}</span>
+                        </a>`
+                      : `<a href="${resolvePath('pages/admin/dashboard.html')}" class="pv-btn pv-btn-ghost pv-btn-sm w-100" style="justify-content:flex-start;color:var(--pv-primary);font-weight:700;">
+                          ${pvIcon('shield-check', 16)} <span>${escapeHtml(I18n.pick('ورود به پنل مدیریت', 'Enter Admin Panel'))}</span>
+                        </a>`
+                    : ''
+                }
                 <a href="${resolvePath('pages/researcher/profile.html')}" class="pv-btn pv-btn-ghost pv-btn-sm w-100" style="justify-content:flex-start;">
                   ${pvIcon('user-circle', 16)} <span>${escapeHtml(I18n.t('nav_profile'))}</span>
                 </a>
@@ -852,8 +870,8 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
       danger: false
     });
     if (!ok) return;
-    SessionService.logout();
-    window.location.href = resolvePath('pages/public/auth.html');
+    AuthService.logout();
+    window.location.replace(resolvePath('pages/public/auth.html?logged_out=1'));
   };
   const logoutBtn = document.getElementById('pv-logout-btn');
   if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);

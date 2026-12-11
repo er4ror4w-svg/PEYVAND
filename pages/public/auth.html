@@ -24,6 +24,8 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--pv-border);
       background: var(--pv-surface);
+      position: relative;
+      z-index: 2;
     }
     .pv-auth-container {
       flex: 1;
@@ -31,14 +33,42 @@
       align-items: center;
       justify-content: center;
       padding: 1.75rem 1rem;
+      position: relative;
+      z-index: 2;
     }
     .pv-auth-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
+      border-top: 3px solid var(--pv-primary);
+    }
+    .pv-demo-accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    @media (max-width: 480px) {
+      .pv-demo-accounts-grid { grid-template-columns: 1fr; }
+    }
+    .pv-demo-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: right;
+      padding: 0.5rem 0.7rem;
+      border-radius: var(--pv-radius-md);
+      border: 1px solid var(--pv-border);
+      background: var(--pv-surface-2);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pv-demo-pill:hover {
+      border-color: var(--pv-primary);
+      background: var(--pv-primary-soft);
+      transform: translateY(-1px);
     }
   </style>
 </head>
-<body data-page="auth" class="pv-auth-page">
+<body data-page="auth" class="pv-auth-page pv-islamic-pattern-bg">
   <header class="pv-auth-topbar">
     <a href="../../index.html" class="d-flex align-center gap-2">
       <img src="../../assets/logos/peyvand-logo.svg" alt="PEYVAND Logo" style="width:36px;height:36px;border-radius:10px;">
@@ -62,13 +92,16 @@
           <button type="button" class="pv-tab-btn" id="tab-register" role="tab" aria-selected="false" data-i18n="auth_tab_register">ثبت‌نام پژوهشگر</button>
         </div>
 
+        <div id="auth-logout-notice" class="pv-alert pv-alert-success mb-3 hidden" role="status">
+          خروج از حساب کاربری با موفقیت انجام شد. نشست شما پاک شد و می‌توانید با حساب دیگری وارد شوید.
+        </div>
         <div id="auth-alert" class="pv-alert pv-alert-danger mb-3 hidden" role="alert"></div>
 
         <!-- Login Form -->
         <form id="login-form" novalidate>
           <div class="pv-form-group">
-            <label class="pv-label" for="login-email"><span data-i18n="auth_email_label">ایمیل دانشگاهی یا شخصی</span> <span class="req">*</span></label>
-            <input type="email" id="login-email" class="pv-input" placeholder="sara.ahmadi@peyvand.edu.ir" required autocomplete="email">
+            <label class="pv-label" for="login-email">ایمیل یا نام کاربری (@username) <span class="req">*</span></label>
+            <input type="text" id="login-email" class="pv-input" placeholder="sara.ahmadi@peyvand.edu.ir یا sara_ahmadi" required autocomplete="username">
             <span class="pv-field-error" data-error-for="login-email"></span>
           </div>
 
@@ -87,33 +120,61 @@
           <button type="submit" class="pv-btn pv-btn-primary w-100 mt-2" id="login-submit-btn" data-i18n="auth_login_btn">ورود به حساب کاربری</button>
 
           <div class="mt-3 pt-3" style="border-top:1px solid var(--pv-border);">
-            <div class="text-xs text-muted mb-2" id="demo-quick-label">ورود سریع با حساب‌های آزمایشی:</div>
-            <div class="d-flex flex-wrap gap-1">
-              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-fill-email="sara.ahmadi@peyvand.edu.ir" data-fill-pw="User@1234">سارا (پژوهشگر)</button>
-              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-fill-email="m.hosseini@peyvand.edu.ir" data-fill-pw="User@1234">دکتر حسینی (استاد)</button>
-              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-fill-email="nima.karimi@peyvand.edu.ir" data-fill-pw="User@1234">نیما (غیرفعال)</button>
-              <button type="button" class="pv-btn pv-btn-outline pv-btn-sm" data-fill-email="admin@peyvand.edu.ir" data-fill-pw="Admin@1234">Admin</button>
+            <div class="text-xs fw-bold text-muted mb-2" id="demo-quick-label">حساب‌های آزمایشی فاز دوم (برای بررسی نقش‌ها و مجوزها):</div>
+            <div class="pv-demo-accounts-grid">
+              <button type="button" class="pv-demo-pill" data-fill-email="admin@peyvand.edu.ir" data-fill-pw="Admin@1234">
+                <span class="fw-bold text-xs" style="color:var(--pv-primary);">مدیر ارشد (Super Admin)</span>
+                <span class="text-xs text-muted" dir="ltr">admin@peyvand.edu.ir</span>
+              </button>
+              <button type="button" class="pv-demo-pill" data-fill-email="z.farhadi@peyvand.edu.ir" data-fill-pw="User@1234">
+                <span class="fw-bold text-xs" style="color:var(--pv-primary);">مدیر محتوا (Admin)</span>
+                <span class="text-xs text-muted" dir="ltr">z.farhadi@peyvand.edu.ir</span>
+              </button>
+              <button type="button" class="pv-demo-pill" data-fill-email="sara.ahmadi@peyvand.edu.ir" data-fill-pw="User@1234">
+                <span class="fw-bold text-xs">پژوهشگر (Researcher)</span>
+                <span class="text-xs text-muted" dir="ltr">sara.ahmadi@peyvand.edu.ir</span>
+              </button>
+              <button type="button" class="pv-demo-pill" data-fill-email="sina.rezvani@peyvand.edu.ir" data-fill-pw="User@1234">
+                <span class="fw-bold text-xs">کاربر عادی (User)</span>
+                <span class="text-xs text-muted" dir="ltr">sina.rezvani@peyvand.edu.ir</span>
+              </button>
+            </div>
+            <div class="d-flex justify-between align-center mt-2">
+              <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm text-xs" data-fill-email="nima.karimi@peyvand.edu.ir" data-fill-pw="User@1234">تست حساب غیرفعال (نیما)</button>
+              <span class="text-xs text-muted">شبیه‌سازی Frontend — فاز دوم</span>
             </div>
           </div>
         </form>
 
         <!-- Register Form -->
         <form id="register-form" class="hidden" novalidate>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <div class="pv-form-group">
+                <label class="pv-label" for="reg-firstname">نام <span class="req">*</span></label>
+                <input type="text" id="reg-firstname" class="pv-input" placeholder="مثال: مریم" required>
+                <span class="pv-field-error" data-error-for="reg-firstname"></span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="pv-form-group">
+                <label class="pv-label" for="reg-lastname">نام خانوادگی <span class="req">*</span></label>
+                <input type="text" id="reg-lastname" class="pv-input" placeholder="مثال: کاظمی" required>
+                <span class="pv-field-error" data-error-for="reg-lastname"></span>
+              </div>
+            </div>
+          </div>
+
           <div class="pv-form-group">
-            <label class="pv-label" for="reg-fullname"><span data-i18n="auth_fullname_label">نام و نام خانوادگی</span> <span class="req">*</span></label>
-            <input type="text" id="reg-fullname" class="pv-input" placeholder="مثال: مریم کاظمی" required>
-            <span class="pv-field-error" data-error-for="reg-fullname"></span>
+            <label class="pv-label" for="reg-username">نام کاربری یکتا (انگلیسی) <span class="req">*</span></label>
+            <input type="text" id="reg-username" class="pv-input" dir="ltr" placeholder="maryam_kazemi" required autocomplete="username">
+            <span class="pv-field-error" data-error-for="reg-username"></span>
           </div>
 
           <div class="pv-form-group">
             <label class="pv-label" for="reg-email"><span data-i18n="auth_email_label">ایمیل دانشگاهی یا شخصی</span> <span class="req">*</span></label>
-            <input type="email" id="reg-email" class="pv-input" placeholder="name@university.edu.ir" required autocomplete="email">
+            <input type="email" id="reg-email" class="pv-input" dir="ltr" placeholder="name@university.edu.ir" required autocomplete="email">
             <span class="pv-field-error" data-error-for="reg-email"></span>
-          </div>
-
-          <div class="pv-form-group">
-            <label class="pv-label" for="reg-field" data-i18n="auth_field_label">رشته یا گرایش تحصیلی</label>
-            <input type="text" id="reg-field" class="pv-input" placeholder="مهندسی نرم‌افزار / هوش مصنوعی">
           </div>
 
           <div class="pv-form-group">
@@ -144,7 +205,7 @@
 
           <div class="pv-alert pv-alert-info mb-3 text-xs">
             <span id="auth-info-icon" style="display:inline-flex;flex-shrink:0;"></span>
-            <span data-i18n="auth_demo_hint">توجه: ثبت‌نام عمومی فقط با نقش «پژوهشگر» انجام می‌شود. برای آزمایش پنل مدیریت از حساب آزمایشی Admin استفاده کنید.</span>
+            <span data-i18n="auth_demo_hint">ثبت‌نام عمومی فقط با نقش «پژوهشگر» انجام می‌شود. برای آزمایش پنل مدیریت از حساب‌های آزمایشی بخش ورود استفاده کنید.</span>
           </div>
 
           <button type="submit" class="pv-btn pv-btn-primary w-100" id="register-submit-btn" data-i18n="auth_register_btn">ایجاد حساب پژوهشگر</button>

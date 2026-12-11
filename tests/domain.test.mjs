@@ -129,7 +129,7 @@ const rp1 = ReportService.getRP01();
 const rp2 = ReportService.getRP02();
 const rp3 = ReportService.getRP03();
 const rp4 = ReportService.getRP04();
-assert(rp1.length === 7 && rp2.length === 11 && rp3.length > 0 && rp4.summary.totalPapers === 24, 'FR-14: All 4 Admin Reports (RP-01..RP-04) dynamically computed');
+assert(rp1.length === DataRepository.getAll('categories').length && rp1.length >= 25 && rp2.length === 11 && rp3.length > 0 && rp4.summary.totalPapers === 24, 'FR-14: All 4 Admin Reports (RP-01..RP-04) dynamically computed');
 
 // 12. Reset to seed
 await StorageService.reset();

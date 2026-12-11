@@ -176,7 +176,7 @@ await test('All 15 JSON seed files (12 ERD + 3 RBAC) parse cleanly', () => {
 });
 
 // --- Live HTTP 200 Check on All 14 HTML Pages ---
-await test('All 16 HTML pages serve HTTP 200 on local server', async () => {
+await test('All 17 HTML pages serve HTTP 200 on local server', async () => {
   const htmlPages = [
     '/index.html',
     '/pages/public/auth.html',

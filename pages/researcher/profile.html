@@ -21,9 +21,9 @@
         <div class="pv-page-header">
           <div>
             <h1 class="pv-page-title" data-i18n="profile_title">پروفایل و تنظیمات حساب کاربری</h1>
-            <p class="pv-page-subtitle" data-i18n="profile_subtitle">مدیریت اطلاعات فردی، تغییر رمز عبور نمایشی و شخصی‌سازی زبان و تم سامانه</p>
+            <p class="pv-page-subtitle" data-i18n="profile_subtitle">مدیریت اطلاعات هویتی یکپارچه، حوزه‌های پژوهشی موردعلاقه، آواتار، رمز عبور و تنظیمات سامانه</p>
           </div>
-          <div id="prof-meta" class="d-flex align-center gap-2"></div>
+          <div id="prof-meta" class="d-flex align-center gap-2 flex-wrap"></div>
         </div>
 
         <div id="profile-stats" class="pv-grid pv-grid-4 mb-4"></div>
@@ -58,6 +58,26 @@
           </div>
         </section>
 
+        <!-- Research Interests & Scientific Topics -->
+        <section class="pv-card mb-4" id="interests-section">
+          <div class="pv-card-header flex-wrap gap-2">
+            <div>
+              <h2 class="pv-card-title">حوزه‌های پژوهشی و موضوعات موردعلاقه</h2>
+              <div class="text-xs text-muted">موضوعات انتخابی شما در داشبورد پژوهشگر و پیشنهاد مقالات مرتبط استفاده می‌شوند</div>
+            </div>
+            <div class="d-flex align-center gap-2">
+              <label class="d-flex align-center gap-2 text-xs mb-0" style="cursor:pointer;">
+                <input type="checkbox" id="prof-show-interests" style="accent-color:var(--pv-primary);width:15px;height:15px;">
+                <span>نمایش علایق علمی در پروفایل (حریم خصوصی)</span>
+              </label>
+              <button type="button" class="pv-btn pv-btn-primary pv-btn-sm" id="btn-save-interests">ذخیره علایق پژوهشی</button>
+            </div>
+          </div>
+          <div class="pv-card-body">
+            <div class="d-flex flex-wrap gap-2" id="prof-interests-grid"></div>
+          </div>
+        </section>
+
         <!-- Language & Appearance Preferences Card -->
         <section class="pv-card mb-4">
           <div class="pv-card-header">
@@ -87,22 +107,44 @@
           <!-- Profile Info Form -->
           <section class="pv-card">
             <div class="pv-card-header">
-              <h2 class="pv-card-title" id="prof-info-heading">اطلاعات حساب کاربری</h2>
+              <h2 class="pv-card-title" id="prof-info-heading">اطلاعات هویتی و حساب کاربری</h2>
             </div>
             <div class="pv-card-body">
               <form id="profile-form" novalidate>
-                <div class="pv-form-group">
-                  <label for="prof-name" class="pv-label" id="prof-name-label">نام و نام خانوادگی</label>
-                  <input type="text" id="prof-name" class="pv-input" required>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <div class="pv-form-group">
+                      <label for="prof-firstname" class="pv-label">نام <span class="req">*</span></label>
+                      <input type="text" id="prof-firstname" class="pv-input" required>
+                      <span class="pv-field-error" data-error-for="prof-firstname"></span>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="pv-form-group">
+                      <label for="prof-lastname" class="pv-label">نام خانوادگی <span class="req">*</span></label>
+                      <input type="text" id="prof-lastname" class="pv-input" required>
+                      <span class="pv-field-error" data-error-for="prof-lastname"></span>
+                    </div>
+                  </div>
                 </div>
                 <div class="pv-form-group">
-                  <label for="prof-email" class="pv-label" id="prof-email-label">ایمیل (غیرقابل ویرایش)</label>
-                  <input type="email" id="prof-email" class="pv-input" disabled>
+                  <label for="prof-username" class="pv-label">نام کاربری یکتا (@username) <span class="req">*</span></label>
+                  <input type="text" id="prof-username" class="pv-input" dir="ltr" required>
+                  <span class="pv-field-error" data-error-for="prof-username"></span>
+                </div>
+                <div class="pv-form-group">
+                  <label for="prof-email" class="pv-label" id="prof-email-label">ایمیل حساب کاربری <span class="req">*</span></label>
+                  <input type="email" id="prof-email" class="pv-input" dir="ltr" required>
+                  <span class="pv-field-error" data-error-for="prof-email"></span>
+                </div>
+                <div class="pv-form-group">
+                  <label for="prof-bio" class="pv-label">توضیحات پروفایل و بیوگرافی پژوهشی</label>
+                  <textarea id="prof-bio" class="pv-textarea" rows="3" placeholder="معرفی کوتاه گرایش تحصیلی و زمینه‌های تحقیقاتی شما..."></textarea>
                 </div>
                 <div class="pv-alert pv-alert-info mb-3 text-xs" id="prof-role-note">
-                  نقش کاربری از طریق پروفایل قابل تغییر نیست (کنترل دسترسی مبتنی بر نقش).
+                  نقش و مجوزهای کاربری از طریق پروفایل قابل تغییر نیست (کنترل دسترسی مبتنی بر نقش RBAC).
                 </div>
-                <button type="submit" class="pv-btn pv-btn-primary" data-i18n="btn_save">ذخیره</button>
+                <button type="submit" class="pv-btn pv-btn-primary" data-i18n="btn_save">ذخیره تغییرات</button>
               </form>
             </div>
           </section>
@@ -118,21 +160,21 @@
                   <label for="pw-current" class="pv-label" id="pw-cur-label">رمز عبور فعلی</label>
                   <div class="pv-password-wrap">
                     <input type="password" id="pw-current" class="pv-input" required>
-                    <button type="button" class="pv-password-toggle" data-toggle-pw="pw-current" aria-label="Toggle password"><svg width="17" height="17" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z" fill="currentColor" opacity="0.16"/><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="128" cy="128" r="32" stroke="currentColor" stroke-width="18"/></svg></button>
+                    <button type="button" class="pv-password-toggle" data-toggle-pw="pw-current" aria-label="Toggle password"></button>
                   </div>
                 </div>
                 <div class="pv-form-group">
                   <label for="pw-new" class="pv-label" id="pw-new-label">رمز عبور جدید</label>
                   <div class="pv-password-wrap">
                     <input type="password" id="pw-new" class="pv-input" required>
-                    <button type="button" class="pv-password-toggle" data-toggle-pw="pw-new" aria-label="Toggle password"><svg width="17" height="17" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z" fill="currentColor" opacity="0.16"/><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="128" cy="128" r="32" stroke="currentColor" stroke-width="18"/></svg></button>
+                    <button type="button" class="pv-password-toggle" data-toggle-pw="pw-new" aria-label="Toggle password"></button>
                   </div>
                 </div>
                 <div class="pv-form-group">
                   <label for="pw-confirm" class="pv-label" id="pw-conf-label">تکرار رمز عبور جدید</label>
                   <div class="pv-password-wrap">
                     <input type="password" id="pw-confirm" class="pv-input" required>
-                    <button type="button" class="pv-password-toggle" data-toggle-pw="pw-confirm" aria-label="Toggle password"><svg width="17" height="17" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z" fill="currentColor" opacity="0.16"/><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="128" cy="128" r="32" stroke="currentColor" stroke-width="18"/></svg></button>
+                    <button type="button" class="pv-password-toggle" data-toggle-pw="pw-confirm" aria-label="Toggle password"></button>
                   </div>
                 </div>
                 <button type="submit" class="pv-btn pv-btn-gold" id="pw-submit-btn">به‌روزرسانی رمز عبور</button>

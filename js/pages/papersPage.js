@@ -63,14 +63,12 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
 
   const categories = CategoryService.getAll();
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
-  categories
-    .filter((c) => c.is_active)
-    .forEach((c) => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = c.name;
-      categorySelect.appendChild(opt);
-    });
+  CategoryService.getFlattenedOptions({ activeOnly: true }).forEach((c) => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.indentedLabel;
+    categorySelect.appendChild(opt);
+  });
 
   let savedView = 'grid';
   try {

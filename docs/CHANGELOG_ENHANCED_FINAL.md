@@ -32,3 +32,22 @@
 1. **Auth & RBAC API:** پیاده‌سازی `/api/v1/auth/*` (با HttpOnly Cookie / JWT) و `/api/v1/admin/roles`, `/api/v1/admin/users/:id/role`, `/api/v1/admin/rbac-audit` با Middleware بررسی مجوز سمت سرور.
 2. **Database Tables:** افزودن ۳ جدول `roles`, `role_permissions`, `user_roles` و `rbac_audit_logs` در کنار ۱۲ جدول ERD فاز ۱ و افزودن ستون `avatar_id` به جدول `users`.
 3. **File Storage & Search:** اتصال بارگذاری PDF و پیوست‌ها به Object Storage (مانند MinIO/S3) و پیاده‌سازی Full-Text Search (PostgreSQL `tsvector` یا Elasticsearch) با فیلتر مالکیت در سطح Query.
+
+
+---
+
+## ارتقای تکمیلی نهایی (نسخه ۳ فاز دوم — شناسه‌های توسعه مستقل `EXT-FR-01` تا `EXT-FR-05`)
+
+> **توجه:** تمام شناسه‌های مصوب فاز اول (`FR-01`..`FR-16`، `UC-01`..`UC-14`، `BR-01`..`BR-14`، `NFR-01`..`NFR-05` و ۱۲ صفحه اصلی) بدون هیچ تغییری حفظ شده‌اند. موارد زیر به‌عنوان توسعه‌های تکمیلی با شناسه‌های مستقل مستند شده‌اند:
+
+| شناسه توسعه | عنوان قابلیت | صفحات و ماژول‌های مرتبط | وضعیت |
+|---|---|---|---|
+| **EXT-FR-01** | اصلاح ریشه‌ای مدیریت نشست، ورود به پنل مدیریت، خروج امن و محافظت در برابر دکمه Back مرورگر (`bfcache`) | `js/core/session.js`, `js/core/permissions.js`, `js/components/ui.js`, `pages/public/auth.html`, `js/pages/authPage.js` | پیاده‌سازی و تست‌شده |
+| **EXT-FR-02** | سیستم جامع و سلسله‌مراتبی مدیریت موضوعات و دسته‌بندی‌های علمی (۳۰ موضوع اولیه در ۳ سطح، ساخت/ویرایش/غیرفعال‌سازی/حذف با بررسی وابستگی) | `pages/admin/categories.html` (`PG-15`), `js/pages/adminCategoriesPage.js`, `js/services/paperService.js`, `data/categories.json` | پیاده‌سازی و تست‌شده |
+| **EXT-FR-03** | اتصال موضوعات و زیرموضوع‌ها به کل سامانه (ثبت/ویرایش مقاله، کتابخانه، جست‌وجوی پیشرفته، پروفایل، داشبورد پژوهشگر، داشبورد مدیریت و مقالات مرتبط در جزئیات مقاله) | `paper-form.html`, `papersPage.js`, `searchPage.js`, `paperDetailPage.js`, `profilePage.js`, `researcherDashboardPage.js`, `adminDashboardPage.js` | پیاده‌سازی و تست‌شده |
+| **EXT-FR-04** | یکپارچه‌سازی اطلاعات هویتی کاربر (نام، نام خانوادگی، `@username` یکتا، ایمیل، بیوگرافی، علایق پژوهشی و تنظیمات حریم خصوصی) با منبع داده واحد | `js/services/authService.js`, `pages/researcher/profile.html`, `js/pages/profilePage.js`, `data/users.json` | پیاده‌سازی و تست‌شده |
+| **EXT-FR-05** | نشان هندسی اسلامی‌ـ‌پژوهشی پیوند و انیمیشن زنده و سبک شبکه دانش + گره‌چینی در بخش Hero صفحه اصلی (با پشتیبانی موبایل و `prefers-reduced-motion`) | `assets/logos/peyvand-logo.svg`, `js/components/heroNetwork.js`, `css/islamic-theme.css`, `index.html`, `js/pages/landingPage.js` | پیاده‌سازی و تست‌شده |
+
+### مرزبندی دقیق Frontend (فاز دوم) و Backend (فاز سوم)
+- مدیریت نشست (`SessionService`)، کنترل دسترسی (`PermissionService` و `AccessControl`) و حساب‌های آزمایشی ۴گانه (`Super Admin`, `Admin`, `Researcher`, `User`) در فاز دوم برای **نمایش، آزمایش و ارزیابی Frontend** در `JavaScript` و `LocalStorage` شبیه‌سازی شده‌اند.
+- امنیت واقعی هیچ‌گاه تنها با کنترل سمت کلاینت تضمین نمی‌شود؛ در **فاز سوم (Backend با معماری Modular Monolith + Layered Architecture + REST API)** باید احراز هویت واقعی (`JWT` / `HttpOnly Cookie`)، نشست امن سمت سرور، اعمال مجوزهای RBAC در Middleware سرور، حفاظت واقعی از مسیرهای API و اعتبارسنجی سرورمحور پیاده‌سازی شوند.

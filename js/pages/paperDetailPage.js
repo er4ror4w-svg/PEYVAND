@@ -76,7 +76,9 @@ import {
         <div class="d-flex justify-between align-center flex-wrap gap-2 mb-2">
           <div class="d-flex flex-wrap gap-2 align-center">
             <span class="pv-badge pv-badge-primary">${escapeHtml(PermissionService.getPaperRoleLabel(user, paper))}</span>
-            <span class="pv-badge pv-badge-neutral">${escapeHtml(category?.name || 'بدون دسته')}</span>
+            <a href="./papers.html?category=${paper.category_id}" class="pv-badge pv-badge-primary" style="text-decoration:none;">${escapeHtml(CategoryService.getPath(paper.category_id).map((c) => c.name).join(' ← ') || 'بدون دسته')}</a>
+            ${paper.subtopic_id && CategoryService.getById(paper.subtopic_id) ? `<a href="./papers.html?category=${paper.subtopic_id}" class="pv-badge pv-badge-neutral" style="text-decoration:none;">زیرموضوع: ${escapeHtml(CategoryService.getById(paper.subtopic_id).name)}</a>` : ''}
+            ${paper.paper_type ? `<span class="pv-badge pv-badge-neutral">${escapeHtml(paper.paper_type)}</span>` : ''}
             <span class="pv-badge pv-badge-gold">سال ${paper.publication_year}</span>
           </div>
           <div class="d-flex flex-wrap gap-2">
@@ -139,7 +141,58 @@ import {
       favBtn.addEventListener('click', () => {
         const added = FavoriteService.toggle(user.id, paper.id);
         Toast.info(added ? 'مقاله به علاقه‌مندی‌ها اضافه شد.' : 'مقاله از علاقه‌مندی‌ها حذف شد.');
-        renderHeader();
+        
+  function renderTopicsAndRelatedPapers() {
+    const host = document.getElementById('paper-header-card');
+    if (!host) return;
+    let extra = document.getElementById('pv-paper-topics-related');
+    if (!extra) {
+      extra = document.createElement('div');
+      extra.id = 'pv-paper-topics-related';
+      extra.className = 'mt-3 pt-3';
+      extra.style.borderTop = '1px solid var(--pv-border)';
+      const cardBody = host.querySelector('.pv-card-body') || host;
+      cardBody.appendChild(extra);
+    }
+    const relCats = (paper.related_category_ids || []).map((id) => CategoryService.getById(id)).filter(Boolean);
+    const kws = Array.isArray(paper.keywords) ? paper.keywords : [];
+    const relPapers = PaperService.getRelatedPapers(user, paper.id, 4);
+
+    extra.innerHTML = `
+      ${paper.abstract ? `<p class="text-sm text-muted mb-2"><strong>چکیده:</strong> ${escapeHtml(paper.abstract)}</p>` : ''}
+      ${paper.venue ? `<div class="text-xs text-muted mb-2"><strong>منبع / نشریه:</strong> ${escapeHtml(paper.venue)}</div>` : ''}
+      ${
+        relCats.length > 0 || kws.length > 0
+          ? `<div class="d-flex flex-wrap align-center gap-1 mb-3">
+              ${relCats.map((c) => `<a href="./papers.html?category=${c.id}" class="pv-badge pv-badge-primary" style="text-decoration:none;">${escapeHtml(c.name)}</a>`).join('')}
+              ${kws.map((kw) => `<a href="./search.html?q=${encodeURIComponent(kw)}" class="pv-badge pv-badge-neutral" style="text-decoration:none;">#${escapeHtml(kw)}</a>`).join('')}
+            </div>`
+          : ''
+      }
+      ${
+        relPapers.length > 0
+          ? `<div class="mt-2">
+              <div class="text-xs fw-bold text-muted mb-2">مقالات مرتبط در همین حوزه علمی:</div>
+              <div class="d-flex flex-wrap gap-2">
+                ${relPapers
+                  .map(
+                    (rp) => `
+                  <a href="./paper-detail.html?id=${rp.id}" class="pv-btn pv-btn-secondary pv-btn-sm" style="max-width:100%;">
+                    ${pvIcon('book-open', 14)}
+                    <span class="text-truncate" style="max-width:260px;">${escapeHtml(rp.title)}</span>
+                  </a>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>`
+          : ''
+      }
+    `;
+  }
+
+  renderHeader();
+  renderTopicsAndRelatedPapers();
       });
     }
 
