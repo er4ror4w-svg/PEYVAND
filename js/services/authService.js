@@ -139,18 +139,6 @@ export const AuthService = {
       updated_at: nowIso
     });
 
-    // Assign default Researcher RBAC role (role_id: 3)
-    const roles = DataRepository.getAll('roles') || [];
-    const researcherRole = roles.find((r) => r.slug === 'researcher');
-    if (researcherRole) {
-      DataRepository.insert('roleAssignments', {
-        user_id: newUser.id,
-        role_id: researcherRole.id,
-        assigned_by: newUser.id,
-        assigned_at: nowIso
-      });
-    }
-
     // Create default reading list for the new researcher (ERD ReadingList is_default)
     DataRepository.insert('readingLists', {
       user_id: newUser.id,
@@ -344,15 +332,8 @@ export const UserService = {
    * Admin toggle active status — SC-04 Alt Flow 3-b prevents admin from deactivating own account
    */
   toggleUserStatus(adminUser, targetUserId) {
-    if (!adminUser || (adminUser.role !== ROLES.ADMIN && !DataRepository.getAll('roleAssignments').some((a) => Number(a.user_id) === Number(adminUser.id) && Number(a.role_id) <= 2))) {
+    if (!adminUser || adminUser.role !== ROLES.ADMIN) {
       return { ok: false, error: 'فقط مدیر سامانه مجاز به تغییر وضعیت حساب کاربران است.' };
-    }
-    const assigns = DataRepository.getAll('roleAssignments');
-    const roles = DataRepository.getAll('roles');
-    const targetAssign = assigns.find((a) => Number(a.user_id) === Number(targetUserId));
-    const targetRole = targetAssign ? roles.find((r) => Number(r.id) === Number(targetAssign.role_id)) : null;
-    if (targetRole && targetRole.slug === 'super_admin') {
-      return { ok: false, error: 'حساب مدیر ارشد (Super Admin) قابل غیرفعال‌سازی یا حذف نیست.' };
     }
     if (Number(adminUser.id) === Number(targetUserId)) {
       return { ok: false, error: 'امکان غیرفعال‌سازی حساب کاربری خود مدیر سامانه وجود ندارد.' };

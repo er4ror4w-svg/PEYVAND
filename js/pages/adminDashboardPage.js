@@ -157,7 +157,7 @@ import { escapeHtml } from '../utils/helpers.js';
 
   document.getElementById('btn-new-cat').addEventListener('click', () => openCategoryModal(null));
   
-    // Topic Analytics Summary (Top Used & Unused Topics + direct link to PG-15)
+    // Topic Analytics Summary (Top Used & Unused Topics + direct link to PG-10b)
     let topicBox = document.getElementById('admin-topic-analytics');
     if (!topicBox) {
       const mainEl = document.querySelector('main');

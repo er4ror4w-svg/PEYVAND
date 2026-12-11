@@ -1,108 +1,125 @@
-# سامانه پیوند (PEYVAND) — فاز دوم (طراحی و پیاده‌سازی سمت کاربر)
+# پیوند (PEYVAND) — از مطالعه تا هم‌اندیشی
 
-> **PEYVAND - Academic Research and Scientific Collaboration Platform**  
-> شعار سامانه: **«از مطالعه تا هم‌اندیشی»**
+> **فاز دوم پروژه درس برنامه‌نویسی وب — پیاده‌سازی کامل رابط کاربری و لایه کلاینت (Frontend)**
+> سامانه هوشمند مدیریت مطالعه مقالات علمی، خلاصه‌نویسی ساختاریافته، یادداشت‌برداری خصوصی و هم‌اندیشی پژوهشی در حوزه‌های **علوم کامپیوتر (CS)، مهندسی کامپیوتر (CE) و فناوری اطلاعات (IT)**.
 
-## ۱. معرفی پروژه و اطلاعات دانشگاهی
-**پیوند (PEYVAND)** یک سامانه وب پژوهشی برای مدیریت، مطالعه، خلاصه‌نویسی، یادداشت‌برداری شخصی و ارزیابی تعاملی مقالات علمی (با تمرکز تخصصی بر علوم کامپیوتر، مهندسی کامپیوتر و فناوری اطلاعات) است. این مخزن نسخه نهایی و تأییدشده **فاز دوم (Frontend)** منطبق با مستندات فاز اول و راهنمای رسمی استاد است.
+---
+
+## مشخصات رسمی پروژه
 
 | مشخصه | مقدار |
 | :--- | :--- |
-| **نام دانشجو** | محمدمهدی کریمی شرودانی |
+| **نام سامانه** | پیوند (PEYVAND) — از مطالعه تا هم‌اندیشی |
+| **دانشجو** | محمدمهدی کریمی شرودانی |
 | **شماره دانشجویی** | `402103226` |
 | **استاد درس** | دکتر عطیه فیروزه |
-| **درس و نیمسال** | برنامه‌نویسی وب (طراحی وب) — نیمسال اول ۱۴۰۵–۱۴۰۶ |
+| **درس** | برنامه‌نویسی وب |
+| **نیمسال** | نیمسال اول ۱۴۰۵–۱۴۰۶ |
 | **نوع پروژه** | انفرادی |
-| **معماری مصوب فاز اول** | Modular Monolith + Layered Architecture + REST API |
-| **وضعیت فاز پروژه** | فاز دوم (Frontend کامل + اسکیمای قفل‌شده ۱۲ فایل JSON + ۹۲/۹۲ تست خودکار PASS) |
+| **معماری مرجع** | Modular Monolith + Layered Architecture + REST API |
+| **مخزن GitHub** | `[لینک مخزن GitHub شما پس از انتشار در اینجا قرار می‌گیرد]` |
 
 ---
 
-## ۲. هدف سامانه
-تبدیل فرایند پراکنده مطالعه مقالات علمی به یک چرخه منسجم و قابل پیگیری شامل: ثبت فراداده و فایل PDF با کنترل یکتایی DOI، سازمان‌دهی در فهرست‌های مطالعه، پایش مستقل وضعیت مطالعه (`QUEUED` / `READING` / `COMPLETED`)، خلاصه‌نویسی ساختاری و پیوست فایل، یادداشت‌برداری کاملاً خصوصی (`PRIVATE_ONLY`)، اشتراک‌گذاری کنترل‌شده (`VIEW_AND_COMMENT`)، ثبت نظر و امتیاز کلی یا روی بخش مشخص مقاله (`FR-16`) و گزارش‌گیری تحلیلی چهارگانه (`RP-01` تا `RP-04`).
+## فناوری‌های استفاده‌شده در فاز دوم (Frontend)
+
+- **HTML5** (ساختار معنایی کامل، راست‌چین `dir="rtl"` و زبان `lang="fa"`)
+- **CSS3** (سیستم طراحی ماژولار با پالت **Emerald / Charcoal**، حالت روشن و تاریک و واکنش‌گرایی کامل)
+- **Bootstrap 5.3.3 RTL** (از طریق CDN؛ نیازمند اتصال اینترنت برای لود استایل پایه و فونت‌ها)
+- **Vanilla JavaScript (ES6+)** بدون فریم‌ورک‌های خارجی (بدون React/Vue/Angular/TypeScript)
+- **JSON Mock Data** (دقیقاً ۱۲ فایل رسمی مطابق ERD فاز اول در پوشه `data/`)
+- **LocalStorage** (شبیه‌سازی پایداری داده‌ها و نشست کاربر در سمت کلاینت)
+- **تایپوگرافی و آیکون‌ها:** فونت‌های `Vazirmatn` (متن)، `Estedad` (عناوین)، `Inter` (متن لاتین/DOI)، `Amiri` (آیات قرآن) و سیستم آیکون **SVG Duotone** بدون Emoji
+
+> **تفکیک صریح فاز دوم و فاز سوم (Backend):** در این فاز هیچ سرور واقعی، پایگاه‌داده واقعی یا احراز هویت سمت سرور پیاده‌سازی **نشده است**. معماری برنامه‌ریزی‌شده برای **فاز سوم** شامل `Python 3.11+`، `FastAPI`، `SQLAlchemy 2`، `Alembic`، `PostgreSQL 16`، `Passlib / bcrypt` و `PyJWT` خواهد بود.
 
 ---
 
-## ۳. فناوری‌های قفل‌شده (منطبق با فاز اول)
-- **HTML5** معنایی با پشتیبانی کامل از `dir="rtl"` و `lang="fa"`
-- **CSS3** ماژولار (`variables.css`, `reset.css`, `layout.css`, `components.css`, `responsive.css`, `animations.css`, `islamic-theme.css`, `main.css`) — تم **Emerald / Charcoal**، فونت‌های **Vazirmatn** (متن)، **Estedad** (تیتر) و **Inter** (لاتین) و آیکون‌های **Duotone SVG** (صفر ایموجی خام)
-- **Bootstrap 5 RTL** (گریدبندی و واکنش‌گرایی دسکتاپ، تبلت و موبایل)
-- **Vanilla JavaScript (ES6+)** با معماری لایه‌ای (`core/`, `services/`, `components/`, `pages/`)
-- **JSON Mock Data** (دقیقاً ۱۲ فایل قفل‌شده مطابق ۱۱ موجودیت ERD + `ActivityLog`) و پایدارسازی سمت کاربر با **LocalStorage**
+## نقش‌های رسمی سامانه
+
+مطابق مستند فاز اول، سامانه دارای **دقیقاً ۲ نقش رسمی سیستمی** است:
+
+1. **`USER` (پژوهشگر):** ثبت و مدیریت مقالات شخصی، جست‌وجو و فیلتر پیشرفته، مدیریت فهرست‌های مطالعه، ثبت وضعیت مطالعه مستقل (`QUEUED` / `READING` / `COMPLETED`)، خلاصه‌نویسی، پیوست فایل، یادداشت‌برداری کاملاً خصوصی (`PRIVATE_ONLY`)، اشتراک‌گذاری مقاله و ثبت دیدگاه (کلی و بخشی `FR-16`).
+   *(عناوین «صاحب مقاله» و «گیرنده اشتراک» موقعیت‌های زمینه‌ای روی هر مقاله هستند و نقش سیستمی مستقل محسوب نمی‌شوند.)*
+2. **`ADMIN` (مدیر سامانه):** دسترسی به پنل مدیریت، مدیریت درخت دسته‌بندی‌های علمی (۵۰۲ موضوع در ۲۳ حوزه CS/CE/IT)، مدیریت و فعال/غیرفعال‌سازی کاربران (با منع خودغیرفعال‌سازی `SC-04`)، نظارت بر مقالات و دیدگاه‌ها و مشاهده گزارش‌های آماری `RP-01` تا `RP-04`.
 
 ---
 
-## ۴. نقش‌های رسمی و امکانات کلیدی
-مطابق مستند فاز اول، سامانه دقیقاً دارای **۲ نقش سیستمی** است:
-1. **`USER` (پژوهشگر):** با دو نقش زمینه‌ای «صاحب مقاله» و «گیرنده اشتراک» — دسترسی به داشبورد، کتابخانه مقالات، جست‌وجوی پیشرفته دو‌سطحی (۲۳ حوزه و ۵۰۲ زیرموضوع CS/CE/IT)، ثبت/ویرایش مقاله (`BR-02`, `BR-14`)، میز کار مقاله (وضعیت مستقل `BR-07`، خلاصه `BR-13`، پیوست تا ۱۰MB، یادداشت شخصی `BR-04`، اشتراک و لغو `BR-06`/`BR-09`، نظرات کلی و بخشی `FR-16`)، فهرست‌های مطالعه و پروفایل.
-2. **`ADMIN` (مدیر سامانه):** دسترسی به داشبورد مدیریتی، مدیریت درختی دسته‌بندی‌های علمی، نظارت بر کاربران و نظرات (با رعایت منع ویرایش محتوای علمی پژوهشگران `BR-12` و منع غیرفعال‌سازی حساب خود `SC-04`) و ۴ گزارش آماری پویا (`RP-01` تا `RP-04`) با نمودار و خروجی CSV.
+## ساختار پوشه‌ها و فایل‌ها
 
----
-
-## ۵. ساختار پوشه‌ها و فایل‌ها
 ```text
 PEYVAND/
-├── index.html                  # PG-01: صفحه فرود عمومی
-├── START_PEYVAND.bat           # اجرای سریع یک‌کلیکی روی ویندوز
-├── package.json                # اسکریپت‌های build و test
-├── README.md                   # راهنمای کامل پروژه
-├── css/                        # variables, reset, layout, components, responsive, animations, islamic-theme, main, pages/
-├── data/                       # دقیقاً ۱۲ فایل JSON قفل‌شده منطبق با ERD فاز ۱
-│   ├── users.json              ├── categories.json             ├── papers.json
-│   ├── reading-lists.json      ├── reading-list-items.json     ├── reading-progress.json
-│   ├── summaries.json          ├── attachments.json            ├── notes.json
-│   ├── shares.json             ├── comments.json               └── activity-logs.json
+├── index.html                  # PG-01: صفحه معرفی عمومی و ویجت «چراغ راه دانش»
+├── pages/
+│   ├── public/                 # auth.html (PG-02), 403.html, 404.html
+│   ├── researcher/             # dashboard, papers, search, paper-form, paper-detail, reading-lists, collaboration, profile
+│   └── admin/                  # dashboard, moderation, reports, categories
+├── css/                        # 9 فایل CSS (main.css، variables، layout، components، responsive، islamic-theme و...)
 ├── js/
-│   ├── config/constants.js     # ثابت‌ها، نقش‌های USER/ADMIN و مانیفست ۱۲ موجودیت
+│   ├── config/                 # constants.js (نقش‌ها، وضعیت‌ها، قوانین فایل)
 │   ├── core/                   # storage.js, session.js, permissions.js, theme.js, i18n.js
 │   ├── services/               # authService, paperService, studyService, collaborationService, reportService, ...
-│   ├── components/             # ui.js, charts.js, icons.js, avatars.js, topicPicker.js, passwordStrength.js
-│   ├── pages/                  # ۱۴ کنترلر اختصاصی صفحات
-│   └── dist/                   # seed-data.js و peyvand-app.js (باندل همگانی بدون خطای CORS)
-├── pages/
-│   ├── public/                 # auth.html, 403.html, 404.html
-│   ├── researcher/             # dashboard, papers, search, paper-form, paper-detail, reading-lists, collaboration, profile
-│   └── admin/                  # dashboard.html, categories.html, moderation.html, reports.html
-├── docs/                       # مستندات فنی و ماتریس ردیابی فاز دوم
-├── scripts/build-bundle.py     # سازنده باندل همگانی از ماژول‌های ES6 و ۱۲ فایل JSON
-└── tests/                      # ۵ مجموعه آزمون خودکار (۹۲ تست PASS) + اسکریپت E2E مرورگر
+│   ├── components/             # ui.js, icons.js, charts.js, topicPicker.js, passwordStrength.js, heroNetwork.js, avatars.js
+│   ├── pages/                  # 14 کنترلر اختصاصی صفحات
+│   ├── utils/                  # helpers.js, validation.js (اعتبارسنجی فایل و ضد Open Redirect)
+│   └── dist/                   # seed-data.js و peyvand-app.js (خروجی Build برای اجرا روی file:// و localhost)
+├── data/                       # دقیقاً ۱۲ فایل JSON رسمی فاز اول (۵۰۲ موضوع علمی، ۱۲ کاربر، ۲۴ مقاله و...)
+├── scripts/
+│   └── build-bundle.py         # اسکریپت ساخت باندل یکپارچه
+├── tests/                      # ۶ مجموعه تست خودکار Node.js + تست E2E مرورگر (e2e.cdp.mjs)
+├── docs/                       # مستندات فنی فاز دوم (معماری، ماتریس ردیابی، دیکشنری JSON، گزارش تست)
+├── package.json                # اسکریپت‌های build و test
+├── README.md                   # راهنمای جامع پروژه
+├── FINAL_QA_REPORT.md          # گزارش نهایی تضمین کیفیت و نتایج تست‌ها
+└── GITHUB_PUBLISH_GUIDE.md     # راهنمای گام‌به‌گام انتشار در GitHub
 ```
 
 ---
 
-## ۶. نحوه اجرا و حساب‌های کاربری نمونه
-برای اجرا نیازی به نصب هیچ پکیج یا سرور خارجی نیست:
-- **روش ۱ (اجرای فوری بدون سرور — `file://`):** روی `index.html` یا `START_PEYVAND.bat` دوبار کلیک کنید.
-- **روش ۲ (سرور محلی — `http://localhost`):**
-  ```bash
-  python -m http.server 8080
-  # سپس باز کردن http://localhost:8080 در مرورگر
-  ```
+## پیش‌نیازها و راهنمای اجرا
 
-| نقش | نام | ایمیل | رمز عبور |
-| :--- | :--- | :--- | :--- |
-| پژوهشگر (صاحب مقاله) | سارا محمدی | `sara.mohammadi@peyvand.ir` | `Peyvand@123` |
-| پژوهشگر (گیرنده اشتراک) | علی رضایی | `ali.rezaei@peyvand.ir` | `Peyvand@123` |
-| مدیر سامانه (`ADMIN`) | مدیر سامانه پیوند | `admin@peyvand.ir` | `Admin@123` |
+### ۱. اجرای سریع (بدون نیاز به نصب ابزار)
+پروژه دارای باندل یکپارچه (`js/dist/peyvand-app.js` و `js/dist/seed-data.js`) است؛ کافی است فایل `index.html` را مستقیم در مرورگر **Chrome** یا **Edge** باز کنید (`file://`).
 
----
+### ۲. اجرای محلی با سرور وب (پیشنهادی)
+پیش‌نیازها: **Python 3** (برای Build و سرور محلی) و **Node.js 18+** (برای اجرای تست‌های خودکار).
 
-## ۷. نحوه اجرای تست‌ها
-پروژه دارای **۹۲ آزمون خودکار تأییدشده (`92/92 PASS`)** در محیط Node.js است:
 ```bash
-npm run build   # بازسازی باندل js/dist/ از ماژول‌های ES6 و ۱۲ فایل JSON
-npm test        # اجرای هر ۵ مجموعه تست خودکار (domain, extended, enhanced, bundle-boot, compliance)
+# اجرای سرور محلی روی پورت 8080
+python3 -m http.server 8080
+# سپس در مرورگر باز کنید: http://localhost:8080/index.html
 ```
-برای اجرای تست End-to-End مرورگر واقعی (نیازمند Google Chrome روی ویندوز):
+
+### ۳. دستورات Build و Test
+
 ```bash
+# بازسازی باندل پروژه (js/dist/seed-data.js و js/dist/peyvand-app.js)
+npm run build
+
+# اجرای کامل تمام ۶ مجموعه تست خودکار (105 تست)
+npm test
+
+# اجرای تست End-to-End در مرورگر Chrome (نیازمند سیستم محلی ویندوز/لینوکس با Chrome)
 npm run test:e2e
 ```
 
 ---
 
-## ۸. لینک مستندات فنی داخل مخزن
-- [ماتریس تطبیق و ردیابی فاز دوم با فاز اول](docs/PHASE2_TRACEABILITY.md)
-- [دیکشنری نهایی و قفل‌شده داده‌های JSON](docs/json-data-dictionary.md)
-- [معماری فنی سمت کاربر](docs/architecture.md)
-- [گزارش آزمون و تضمین کیفیت](docs/testing-report.md)
-- [چک‌لیست نهایی تحویل فاز دوم](docs/PHASE2_SUBMISSION_CHECKLIST.md)
+## حساب‌های آزمایشی فاز دوم (صرفاً برای تست محلی)
+
+> **هشدار امنیتی:** رمزهای عبور زیر صرفاً برای آزمایش محلی در محیط دمو (Mock Data) هستند و به‌هیچ‌وجه معادل امنیت واقعی سمت سرور نیستند.
+
+| نقش | نام کاربر | ایمیل ورود | رمز عبور دمو | وضعیت |
+| :--- | :--- | :--- | :--- | :--- |
+| **`USER`** | سارا احمدی | `sara.ahmadi@peyvand.edu.ir` | `User@1234` | فعال |
+| **`USER`** | علی رضایی | `ali.rezaei@peyvand.edu.ir` | `User@1234` | فعال |
+| **`USER`** | دکتر مریم حسینی | `m.hosseini@peyvand.edu.ir` | `User@1234` | فعال |
+| **`USER`** | نیما کریمی | `nima.karimi@peyvand.edu.ir` | `User@1234` | غیرفعال (برای تست رد ورود) |
+| **`ADMIN`** | مدیر سامانه پیوند | `admin@peyvand.edu.ir` | `Admin@1234` | فعال |
+
+---
+
+## وضعیت کیفیت و مستندات تکمیلی
+
+- **تست‌های خودکار Node.js:** **۱۰۵ از ۱۰۵ تست موفق (۰ ناموفق)** در ۶ مجموعه تست.
+- **مستندات کلیدی:** `FINAL_QA_REPORT.md` (گزارش کامل اصلاحات و تست‌ها)، `GITHUB_PUBLISH_GUIDE.md` (راهنمای انتشار در GitHub) و پوشه `docs/` (معماری، ردیابی و دیکشنری داده‌ها).

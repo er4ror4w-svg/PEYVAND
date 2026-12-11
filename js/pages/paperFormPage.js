@@ -1,8 +1,7 @@
 /**
  * Controller for PG-05: Add & Edit Paper (FR-03, FR-10, BR-02, BR-14)
  * Uses Searchable Hierarchical Tree TopicPicker (single Primary Topic + multi Related Topics),
- * strictly separates Paper Title, Scientific Topics, and Free Keywords,
- * and allows Researchers to submit PENDING Topic Suggestions right from the form.
+ * and strictly separates Paper Title, Scientific Topics, and Free Keywords.
  */
 
 import { StorageService } from '../core/storage.js';
@@ -103,80 +102,6 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
     }
   });
 
-  // Researcher "پیشنهاد موضوع جدید" button (available to ALL authenticated researchers)
-  const suggestBtn = document.getElementById('btn-suggest-topic');
-  if (suggestBtn) {
-    suggestBtn.addEventListener('click', () => {
-      let sugParentPicker = null;
-      Modal.open({
-        title: 'پیشنهاد موضوع جدید در حوزه‌های علوم و مهندسی کامپیوتر',
-        bodyHtml: `
-          <div class="pv-alert pv-alert-info text-xs mb-3">
-            پیشنهاد شما ابتدا در وضعیت <strong>«در انتظار بررسی»</strong> ثبت می‌شود و پس از تأیید مدیر سامانه، به‌صورت خودکار در تمام بخش‌های سامانه قابل انتخاب خواهد بود.
-          </div>
-          <div class="row g-2">
-            <div class="col-md-6">
-              <div class="pv-form-group">
-                <label class="pv-label" for="sug-name">نام فارسی موضوع پیشنهادی <span class="req">*</span></label>
-                <input type="text" id="sug-name" class="pv-input" placeholder="مثال: یادگیری فدرال">
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="pv-form-group">
-                <label class="pv-label" for="sug-en">نام انگلیسی موضوع</label>
-                <input type="text" id="sug-en" class="pv-input" dir="ltr" placeholder="Federated Learning">
-              </div>
-            </div>
-          </div>
-          <div class="pv-form-group">
-            <label class="pv-label">موضوع والد پیشنهادی (از درخت حوزه‌های علمی)</label>
-            <div id="sug-parent-picker"></div>
-          </div>
-          <div class="pv-form-group">
-            <label class="pv-label" for="sug-desc">توضیحات کوتاه موضوع</label>
-            <textarea id="sug-desc" class="pv-textarea" rows="2" placeholder="محدوده علمی و کاربرد این موضوع..."></textarea>
-          </div>
-          <div class="pv-form-group mb-0">
-            <label class="pv-label" for="sug-reason">دلیل پیشنهاد <span class="req">*</span></label>
-            <textarea id="sug-reason" class="pv-textarea" rows="2" placeholder="چرا افزودن این موضوع برای مقالات پژوهشی ضروری است؟"></textarea>
-          </div>
-          <div id="sug-err" class="pv-alert pv-alert-danger mt-2 hidden"></div>
-        `,
-        footerHtml: `
-          <button type="button" class="pv-btn pv-btn-secondary" id="sug-cancel">انصراف</button>
-          <button type="button" class="pv-btn pv-btn-primary" id="sug-submit">ارسال پیشنهاد برای بررسی مدیر</button>
-        `,
-        onMount(overlay) {
-          sugParentPicker = TopicPicker.mount(overlay.querySelector('#sug-parent-picker'), {
-            mode: 'single',
-            selected: primaryPicker ? primaryPicker.getValue() : null,
-            activeOnly: true,
-            compact: true,
-            emptyLabel: 'حوزه اصلی جدید (بدون والد)',
-            maxHeight: '160px'
-          });
-          overlay.querySelector('#sug-cancel').addEventListener('click', () => Modal.close());
-          overlay.querySelector('#sug-submit').addEventListener('click', () => {
-            const res = CategoryService.submitSuggestion(user, {
-              name: overlay.querySelector('#sug-name').value,
-              name_en: overlay.querySelector('#sug-en').value,
-              description: overlay.querySelector('#sug-desc').value,
-              suggested_parent_id: sugParentPicker ? sugParentPicker.getValue() : null,
-              reason: overlay.querySelector('#sug-reason').value
-            });
-            if (!res.ok) {
-              const errEl = overlay.querySelector('#sug-err');
-              errEl.textContent = res.error;
-              errEl.classList.remove('hidden');
-              return;
-            }
-            Modal.close();
-            Toast.success(`پیشنهاد موضوع «${res.suggestion.name}» با وضعیت «در انتظار بررسی» برای مدیر سامانه ارسال شد.`);
-          });
-        }
-      });
-    });
-  }
 
   // Inline direct topic creation ONLY for users with categories.create permission
   const inlineNewBtn = document.getElementById('btn-inline-new-topic');

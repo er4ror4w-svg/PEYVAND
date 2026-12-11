@@ -1,10 +1,9 @@
 /**
- * PG-15: Admin Scientific Domains Management Controller («مدیریت حوزه‌های علمی»)
+ * PG-10b: Admin Scientific Domains Management Controller («مدیریت حوزه‌های علمی»)
  * Full CS/CE/IT hierarchical taxonomy management:
  * - Expandable/collapsible unlimited-depth tree + paginated table
  * - Create root/subtopic, Edit FA/EN/description/icon, Move to another parent, Merge duplicate topics
  * - Deactivate & Restore, Dependency-guarded permanent delete
- * - Researcher Topic Suggestions review queue (Approve / Reject)
  * - Complete Topic Change History log
  */
 
@@ -54,7 +53,6 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
   const sortSelect = document.getElementById('cat-sort-select');
   const btnTree = document.getElementById('btn-view-tree');
   const btnTable = document.getElementById('btn-view-table');
-  const sugStatusFilter = document.getElementById('sug-status-filter');
 
   function openTopicModal({ mode = 'create', topic = null, defaultParentId = null } = {}) {
     const isEdit = mode === 'edit' && topic;
@@ -251,9 +249,8 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
   function renderKpis(stats) {
     const kpiGrid = document.getElementById('cat-kpi-grid');
     if (!kpiGrid) return;
-    const pendingCount = CategoryService.getSuggestions({ status: 'PENDING' }).length;
     const badge = document.getElementById('pending-sug-badge');
-    if (badge) badge.textContent = String(pendingCount);
+    if (badge) badge.textContent = String(0);
 
     kpiGrid.innerHTML = `
       <div class="pv-stat-card">
@@ -268,10 +265,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
         <div class="pv-stat-icon">${pvIcon('books', 22)}</div>
         <div><div class="pv-stat-value">${stats.totalTopics}</div><div class="pv-stat-label">کل گره‌های دسته‌بندی</div></div>
       </div>
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon">${pvIcon('sparkle', 22)}</div>
-        <div><div class="pv-stat-value">${pendingCount}</div><div class="pv-stat-label">پیشنهاد در انتظار بررسی</div></div>
-      </div>
+
     `;
   }
 
@@ -498,91 +492,6 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     }
   }
 
-  function renderSuggestionsTab() {
-    const bodyEl = document.getElementById('cat-suggestions-body');
-    if (!bodyEl) return;
-    const statusVal = sugStatusFilter ? sugStatusFilter.value : '';
-    const list = CategoryService.getSuggestions({ status: statusVal });
-
-    if (list.length === 0) {
-      bodyEl.innerHTML = renderEmptyState({
-        icon: 'sparkle',
-        title: 'پیشنهادی با این وضعیت وجود ندارد',
-        description: 'پیشنهادهای ارسال‌شده از سوی پژوهشگران در فرم ثبت مقاله در این بخش نمایش داده می‌شوند.'
-      });
-      return;
-    }
-
-    const statusMeta = {
-      PENDING: { label: 'در انتظار بررسی', cls: 'pv-badge-warning' },
-      APPROVED: { label: 'تأییدشده', cls: 'pv-badge-success' },
-      REJECTED: { label: 'ردشده', cls: 'pv-badge-danger' }
-    };
-
-    bodyEl.innerHTML = list
-      .map((s) => {
-        const submitter = DataRepository.getById('users', s.submitted_by);
-        const parent = s.suggested_parent_id ? CategoryService.getById(s.suggested_parent_id) : null;
-        const sm = statusMeta[s.status] || statusMeta.PENDING;
-        return `
-          <div class="p-3 mb-3" style="background:var(--pv-surface-2);border:1px solid var(--pv-border);border-radius:var(--pv-radius-md);">
-            <div class="d-flex justify-between align-start flex-wrap gap-2">
-              <div>
-                <div class="d-flex align-center gap-2 flex-wrap">
-                  <strong class="text-sm">${escapeHtml(s.name)}</strong>
-                  ${s.name_en ? `<span class="text-xs text-muted" dir="ltr">${escapeHtml(s.name_en)}</span>` : ''}
-                  <span class="pv-badge ${sm.cls}">${sm.label}</span>
-                </div>
-                <div class="text-xs text-muted mt-1">
-                  پیشنهاددهنده: <strong>${escapeHtml(submitter?.full_name || 'پژوهشگر')}</strong> ·
-                  والد پیشنهادی: <strong>${escapeHtml(parent ? parent.name : 'حوزه اصلی')}</strong> ·
-                  ${escapeHtml(formatPersianDate(s.created_at))}
-                </div>
-                ${s.description ? `<div class="text-xs mt-2"><strong>توضیحات:</strong> ${escapeHtml(s.description)}</div>` : ''}
-                <div class="text-xs mt-1"><strong>دلیل پیشنهاد:</strong> ${escapeHtml(s.reason)}</div>
-                ${s.review_note ? `<div class="text-xs text-muted mt-1"><strong>یادداشت مدیر:</strong> ${escapeHtml(s.review_note)}</div>` : ''}
-              </div>
-              ${
-                s.status === 'PENDING' && canCreate
-                  ? `<div class="d-flex gap-2">
-                      <button type="button" class="pv-btn pv-btn-primary pv-btn-sm" data-approve-sug="${s.id}">تأیید و افزودن به سامانه</button>
-                      <button type="button" class="pv-btn pv-btn-outline pv-btn-sm text-danger" data-reject-sug="${s.id}">رد پیشنهاد</button>
-                    </div>`
-                  : ''
-              }
-            </div>
-          </div>
-        `;
-      })
-      .join('');
-
-    bodyEl.querySelectorAll('[data-approve-sug]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const res = CategoryService.approveSuggestion(user, Number(btn.dataset.approveSug));
-        if (!res.ok) return Toast.error(res.error);
-        Toast.success(`پیشنهاد تأیید شد و موضوع «${res.category.name}» در کل سامانه فعال گردید.`);
-        renderAll();
-      });
-    });
-
-    bodyEl.querySelectorAll('[data-reject-sug]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const id = Number(btn.dataset.rejectSug);
-        const ok = await Modal.confirm({
-          title: 'رد پیشنهاد موضوع',
-          message: 'آیا مطمئن هستید که می‌خواهید این پیشنهاد را رد کنید؟',
-          confirmText: 'رد پیشنهاد',
-          danger: true
-        });
-        if (!ok) return;
-        const res = CategoryService.rejectSuggestion(user, id);
-        if (!res.ok) return Toast.error(res.error);
-        Toast.info('پیشنهاد رد شد و در تاریخچه ثبت گردید.');
-        renderAll();
-      });
-    });
-  }
-
   function renderHistoryTab() {
     const bodyEl = document.getElementById('cat-history-body');
     if (!bodyEl) return;
@@ -629,7 +538,6 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     const stats = CategoryService.getStats();
     renderKpis(stats);
     renderTaxonomyTab();
-    renderSuggestionsTab();
     renderHistoryTab();
   }
 
@@ -639,7 +547,6 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       activeTab = btn.dataset.catTab;
       document.querySelectorAll('[data-cat-tab]').forEach((b) => b.classList.toggle('active', b === btn));
       document.getElementById('tab-panel-tree').classList.toggle('hidden', activeTab !== 'tree');
-      const sugPanel = document.getElementById('tab-panel-suggestions'); if (sugPanel) sugPanel.classList.toggle('hidden', activeTab !== 'suggestions');
       document.getElementById('tab-panel-history').classList.toggle('hidden', activeTab !== 'history');
     });
   });
@@ -649,7 +556,6 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
   if (searchInput) searchInput.addEventListener('input', () => { tablePage = 1; renderTaxonomyTab(); });
   if (filterSelect) filterSelect.addEventListener('change', () => { tablePage = 1; renderTaxonomyTab(); });
   if (sortSelect) sortSelect.addEventListener('change', () => { tablePage = 1; renderTaxonomyTab(); });
-  if (sugStatusFilter) sugStatusFilter.addEventListener('change', renderSuggestionsTab);
 
   if (btnTree) {
     btnTree.addEventListener('click', () => {

@@ -132,6 +132,38 @@ parts.append("""
   PEYVAND_PAGES['error'] = async function () {
     ThemeService.init();
     I18n.init();
+    await StorageService.init();
+
+    const user = SessionService.getCurrentUser();
+    const dashBtn = document.getElementById('error-dashboard-btn');
+    const homeBtn = document.getElementById('error-home-btn');
+    const loginBtn = document.getElementById('error-login-btn');
+    if (user && dashBtn) {
+      const isAdmin = PermissionService.canAccessAdminPanel(user);
+      dashBtn.href = resolvePath(isAdmin ? 'pages/admin/dashboard.html' : 'pages/researcher/dashboard.html');
+      dashBtn.textContent = isAdmin ? 'بازگشت به داشبورد مدیریت' : 'بازگشت به داشبورد پژوهشگر';
+      dashBtn.classList.remove('hidden');
+      if (homeBtn) {
+        homeBtn.classList.remove('pv-btn-primary');
+        homeBtn.classList.add('pv-btn-outline');
+      }
+      if (loginBtn) {
+        loginBtn.classList.add('hidden');
+      }
+    }
+
+    const reasonBox = document.getElementById('error-reason-box');
+    const reason = getQueryParam('reason');
+    if (reasonBox && reason) {
+      const reasonMessages = {
+        admin_required: 'این بخش صرفاً برای نقش رسمی مدیر سامانه (ADMIN) قابل دسترسی است.',
+        permission_denied: 'حساب کاربری شما مجوز لازم برای مشاهده یا ویرایش این منبع را ندارد.'
+      };
+      if (reasonMessages[reason]) {
+        reasonBox.textContent = reasonMessages[reason];
+        reasonBox.classList.remove('hidden');
+      }
+    }
   };
 """)
 

@@ -1,5 +1,5 @@
 /**
- * Controller for PG-14: Dedicated Advanced Search (FR-05 / UC-05)
+ * Controller for PG-04b: Dedicated Advanced Search (FR-05 / UC-05)
  * Supports Persian/English normalization (ی/ي, ک/ك), multi-word matching, DOI,
  * multi-criteria filters, saved filter presets, URL query persistence, Grid/Table toggle,
  * and strict BR-01/BR-04 privacy (never searches private notes or unauthorized papers).

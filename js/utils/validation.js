@@ -60,6 +60,12 @@ export function validateAttachmentFile(file) {
       message: 'فرمت فایل ضمیمه مجاز نیست. فرمت‌های مجاز: PDF, DOCX, PPTX, PNG, JPG.'
     };
   }
+  if (file.type && !FILE_RULES.ATTACHMENT_MIMES.includes(file.type)) {
+    return {
+      valid: false,
+      message: 'نوع MIME فایل ضمیمه معتبر نیست. لطفاً فایل واقعی با فرمت مجاز (PDF, DOCX, PPTX, PNG, JPG) انتخاب کنید.'
+    };
+  }
   const maxBytes = FILE_RULES.ATTACHMENT_MAX_MB * 1024 * 1024;
   if (file.size > maxBytes) {
     return {
@@ -68,6 +74,37 @@ export function validateAttachmentFile(file) {
     };
   }
   return { valid: true };
+}
+
+/**
+ * Validates an internal ?next= redirect target to prevent Open Redirect attacks.
+ * Accepts ONLY known internal PEYVAND page paths (pages/researcher/... or pages/admin/...).
+ * Returns a normalized project-relative path (e.g. 'pages/researcher/papers.html?status=READING') or null.
+ */
+export function resolveSafeNextPath(rawNext, isAdmin = false) {
+  if (!rawNext || typeof rawNext !== 'string') return null;
+  const trimmed = rawNext.trim();
+  if (!trimmed || trimmed.length > 300) return null;
+  // Block absolute URLs, protocol-relative URLs, backslashes, control chars, or script/data schemes
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(trimmed) || trimmed.includes('\\') || /[\r\n\t]/.test(trimmed)) {
+    return null;
+  }
+  if (trimmed.includes('..')) return null;
+
+  const [pathPart, queryPart = ''] = trimmed.split('?');
+  const idx = pathPart.indexOf('pages/');
+  if (idx === -1) return null;
+  const relPath = pathPart.slice(idx);
+
+  // Only allow valid internal researcher/admin HTML pages (never loop back to auth/403/404)
+  if (!/^pages\/(?:researcher|admin)\/[a-z0-9-]+\.html$/i.test(relPath)) {
+    return null;
+  }
+  // Prevent USER from being bounced into admin pages after login
+  if (relPath.startsWith('pages/admin/') && !isAdmin) {
+    return null;
+  }
+  return queryPart ? `${relPath}?${queryPart}` : relPath;
 }
 
 /**

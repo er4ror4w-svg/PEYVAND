@@ -1,7 +1,7 @@
 /**
  * PG-02: Authentication Page Controller (Login & Public Researcher Registration)
  * Supports email or @username login, separate first/last name + unique username registration,
- * controlled Phase 2 demo accounts (Super Admin, Admin, Researcher, User),
+ * controlled Phase 2 demo accounts (USER and ADMIN),
  * logout notice banner, and RBAC-aware post-login redirect.
  */
 
@@ -15,7 +15,7 @@ import { Toast, Modal } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
 import { resolvePath } from '../config/constants.js';
 import { getQueryParam, escapeHtml } from '../utils/helpers.js';
-import { clearFormErrors, showFieldError, isValidEmail, isStrongPassword } from '../utils/validation.js';
+import { clearFormErrors, showFieldError, isValidEmail, isStrongPassword, resolveSafeNextPath } from '../utils/validation.js';
 import { PasswordStrengthWidget, evaluatePasswordStrength } from '../components/passwordStrength.js';
 
 (async function init() {
@@ -173,9 +173,12 @@ import { PasswordStrengthWidget, evaluatePasswordStrength } from '../components/
   await StorageService.init();
 
   function getLandingDestination(user) {
-    return resolvePath(
-      PermissionService.canAccessAdminPanel(user) ? 'pages/admin/dashboard.html' : 'pages/researcher/dashboard.html'
-    );
+    const isAdmin = PermissionService.canAccessAdminPanel(user);
+    const safeNext = resolveSafeNextPath(getQueryParam('next'), isAdmin);
+    if (safeNext) {
+      return resolvePath(safeNext);
+    }
+    return resolvePath(isAdmin ? 'pages/admin/dashboard.html' : 'pages/researcher/dashboard.html');
   }
 
   // Redirect if already signed in

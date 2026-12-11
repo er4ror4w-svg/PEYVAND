@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "build": "python3 scripts/build-bundle.py",
-    "test": "node tests/domain.test.mjs && node tests/extended-suite.mjs && node tests/enhanced-suite.mjs && node tests/bundle-boot.test.mjs && node tests/phase1-phase2-compliance.test.mjs",
+    "test": "node tests/domain.test.mjs && node tests/extended-suite.mjs && node tests/enhanced-suite.mjs && node tests/bundle-boot.test.mjs && node tests/phase1-phase2-compliance.test.mjs && node tests/stage2-section5-fixes.test.mjs",
     "test:domain": "node tests/domain.test.mjs",
     "test:extended": "node tests/extended-suite.mjs",
     "test:enhanced": "node tests/enhanced-suite.mjs",
     "test:bundle": "node tests/bundle-boot.test.mjs",
     "test:compliance": "node tests/phase1-phase2-compliance.test.mjs",
+    "test:section5": "node tests/stage2-section5-fixes.test.mjs",
     "test:e2e": "node tests/e2e.cdp.mjs"
   }
 }

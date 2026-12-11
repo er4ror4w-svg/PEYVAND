@@ -6,8 +6,6 @@
    Typography: Vazirmatn (Body) + Estedad (Headings) + Inter (English/DOI)
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-
 :root,
 [data-theme="light"] {
   /* Core Islamic-Academic Brand Tokens */
