@@ -48,7 +48,8 @@ const seedFiles = {
   roleAssignments: 'role-assignments.json',
   rbacAuditLogs: 'rbac-audit-logs.json',
   topicSuggestions: 'topic-suggestions.json',
-  topicHistory: 'topic-history.json'
+  topicHistory: 'topic-history.json',
+  wisdomQuotes: 'wisdom-quotes.json'
 };
 globalThis.__PEYVAND_SEED_DATA__ = {};
 for (const [k, fname] of Object.entries(seedFiles)) {

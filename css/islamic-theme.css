@@ -500,3 +500,266 @@
   color: var(--pv-text-muted);
   flex-shrink: 0;
 }
+
+
+/* ============================================================
+   HERO WISDOM CARD — «چراغ راه دانش» (Quranic Verses & Hadiths)
+   ============================================================ */
+.pv-hero-wisdom-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 1.75rem auto 0;
+}
+.pv-wisdom-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(13, 35, 27, 0.94) 0%, rgba(20, 46, 36, 0.92) 55%, rgba(16, 26, 22, 0.95) 100%);
+  border: 1px solid rgba(200, 164, 93, 0.36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(200, 164, 93, 0.22);
+  padding: 1.35rem 1.65rem;
+  color: #F4F7F5;
+}
+.pv-wisdom-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: radial-gradient(circle at 18% 20%, rgba(200, 164, 93, 0.7) 0, transparent 36%),
+    radial-gradient(circle at 86% 80%, rgba(168, 213, 184, 0.5) 0, transparent 42%);
+}
+.pv-wisdom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(200, 164, 93, 0.2);
+  position: relative;
+  z-index: 1;
+}
+.pv-wisdom-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.pv-wisdom-heading {
+  font-family: var(--pv-font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #E6C987;
+  margin: 0;
+}
+.pv-wisdom-type-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(200, 164, 93, 0.16);
+  border: 1px solid rgba(200, 164, 93, 0.38);
+  color: #F2DCA8;
+}
+.pv-wisdom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pv-wisdom-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(200, 164, 93, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #E8F2EC;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.pv-wisdom-ctrl-btn:hover {
+  background: rgba(200, 164, 93, 0.2);
+  border-color: rgba(200, 164, 93, 0.6);
+}
+.pv-wisdom-body {
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.pv-wisdom-body.fading {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.pv-wisdom-arabic {
+  font-family: 'Amiri', 'Vazirmatn', serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  line-height: 2.1;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-align: center;
+  margin-bottom: 0.65rem;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.pv-wisdom-translation {
+  font-size: 0.94rem;
+  line-height: 1.85;
+  color: #DCECE2;
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 0.85rem;
+}
+.pv-wisdom-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(168, 213, 184, 0.14);
+  font-size: 0.78rem;
+  color: #B7D4C3;
+}
+.pv-wisdom-source {
+  color: #E6C987;
+  font-weight: 600;
+}
+.pv-wisdom-note {
+  font-size: 0.72rem;
+  color: #A8C5B4;
+  margin-top: 0.25rem;
+}
+.pv-wisdom-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pv-wisdom-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.pv-wisdom-dot.active {
+  width: 20px;
+  background: #C8A45D;
+}
+@media (max-width: 640px) {
+  .pv-wisdom-card { padding: 1.05rem 1.05rem; }
+  .pv-wisdom-arabic { font-size: 1.2rem; line-height: 2; }
+  .pv-wisdom-translation { font-size: 0.86rem; }
+  .pv-wisdom-footer { flex-direction: column; align-items: flex-start; }
+}
+
+/* ============================================================
+   PASSWORD HELPER, LIVE STRENGTH METER & CONFIRM MATCH
+   ============================================================ */
+.pv-pw-helper {
+  display: block;
+  margin-top: 0.4rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--pv-text-muted);
+  text-align: right;
+}
+[dir="ltr"] .pv-pw-helper {
+  text-align: left;
+}
+.pv-field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--pv-danger);
+  line-height: 1.5;
+}
+.pv-field-error:empty {
+  display: none;
+}
+.pv-pw-strength-box {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-surface-2);
+  border: 1px solid var(--pv-border);
+}
+.pv-pw-strength-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+.pv-pw-strength-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.pv-pw-strength-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--pv-border);
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+.pv-pw-strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.pv-pw-strength-hint {
+  font-size: 0.75rem;
+  color: var(--pv-text-muted);
+  line-height: 1.55;
+}
+.pv-pw-checklist {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.45rem 0 0;
+  border-top: 1px dashed var(--pv-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.pv-pw-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.pv-pw-checklist li.met {
+  color: #16A34A;
+  font-weight: 600;
+}
+.pv-pw-checklist li.unmet {
+  color: var(--pv-text-muted);
+}
+.pv-pw-check-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pv-pw-match-msg {
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.pv-pw-match-msg.match { color: #16A34A; }
+.pv-pw-match-msg.mismatch { color: #DC2626; }
+.pv-pw-match-msg.neutral { color: var(--pv-text-muted); font-weight: 400; }

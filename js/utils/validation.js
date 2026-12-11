@@ -77,12 +77,22 @@ export function showFieldError(inputElOrId, message) {
   const inputEl = typeof inputElOrId === 'string' ? document.getElementById(inputElOrId) : inputElOrId;
   if (!inputEl) return;
   inputEl.classList.add('is-invalid');
-  let errEl = inputEl.parentElement.querySelector('.pv-error-text');
+  const formGroup = (typeof inputEl.closest === 'function' && inputEl.closest('.pv-form-group')) || inputEl.parentElement;
+  if (inputEl.id) {
+    const dedicated = (formGroup && formGroup.querySelector(`[data-error-for="${inputEl.id}"]`)) || document.querySelector(`[data-error-for="${inputEl.id}"]`);
+    if (dedicated) {
+      dedicated.textContent = message;
+      dedicated.setAttribute('role', 'alert');
+      return;
+    }
+  }
+  const host = formGroup || inputEl.parentElement;
+  let errEl = host.querySelector('.pv-error-text');
   if (!errEl) {
     errEl = document.createElement('div');
     errEl.className = 'pv-error-text';
     errEl.setAttribute('role', 'alert');
-    inputEl.parentElement.appendChild(errEl);
+    host.appendChild(errEl);
   }
   errEl.textContent = message;
 }
@@ -91,6 +101,7 @@ export function clearFormErrors(formEl) {
   if (!formEl) return;
   formEl.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
   formEl.querySelectorAll('.pv-error-text').forEach((el) => el.remove());
+  formEl.querySelectorAll('[data-error-for]').forEach((el) => { el.textContent = ''; });
 }
 
 export const isValidPassword = isStrongPassword;

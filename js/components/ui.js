@@ -346,6 +346,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
   const adminMenuAll = [
     { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: 'squares-four', href: resolvePath('pages/admin/dashboard.html'), perm: null },
     { id: 'admin-categories', label: I18n.pick('مدیریت موضوعات و دسته‌بندی‌ها', 'Scientific Topics'), icon: 'tag', href: resolvePath('pages/admin/categories.html'), perm: 'categories.view' },
+        { id: 'admin-wisdom', label: I18n.pick('مدیریت آیات و احادیث', 'Verses & Hadiths'), icon: 'book-open', href: resolvePath('pages/admin/wisdom.html') },
     { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'users', href: resolvePath('pages/admin/moderation.html'), perm: 'users.view' },
     { id: 'admin-roles', label: I18n.pick('نقش‌ها و سطح دسترسی', 'Roles & Permissions'), icon: 'shield-check', href: resolvePath('pages/admin/roles.html'), perm: 'roles.view' },
     { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: 'chart-line-up', href: resolvePath('pages/admin/reports.html'), perm: 'reports.view' },

@@ -16,6 +16,7 @@ import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { renderAppShell, Toast } from '../components/ui.js';
 import { TopicPicker } from '../components/topicPicker.js';
+import { PasswordStrengthWidget } from '../components/passwordStrength.js';
 import { pvIcon } from '../components/icons.js';
 import { AvatarService } from '../components/avatars.js';
 import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
@@ -196,6 +197,28 @@ import { clearFormErrors, showFieldError } from '../utils/validation.js';
     });
   }
 
+  let profPwWidget = null;
+  const pwNewEl = document.getElementById('pw-new');
+  const pwConfEl = document.getElementById('pw-confirm');
+  const pwMeterEl = document.getElementById('prof-pw-strength');
+  const pwConfStatusEl = document.getElementById('prof-confirm-status');
+  const pwSubmitBtn = document.getElementById('pw-submit-btn');
+  if (pwNewEl && pwMeterEl) {
+    profPwWidget = PasswordStrengthWidget.attach({
+      passwordInput: pwNewEl,
+      confirmInput: pwConfEl,
+      meterContainer: pwMeterEl,
+      confirmStatusContainer: pwConfStatusEl,
+      submitBtn: pwSubmitBtn,
+      getContext: () => ({
+        firstName: user.first_name || '',
+        lastName: user.last_name || '',
+        username: user.username || '',
+        email: user.email || ''
+      })
+    });
+  }
+
   document.getElementById('password-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const res = UserService.changePassword(user.id, {
@@ -208,6 +231,7 @@ import { clearFormErrors, showFieldError } from '../utils/validation.js';
       return;
     }
     document.getElementById('password-form').reset();
+    if (profPwWidget) profPwWidget.refresh();
     Toast.success(I18n.pick('رمز عبور شما با موفقیت تغییر یافت.', 'Password updated successfully.'));
   });
 

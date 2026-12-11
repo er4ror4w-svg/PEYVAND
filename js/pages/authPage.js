@@ -16,6 +16,7 @@ import { pvIcon } from '../components/icons.js';
 import { resolvePath } from '../config/constants.js';
 import { getQueryParam, escapeHtml } from '../utils/helpers.js';
 import { clearFormErrors, showFieldError, isValidEmail, isStrongPassword } from '../utils/validation.js';
+import { PasswordStrengthWidget, evaluatePasswordStrength } from '../components/passwordStrength.js';
 
 (async function init() {
   ThemeService.init();
@@ -73,25 +74,75 @@ import { clearFormErrors, showFieldError, isValidEmail, isStrongPassword } from 
               'Enter your registered academic email. In Phase 2, password recovery is simulated client-side.'
             )
           )}</p>
+          <div class="pv-form-group">
+            <label class="pv-label" for="forgot-email">${escapeHtml(I18n.pick('ایمیل حساب کاربری', 'Account Email'))} <span class="req">*</span></label>
+            <input type="email" id="forgot-email" class="pv-input" dir="ltr" placeholder="sara.ahmadi@peyvand.edu.ir">
+          </div>
+          <div class="pv-form-group">
+            <label class="pv-label" for="forgot-new-pw">رمز عبور جدید (اختیاری در شبیه‌سازی) <span class="req">*</span></label>
+            <div class="pv-password-wrap">
+              <input type="password" id="forgot-new-pw" class="pv-input" placeholder="رمز عبور جدید امن وارد کنید" autocomplete="new-password">
+              <button type="button" class="pv-password-toggle" id="forgot-toggle-pw1" aria-label="نمایش یا مخفی‌سازی رمز عبور">${pvIcon('eye', 17)}</button>
+            </div>
+            <div class="pv-pw-helper">رمز عبور باید حداقل ۸ کاراکتر داشته باشد (ترجیحاً ۱۲ کاراکتر یا بیشتر).</div>
+            <div id="forgot-pw-strength"></div>
+          </div>
           <div class="pv-form-group mb-0">
-            <label class="pv-label" for="forgot-email">${escapeHtml(I18n.pick('ایمیل حساب کاربری', 'Account Email'))}</label>
-            <input type="email" id="forgot-email" class="pv-input" placeholder="sara.ahmadi@peyvand.edu.ir">
+            <label class="pv-label" for="forgot-confirm-pw">تکرار رمز عبور جدید <span class="req">*</span></label>
+            <div class="pv-password-wrap">
+              <input type="password" id="forgot-confirm-pw" class="pv-input" placeholder="تکرار رمز عبور جدید" autocomplete="new-password">
+              <button type="button" class="pv-password-toggle" id="forgot-toggle-pw2" aria-label="نمایش یا مخفی‌سازی رمز عبور">${pvIcon('eye', 17)}</button>
+            </div>
+            <div id="forgot-confirm-status"></div>
           </div>
         `,
         footerHtml: `
           <button type="button" class="pv-btn pv-btn-secondary" id="forgot-cancel">${escapeHtml(I18n.t('btn_cancel'))}</button>
-          <button type="button" class="pv-btn pv-btn-primary" id="forgot-send">${escapeHtml(I18n.pick('ارسال لینک بازیابی', 'Send Reset Link'))}</button>
+          <button type="button" class="pv-btn pv-btn-primary" id="forgot-send">ثبت درخواست بازیابی</button>
         `,
         onMount(overlay) {
+          const emailIn = overlay.querySelector('#forgot-email');
+          const pw1 = overlay.querySelector('#forgot-new-pw');
+          const pw2 = overlay.querySelector('#forgot-confirm-pw');
+          const sendBtn = overlay.querySelector('#forgot-send');
+          [
+            [overlay.querySelector('#forgot-toggle-pw1'), pw1],
+            [overlay.querySelector('#forgot-toggle-pw2'), pw2]
+          ].forEach(([btn, inp]) => {
+            if (btn && inp) {
+              btn.addEventListener('click', () => {
+                const isPw = inp.type === 'password';
+                inp.type = isPw ? 'text' : 'password';
+                btn.innerHTML = pvIcon(isPw ? 'eye-slash' : 'eye', 17);
+              });
+            }
+          });
+          PasswordStrengthWidget.attach({
+            passwordInput: pw1,
+            confirmInput: pw2,
+            meterContainer: overlay.querySelector('#forgot-pw-strength'),
+            confirmStatusContainer: overlay.querySelector('#forgot-confirm-status'),
+            submitBtn: sendBtn,
+            getContext: () => ({ email: emailIn.value.trim() })
+          });
           overlay.querySelector('#forgot-cancel').addEventListener('click', () => Modal.close());
-          overlay.querySelector('#forgot-send').addEventListener('click', () => {
-            const email = overlay.querySelector('#forgot-email').value.trim();
+          sendBtn.addEventListener('click', () => {
+            const email = emailIn.value.trim();
             if (!isValidEmail(email)) {
-              Toast.warning(I18n.pick('لطفاً یک ایمیل معتبر وارد کنید.', 'Please enter a valid email address.'));
+              Toast.warning('لطفاً یک ایمیل معتبر وارد کنید.');
+              return;
+            }
+            const evalRes = evaluatePasswordStrength(pw1.value, { email });
+            if (!evalRes.isAcceptable) {
+              Toast.error('رمز عبور جدید باید حداقل ۸ کاراکتر، شامل حرف و عدد و غیرقابل حدس باشد.');
+              return;
+            }
+            if (pw1.value !== pw2.value) {
+              Toast.error('رمز عبور جدید و تکرار آن یکسان نیستند.');
               return;
             }
             Modal.close();
-            Toast.success(I18n.pick(`لینک بازیابی رمز عبور (شبیه‌سازی‌شده) برای ${email} ثبت شد.`, `Simulated reset link queued for ${email}.`));
+            Toast.success(`درخواست بازیابی رمز عبور (شبیه‌سازی Frontend) برای ${email} ثبت شد.`);
           });
         }
       });
@@ -223,6 +274,28 @@ import { clearFormErrors, showFieldError, isValidEmail, isStrongPassword } from 
       window.location.replace(getLandingDestination(res.user));
     }, 220);
   });
+
+  // Live Password Strength Meter & Confirm Match on Registration Form
+  const regPwInput = document.getElementById('reg-password');
+  const regConfInput = document.getElementById('reg-confirm');
+  const regMeterEl = document.getElementById('reg-pw-strength');
+  const regConfStatusEl = document.getElementById('reg-confirm-status');
+  const regSubmitBtn = document.getElementById('register-submit-btn');
+  if (regPwInput && regMeterEl) {
+    PasswordStrengthWidget.attach({
+      passwordInput: regPwInput,
+      confirmInput: regConfInput,
+      meterContainer: regMeterEl,
+      confirmStatusContainer: regConfStatusEl,
+      submitBtn: regSubmitBtn,
+      getContext: () => ({
+        firstName: document.getElementById('reg-firstname')?.value || '',
+        lastName: document.getElementById('reg-lastname')?.value || '',
+        username: document.getElementById('reg-username')?.value || '',
+        email: document.getElementById('reg-email')?.value || ''
+      })
+    });
+  }
 
   // Register submit (strictly assigns USER role + unique username)
   registerForm.addEventListener('submit', (e) => {

@@ -34,6 +34,7 @@ SEED_MAP = [
     ("rbacAuditLogs", "rbac-audit-logs.json"),
     ("topicSuggestions", "topic-suggestions.json"),
     ("topicHistory", "topic-history.json"),
+    ("wisdomQuotes", "wisdom-quotes.json"),
 ]
 
 # 1. Build js/dist/seed-data.js from the 12 official JSON files
@@ -70,11 +71,13 @@ SHARED_MODULES = [
     "js/services/collaborationService.js",
     "js/services/reportService.js",
     "js/services/rbacService.js",
+    "js/services/wisdomService.js",
     "js/components/icons.js",
     "js/components/avatars.js",
     "js/components/charts.js",
     "js/components/heroNetwork.js",
     "js/components/topicPicker.js",
+    "js/components/passwordStrength.js",
     "js/components/ui.js",
 ]
 
@@ -93,6 +96,7 @@ PAGE_CONTROLLERS = [
     ("admin-reports", "js/pages/adminReportsPage.js"),
     ("admin-roles", "js/pages/adminRolesPage.js"),
     ("admin-categories", "js/pages/adminCategoriesPage.js"),
+    ("admin-wisdom", "js/pages/adminWisdomPage.js"),
     ("search", "js/pages/searchPage.js"),
 ]
 
@@ -213,10 +217,11 @@ HTML_PAGE_MAP = {
     "pages/admin/reports.html": ("admin-reports", "../../"),
     "pages/admin/roles.html": ("admin-roles", "../../"),
     "pages/admin/categories.html": ("admin-categories", "../../"),
+    "pages/admin/wisdom.html": ("admin-wisdom", "../../"),
     "pages/researcher/search.html": ("search", "../../"),
 }
 
-FONT_LINK = 'https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap'
+FONT_LINK = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap'
 
 for rel_html, (page_key, prefix) in HTML_PAGE_MAP.items():
     full_html = os.path.join(ROOT, rel_html)

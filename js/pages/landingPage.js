@@ -6,6 +6,7 @@
 
 import { StorageService, DataRepository } from '../core/storage.js';
 import { AuthService } from '../services/authService.js';
+import { WisdomService } from '../services/wisdomService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { Toast, Modal } from '../components/ui.js';
@@ -82,6 +83,128 @@ export function computeTopPapers(papers, shares, comments, summaries) {
   const catMap = new Map(categories.map((c) => [c.id, c]));
   const activeResearchers = users.filter((u) => u.role === ROLES.USER && u.is_active);
   const activeSharesCount = shares.filter((s) => !s.is_revoked).length;
+
+
+  // 0. Hero «چراغ راه دانش» — Authentic Quranic Verses & Hadiths Widget
+  const wisdomMount = document.getElementById('hero-wisdom-mount');
+  if (wisdomMount) {
+    const quotes = WisdomService.getPublicQuotes();
+    if (quotes.length > 0) {
+      let currentIdx = 0;
+      let isPaused = false;
+      let timerId = null;
+
+      wisdomMount.innerHTML = `
+        <section class="pv-wisdom-card" aria-label="چراغ راه دانش — آیات قرآن کریم و احادیث معتبر علمی">
+          <div class="pv-wisdom-header">
+            <div class="pv-wisdom-title-group">
+              <span style="color:#E6C987;display:inline-flex;">${pvIcon('sparkle', 18)}</span>
+              <h2 class="pv-wisdom-heading">چراغ راه دانش</h2>
+              <span class="pv-wisdom-type-pill" id="wisdom-type-pill"></span>
+            </div>
+            <div class="pv-wisdom-controls">
+              <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-prev-btn" aria-label="آیه یا حدیث قبلی" title="قبلی">‹ قبلی</button>
+              <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-pause-btn" aria-pressed="false" title="توقف یا ادامه چرخش خودکار">توقف چرخش</button>
+              <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-next-btn" aria-label="آیه یا حدیث بعدی" title="بعدی">بعدی ›</button>
+            </div>
+          </div>
+          <div class="pv-wisdom-body" id="wisdom-body">
+            <div class="pv-wisdom-arabic" id="wisdom-arabic" lang="ar" dir="rtl"></div>
+            <div class="pv-wisdom-translation" id="wisdom-translation"></div>
+          </div>
+          <div class="pv-wisdom-footer">
+            <div>
+              <div class="pv-wisdom-source" id="wisdom-source"></div>
+              <div class="pv-wisdom-note" id="wisdom-note"></div>
+            </div>
+            <div class="pv-wisdom-dots" id="wisdom-dots" role="tablist" aria-label="انتخاب آیه یا حدیث"></div>
+          </div>
+        </section>
+      `;
+
+      const typePill = document.getElementById('wisdom-type-pill');
+      const bodyEl = document.getElementById('wisdom-body');
+      const arabicEl = document.getElementById('wisdom-arabic');
+      const transEl = document.getElementById('wisdom-translation');
+      const sourceEl = document.getElementById('wisdom-source');
+      const noteEl = document.getElementById('wisdom-note');
+      const dotsEl = document.getElementById('wisdom-dots');
+      const pauseBtn = document.getElementById('wisdom-pause-btn');
+
+      const renderQuote = (idx, animate = true) => {
+        const q = quotes[idx];
+        if (!q) return;
+        const applyContent = () => {
+          typePill.textContent = q.type === 'QURAN' ? `آیه قرآن کریم • ${q.title}` : `حدیث علمی • ${q.title}`;
+          arabicEl.textContent = `«${q.arabic_text}»`;
+          transEl.textContent = `«${q.translation_fa}»`;
+          sourceEl.textContent = `منبع: ${q.source_citation}`;
+          noteEl.textContent = q.narrator_note || '';
+          noteEl.style.display = q.narrator_note ? 'block' : 'none';
+          dotsEl.innerHTML = quotes
+            .map(
+              (item, i) =>
+                `<button type="button" class="pv-wisdom-dot ${i === idx ? 'active' : ''}" data-widx="${i}" aria-label="${escapeHtml(item.title)}" title="${escapeHtml(item.title)}"></button>`
+            )
+            .join('');
+          dotsEl.querySelectorAll('[data-widx]').forEach((d) => {
+            d.addEventListener('click', () => {
+              currentIdx = Number(d.dataset.widx);
+              renderQuote(currentIdx, true);
+              restartTimer();
+            });
+          });
+        };
+        if (animate && bodyEl) {
+          bodyEl.classList.add('fading');
+          setTimeout(() => {
+            applyContent();
+            bodyEl.classList.remove('fading');
+          }, 180);
+        } else {
+          applyContent();
+        }
+      };
+
+      const stepQuote = (delta) => {
+        currentIdx = (currentIdx + delta + quotes.length) % quotes.length;
+        renderQuote(currentIdx, true);
+      };
+
+      const stopTimer = () => {
+        if (timerId && typeof clearInterval === 'function') {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      };
+
+      const restartTimer = () => {
+        stopTimer();
+        if (!isPaused && quotes.length > 1 && typeof setInterval === 'function') {
+          timerId = setInterval(() => stepQuote(1), 9000);
+        }
+      };
+
+      document.getElementById('wisdom-prev-btn').addEventListener('click', () => {
+        stepQuote(-1);
+        restartTimer();
+      });
+      document.getElementById('wisdom-next-btn').addEventListener('click', () => {
+        stepQuote(1);
+        restartTimer();
+      });
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        pauseBtn.setAttribute('aria-pressed', String(isPaused));
+        pauseBtn.textContent = isPaused ? 'ادامه چرخش' : 'توقف چرخش';
+        if (isPaused) stopTimer();
+        else restartTimer();
+      });
+
+      renderQuote(0, false);
+      restartTimer();
+    }
+  }
 
   // 1. Live Hero Preview & System Stats Bar
   const heroPapers = document.getElementById('hero-stat-papers');
