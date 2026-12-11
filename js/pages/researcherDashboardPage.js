@@ -1,16 +1,18 @@
 /**
- * Controller for PG-03: Researcher Dashboard (Upgraded Bilingual + Progress Bar + Favorites + Recent Notes)
+ * Controller for PG-03: Researcher Dashboard (Modern Emerald Academic SaaS Edition)
+ * Duotone SVG icons, Emerald Charts, Progress Bar, Suggested Next Reads, Favorites & Recent Notes.
  */
 
 import { StorageService, DataRepository } from '../core/storage.js';
 import { AccessControl } from '../core/permissions.js';
 import { ROLES, READING_STATUS } from '../config/constants.js';
 import { PaperService, CategoryService } from '../services/paperService.js';
-import { ReadingProgressService, ReadingListService, PrivateNoteService } from '../services/studyService.js';
+import { ReadingProgressService, ReadingListService } from '../services/studyService.js';
 import { SharingService } from '../services/collaborationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
 import { I18n } from '../core/i18n.js';
 import { renderAppShell, renderEmptyState, Toast } from '../components/ui.js';
+import { pvIcon } from '../components/icons.js';
 import { renderDonutChart } from '../components/charts.js';
 import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
 
@@ -47,55 +49,59 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
     let queued = 0;
     let reading = 0;
     let completed = 0;
+    const queuedPapers = [];
     accessiblePapers.forEach((p) => {
       const st = ReadingProgressService.getStatus(user.id, p.id);
       if (st === READING_STATUS.COMPLETED) completed++;
       else if (st === READING_STATUS.READING) reading++;
-      else queued++;
+      else {
+        queued++;
+        queuedPapers.push(p);
+      }
     });
 
     const total = accessiblePapers.length;
     const pctDone = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-    // KPIs
+    // KPIs with Duotone SVG icons
     document.getElementById('dash-kpis').innerHTML = `
       <div class="pv-stat-card">
-        <div class="pv-stat-icon primary">📚</div>
+        <div class="pv-stat-icon primary">${pvIcon('books', 24)}</div>
         <div>
           <div class="pv-stat-value">${total}</div>
           <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_total'))}</div>
         </div>
       </div>
       <div class="pv-stat-card">
-        <div class="pv-stat-icon queued">◷</div>
+        <div class="pv-stat-icon queued">${pvIcon('clock', 24)}</div>
         <div>
           <div class="pv-stat-value" style="color:var(--pv-status-queued);">${queued}</div>
           <div class="pv-stat-label">${escapeHtml(I18n.t('status_QUEUED'))}</div>
         </div>
       </div>
       <div class="pv-stat-card">
-        <div class="pv-stat-icon reading">📖</div>
+        <div class="pv-stat-icon reading">${pvIcon('book-open', 24)}</div>
         <div>
           <div class="pv-stat-value" style="color:var(--pv-status-reading);">${reading}</div>
           <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_reading'))}</div>
         </div>
       </div>
       <div class="pv-stat-card">
-        <div class="pv-stat-icon completed">✓</div>
+        <div class="pv-stat-icon completed">${pvIcon('check-circle', 24)}</div>
         <div>
           <div class="pv-stat-value" style="color:var(--pv-status-completed);">${completed}</div>
           <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_completed'))}</div>
         </div>
       </div>
       <div class="pv-stat-card">
-        <div class="pv-stat-icon gold">⭐</div>
+        <div class="pv-stat-icon gold">${pvIcon('star', 24)}</div>
         <div>
           <div class="pv-stat-value" style="color:var(--pv-gold);">${favIds.size}</div>
           <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_favorites'))}</div>
         </div>
       </div>
       <div class="pv-stat-card">
-        <div class="pv-stat-icon primary">📑</div>
+        <div class="pv-stat-icon primary">${pvIcon('bookmark-simple', 24)}</div>
         <div>
           <div class="pv-stat-value">${myLists.length} / ${sharedWithMe.length}</div>
           <div class="pv-stat-label">${escapeHtml(I18n.pick('فهرست‌ها / اشتراکی‌ها', 'Lists / Shared'))}</div>
@@ -103,7 +109,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       </div>
     `;
 
-    // Overall Progress Bar Card (inject above chart if not present)
+    // Overall Progress Bar + Emerald Donut Chart + Suggested Next Reads
     const chartEl = document.getElementById('dash-progress-chart');
     if (chartEl) {
       let progWrap = document.getElementById('dash-overall-progress');
@@ -116,7 +122,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       progWrap.innerHTML = `
         <div class="d-flex justify-between align-center text-sm mb-1">
           <span class="fw-bold">${escapeHtml(I18n.t('dash_progress_title'))}</span>
-          <span class="fw-bold text-success">${pctDone}${I18n.pick('٪', '%')} (${completed}/${total})</span>
+          <span class="fw-bold" style="color:var(--pv-primary);">${pctDone}${I18n.pick('٪', '%')} (${completed}/${total})</span>
         </div>
         <div class="pv-progress">
           <div class="pv-progress-fill completed" style="width:${pctDone}%;"></div>
@@ -126,12 +132,42 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       renderDonutChart(
         chartEl,
         [
-          { label: I18n.t('status_QUEUED'), value: queued, color: '#0284C7' },
+          { label: I18n.t('status_QUEUED'), value: queued, color: '#0F766E' },
           { label: I18n.t('status_READING'), value: reading, color: '#D97706' },
-          { label: I18n.t('status_COMPLETED'), value: completed, color: '#15803D' }
+          { label: I18n.t('status_COMPLETED'), value: completed, color: '#16A34A' }
         ],
         I18n.pick('مقاله', 'Papers')
       );
+
+      // Suggested Next Reads strip below chart
+      let nextWrap = document.getElementById('dash-next-reads');
+      if (!nextWrap) {
+        nextWrap = document.createElement('div');
+        nextWrap.id = 'dash-next-reads';
+        nextWrap.className = 'mt-3 pt-3';
+        nextWrap.style.borderTop = '1px solid var(--pv-border)';
+        chartEl.parentElement.appendChild(nextWrap);
+      }
+      if (queuedPapers.length > 0) {
+        nextWrap.innerHTML = `
+          <div class="text-xs fw-bold mb-2 d-flex align-center gap-1" style="color:var(--pv-primary);">
+            ${pvIcon('target', 15)} <span>${escapeHtml(I18n.pick('پیشنهاد مطالعه بعدی (در صف)', 'Suggested Next Reads'))}</span>
+          </div>
+          ${queuedPapers
+            .slice(0, 2)
+            .map(
+              (p) => `
+            <a href="./paper-detail.html?id=${p.id}" class="d-flex justify-between align-center text-xs mb-1" style="padding:0.45rem 0.65rem;border-radius:var(--pv-radius-sm);background:var(--pv-surface-muted);color:var(--pv-text);">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%;">${escapeHtml(p.title)}</span>
+              <span class="pv-badge pv-badge-queued">${p.publication_year}</span>
+            </a>
+          `
+            )
+            .join('')}
+        `;
+      } else {
+        nextWrap.innerHTML = '';
+      }
     }
 
     // Recent papers with quick status dropdown
@@ -143,7 +179,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
     if (recentEl) {
       if (recent.length === 0) {
         recentEl.innerHTML = renderEmptyState({
-          icon: '📄',
+          icon: 'file-pdf',
           title: I18n.pick('هنوز مقاله‌ای ثبت نشده است', 'No papers added yet'),
           description: I18n.pick('اولین مقاله پژوهشی خود را ثبت کنید تا چرخه مطالعه را آغاز نمایید.', 'Add your first research paper to get started.'),
           actionHtml: `<a href="./paper-form.html" class="pv-btn pv-btn-primary pv-btn-sm">${escapeHtml(I18n.t('nav_paper_form'))}</a>`
@@ -205,13 +241,12 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       }
     }
 
-
     // Shared With Me List
     const sharedEl = document.getElementById('dash-shared-list');
     if (sharedEl) {
       if (sharedWithMe.length === 0) {
         sharedEl.innerHTML = renderEmptyState({
-          icon: '🤝',
+          icon: 'share-network',
           title: I18n.pick('هنوز مقاله‌ای با شما به اشتراک گذاشته نشده است', 'No papers shared with you yet'),
           description: I18n.pick('مقالات اشتراکی سایر پژوهشگران و استاد راهنما در این بخش نمایش داده می‌شوند.', 'Papers shared by peers or advisors will appear here.')
         });
@@ -233,7 +268,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       }
     }
 
-    // Recent Activity Feed
+    // Recent Activity Feed + Private Notes Preview
     const actEl = document.getElementById('dash-timeline');
     if (actEl) {
       const myLogs = DataRepository.getAll('activityLogs')
@@ -248,7 +283,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
 
       const notesHtml = myNotes.length
         ? `<div class="mb-3">
-            <div class="text-xs fw-bold text-gold mb-2">🔒 ${escapeHtml(I18n.t('dash_recent_notes'))}</div>
+            <div class="text-xs fw-bold mb-2 d-flex align-center gap-1" style="color:var(--pv-primary);">${pvIcon('lock', 14)} <span>${escapeHtml(I18n.t('dash_recent_notes'))}</span></div>
             ${myNotes
               .map(
                 (n) => `
@@ -277,7 +312,6 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
               .join(''));
     }
 
-    // Translate static HTML labels
     I18n.translateDOM(document);
   }
 

@@ -1,8 +1,8 @@
 /**
- * PEYVAND Shared UI Components (Upgraded Professional Edition)
- * Toast, Modal, Confirm, Status Badges, Skeleton, Empty State, Pagination,
- * App Shell with Light/Dark Toggle, FA/EN i18n Toggle, Notification Center,
- * Global Quick Search (Ctrl+K), Onboarding Guide, Keyboard Shortcuts, and Back-to-Top.
+ * PEYVAND Shared UI Components (Modern Academic SaaS Edition)
+ * Phosphor-style Duotone SVG icons (zero Emoji chrome), Collapsible Charcoal-Forest Sidebar,
+ * Topbar Profile Dropdown, Notification Center, Quick Search (Ctrl+K), Light/Dark & FA/EN Toggles,
+ * Onboarding Guide, Keyboard Shortcuts, and Back-to-Top.
  */
 
 import { READING_STATUS_META, ROLES, resolvePath } from '../config/constants.js';
@@ -13,11 +13,21 @@ import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { NotificationService } from '../services/notificationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
+import { pvIcon } from './icons.js';
 
-/* ---------- Initialize Theme & Language Early ---------- */
+const SIDEBAR_COLLAPSE_KEY = 'peyvand_sidebar_collapsed';
+
+/* ---------- Initialize Theme, Language & Sidebar State Early ---------- */
 export function initGlobalPreferences() {
   ThemeService.init();
   I18n.init();
+  try {
+    if (localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === '1') {
+      document.body.classList.add('pv-sidebar-collapsed');
+    }
+  } catch {
+    // Ignore storage restriction
+  }
 }
 
 /* ---------- Toast System ---------- */
@@ -36,16 +46,21 @@ function ensureToastContainer() {
 export const Toast = {
   show(message, type = 'info', duration = 3800) {
     const container = ensureToastContainer();
-    const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+    const iconMap = {
+      success: pvIcon('check-circle', 18),
+      error: pvIcon('x', 18),
+      warning: pvIcon('info', 18),
+      info: pvIcon('sparkle', 18)
+    };
     const toast = document.createElement('div');
     toast.className = `pv-toast pv-toast-${type}`;
     toast.setAttribute('role', 'status');
     toast.innerHTML = `
       <div class="d-flex align-center gap-2">
-        <strong>${icons[type] || 'ℹ'}</strong>
+        <span style="display:inline-flex;flex-shrink:0;">${iconMap[type] || iconMap.info}</span>
         <span>${escapeHtml(message)}</span>
       </div>
-      <button type="button" class="pv-btn pv-btn-ghost pv-btn-icon" aria-label="${escapeHtml(I18n.t('btn_close'))}" style="width:24px;height:24px;">✕</button>
+      <button type="button" class="pv-btn pv-btn-ghost pv-btn-icon" aria-label="${escapeHtml(I18n.t('btn_close'))}" style="width:26px;height:26px;">${pvIcon('x', 14)}</button>
     `;
     toast.querySelector('button').addEventListener('click', () => toast.remove());
     container.appendChild(toast);
@@ -74,7 +89,7 @@ export const Modal = {
       <div class="pv-modal-dialog">
         <div class="pv-modal-header">
           <h3 class="pv-card-title">${escapeHtml(title)}</h3>
-          <button type="button" class="pv-btn pv-btn-ghost pv-btn-icon" id="pv-modal-close-btn" aria-label="${escapeHtml(I18n.t('btn_close'))}">✕</button>
+          <button type="button" class="pv-btn pv-btn-ghost pv-btn-icon" id="pv-modal-close-btn" aria-label="${escapeHtml(I18n.t('btn_close'))}">${pvIcon('x', 16)}</button>
         </div>
         <div class="pv-modal-body">${bodyHtml}</div>
         ${footerHtml ? `<div class="pv-modal-footer">${footerHtml}</div>` : ''}
@@ -120,7 +135,8 @@ export const Modal = {
 export function renderStatusBadge(status) {
   const meta = READING_STATUS_META[status] || READING_STATUS_META.QUEUED;
   const label = I18n.t(`status_${status}`) || meta.label;
-  return `<span class="pv-badge ${meta.badgeClass}">${meta.icon} ${escapeHtml(label)}</span>`;
+  const iconName = status === 'COMPLETED' ? 'check-circle' : status === 'READING' ? 'book-open' : 'clock';
+  return `<span class="pv-badge ${meta.badgeClass}">${pvIcon(iconName, 14)} ${escapeHtml(label)}</span>`;
 }
 
 export function renderSkeletonCards(count = 3) {
@@ -139,10 +155,12 @@ export function renderSkeletonCards(count = 3) {
     .join('');
 }
 
-export function renderEmptyState({ icon = '📚', title, description = '', actionHtml = '' }) {
+export function renderEmptyState({ icon = 'books', title, description = '', actionHtml = '' }) {
+  const isSvgOrName = typeof icon === 'string' && !icon.trim().startsWith('<');
+  const iconMarkup = isSvgOrName && /^[a-z0-9-]+$/i.test(icon) ? pvIcon(icon, 36) : pvIcon('books', 36);
   return `
     <div class="pv-empty-state">
-      <div class="pv-empty-icon">${icon}</div>
+      <div class="pv-empty-icon">${iconMarkup}</div>
       <div class="pv-empty-title">${escapeHtml(title)}</div>
       ${description ? `<p class="text-sm text-muted mb-3">${escapeHtml(description)}</p>` : ''}
       ${actionHtml}
@@ -199,7 +217,7 @@ export function openOnboardingModal() {
     bodyHtml: `
       <div class="d-flex flex-column gap-3">
         <div class="pv-alert pv-alert-info">
-          <span>🎓</span>
+          <span style="display:inline-flex;flex-shrink:0;">${pvIcon('graduation-cap', 22)}</span>
           <div>${escapeHtml(
             isEn
               ? 'Welcome to PEYVAND! This workspace helps you organize papers, write structured summaries, keep private notes, and collaborate with peers & advisors.'
@@ -239,7 +257,7 @@ function mountBackToTop() {
   btn.className = 'pv-back-to-top';
   btn.setAttribute('aria-label', I18n.t('back_to_top'));
   btn.setAttribute('data-tooltip', I18n.t('back_to_top'));
-  btn.textContent = '↑';
+  btn.innerHTML = pvIcon('arrow-up', 18);
   btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   document.body.appendChild(btn);
 
@@ -258,7 +276,7 @@ function registerGlobalShortcuts() {
   if (shortcutsRegistered) return;
   shortcutsRegistered = true;
   document.addEventListener('keydown', (e) => {
-    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
     const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -288,7 +306,7 @@ function registerGlobalShortcuts() {
   });
 }
 
-/* ---------- Consistent App Shell (Sidebar + Topbar + Breadcrumb + Notifications + Quick Search + Footer) ---------- */
+/* ---------- Consistent App Shell (Collapsible Sidebar + Topbar + Profile Dropdown + Notifications + Quick Search + Footer) ---------- */
 export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange = null }) {
   initGlobalPreferences();
   registerGlobalShortcuts();
@@ -302,25 +320,25 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     : DataRepository.getAll('shares').filter((s) => s.recipient_id === user.id && !s.is_revoked).length;
 
   const researcherMenu = [
-    { id: 'dashboard', label: I18n.t('nav_dashboard'), icon: '📊', href: resolvePath('pages/researcher/dashboard.html') },
-    { id: 'papers', label: I18n.t('nav_papers'), icon: '📚', href: resolvePath('pages/researcher/papers.html') },
-    { id: 'paper-form', label: I18n.t('nav_paper_form'), icon: '➕', href: resolvePath('pages/researcher/paper-form.html') },
-    { id: 'reading-lists', label: I18n.t('nav_reading_lists'), icon: '📑', href: resolvePath('pages/researcher/reading-lists.html') },
+    { id: 'dashboard', label: I18n.t('nav_dashboard'), icon: 'squares-four', href: resolvePath('pages/researcher/dashboard.html') },
+    { id: 'papers', label: I18n.t('nav_papers'), icon: 'books', href: resolvePath('pages/researcher/papers.html') },
+    { id: 'paper-form', label: I18n.t('nav_paper_form'), icon: 'file-plus', href: resolvePath('pages/researcher/paper-form.html') },
+    { id: 'reading-lists', label: I18n.t('nav_reading_lists'), icon: 'bookmark-simple', href: resolvePath('pages/researcher/reading-lists.html') },
     {
       id: 'collaboration',
       label: I18n.t('nav_collaboration'),
-      icon: '🤝',
+      icon: 'chat-circle-dots',
       href: resolvePath('pages/researcher/collaboration.html'),
       badge: incomingSharesCount > 0 ? incomingSharesCount : null
     },
-    { id: 'profile', label: I18n.t('nav_profile'), icon: '👤', href: resolvePath('pages/researcher/profile.html') }
+    { id: 'profile', label: I18n.t('nav_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html') }
   ];
 
   const adminMenu = [
-    { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: '🏛️', href: resolvePath('pages/admin/dashboard.html') },
-    { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: '🛡️', href: resolvePath('pages/admin/moderation.html') },
-    { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: '📈', href: resolvePath('pages/admin/reports.html') },
-    { id: 'profile', label: I18n.t('nav_admin_profile'), icon: '👤', href: resolvePath('pages/researcher/profile.html') }
+    { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: 'squares-four', href: resolvePath('pages/admin/dashboard.html') },
+    { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'shield-check', href: resolvePath('pages/admin/moderation.html') },
+    { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: 'chart-line-up', href: resolvePath('pages/admin/reports.html') },
+    { id: 'profile', label: I18n.t('nav_admin_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html') }
   ];
 
   const menu = isAdmin ? adminMenu : researcherMenu;
@@ -334,7 +352,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
       <aside class="pv-sidebar" id="pv-sidebar" aria-label="${escapeHtml(I18n.pick('منوی اصلی سامانه', 'Main navigation'))}">
         <a href="${resolvePath(isAdmin ? 'pages/admin/dashboard.html' : 'pages/researcher/dashboard.html')}" class="pv-sidebar-brand">
           <img src="${resolvePath('assets/logos/peyvand-logo.svg')}" alt="PEYVAND Logo">
-          <div>
+          <div class="pv-brand-text">
             <div class="pv-brand-title">${escapeHtml(I18n.t('brand_title'))}</div>
             <span class="pv-brand-sub">${escapeHtml(I18n.t('brand_slogan'))}</span>
           </div>
@@ -344,34 +362,35 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
           ${menu
             .map(
               (item) => `
-            <a href="${item.href}" class="pv-nav-link ${activeNav === item.id ? 'active' : ''}" ${activeNav === item.id ? 'aria-current="page"' : ''}>
-              <span class="pv-nav-icon" aria-hidden="true">${item.icon}</span>
-              <span>${escapeHtml(item.label)}</span>
+            <a href="${item.href}" class="pv-nav-link ${activeNav === item.id ? 'active' : ''}" ${activeNav === item.id ? 'aria-current="page"' : ''} title="${escapeHtml(item.label)}">
+              <span class="pv-nav-icon" aria-hidden="true">${pvIcon(item.icon, 21)}</span>
+              <span class="pv-nav-text">${escapeHtml(item.label)}</span>
               ${item.badge ? `<span class="pv-nav-badge">${item.badge}</span>` : ''}
             </a>
           `
             )
             .join('')}
           <div class="pv-nav-section-label mt-2">${escapeHtml(I18n.t('nav_public_section'))}</div>
-          <a href="${resolvePath('index.html')}" class="pv-nav-link">
-            <span class="pv-nav-icon" aria-hidden="true">🏠</span>
-            <span>${escapeHtml(I18n.t('nav_landing'))}</span>
+          <a href="${resolvePath('index.html')}" class="pv-nav-link" title="${escapeHtml(I18n.t('nav_landing'))}">
+            <span class="pv-nav-icon" aria-hidden="true">${pvIcon('house', 21)}</span>
+            <span class="pv-nav-text">${escapeHtml(I18n.t('nav_landing'))}</span>
           </a>
-          <button type="button" class="pv-nav-link" id="pv-reset-demo-btn">
-            <span class="pv-nav-icon" aria-hidden="true">🔄</span>
-            <span>${escapeHtml(I18n.t('nav_reset_demo'))}</span>
+          <button type="button" class="pv-nav-link" id="pv-reset-demo-btn" title="${escapeHtml(I18n.t('nav_reset_demo'))}">
+            <span class="pv-nav-icon" aria-hidden="true">${pvIcon('refresh', 21)}</span>
+            <span class="pv-nav-text">${escapeHtml(I18n.t('nav_reset_demo'))}</span>
           </button>
         </nav>
         <div class="pv-sidebar-footer">
           <div class="pv-user-mini">
             <div class="pv-avatar">${escapeHtml(getInitials(user.full_name))}</div>
-            <div style="min-width:0;">
+            <div class="pv-user-mini-info" style="min-width:0;">
               <div class="pv-user-mini-name">${escapeHtml(user.full_name)}</div>
               <div class="pv-user-mini-role">${escapeHtml(I18n.t(`role_${user.role}`))}</div>
             </div>
           </div>
-          <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm w-100" id="pv-logout-btn">
-            ${escapeHtml(I18n.t('nav_logout'))}
+          <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm w-100" id="pv-logout-btn" title="${escapeHtml(I18n.t('nav_logout'))}">
+            ${pvIcon('sign-out', 16)}
+            <span class="pv-nav-text">${escapeHtml(I18n.t('nav_logout'))}</span>
           </button>
         </div>
       </aside>
@@ -394,12 +413,13 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     topbarEl.innerHTML = `
       <header class="pv-topbar">
         <div class="pv-topbar-right">
-          <button type="button" class="pv-menu-toggle" id="pv-menu-toggle" aria-label="${escapeHtml(I18n.t('nav_open_menu'))}">☰</button>
+          <button type="button" class="pv-menu-toggle" id="pv-menu-toggle" aria-label="${escapeHtml(I18n.t('nav_open_menu'))}">${pvIcon('sidebar-simple', 19)}</button>
+          <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="pv-sidebar-collapse-btn" data-tooltip="${escapeHtml(I18n.pick('جمع / باز کردن منو', 'Toggle sidebar'))}" aria-label="${escapeHtml(I18n.pick('جمع / باز کردن منو', 'Toggle sidebar'))}">${pvIcon('sidebar-simple', 18)}</button>
           <ol class="pv-breadcrumb">${crumbItems}</ol>
         </div>
 
         <div class="pv-quick-search-wrap">
-          <span class="pv-quick-search-icon" aria-hidden="true">🔍</span>
+          <span class="pv-quick-search-icon" aria-hidden="true">${pvIcon('magnifying-glass', 16)}</span>
           <input
             type="search"
             id="pv-quick-search-input"
@@ -415,7 +435,8 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
         <div class="pv-topbar-actions">
           ${
             !isAdmin
-              ? `<a href="${resolvePath('pages/researcher/paper-form.html')}" class="pv-btn pv-btn-gold pv-btn-sm">
+              ? `<a href="${resolvePath('pages/researcher/paper-form.html')}" class="pv-btn pv-btn-primary pv-btn-sm">
+                  ${pvIcon('file-plus', 16)}
                   <span class="pv-btn-label">${escapeHtml(I18n.t('nav_quick_add'))}</span>
                 </a>`
               : ''
@@ -426,7 +447,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
             id="pv-lang-toggle"
             data-tooltip="${escapeHtml(I18n.t('lang_toggle_tooltip'))}"
             aria-label="${escapeHtml(I18n.t('lang_toggle_tooltip'))}"
-            style="font-size:0.76rem;font-weight:700;"
+            style="font-size:0.75rem;font-weight:700;"
           >${escapeHtml(I18n.t('lang_toggle_label'))}</button>
 
           <button
@@ -435,7 +456,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
             id="pv-theme-toggle"
             data-tooltip="${escapeHtml(isDark ? I18n.t('theme_toggle_light') : I18n.t('theme_toggle_dark'))}"
             aria-label="${escapeHtml(isDark ? I18n.t('theme_toggle_light') : I18n.t('theme_toggle_dark'))}"
-          >${isDark ? '☀️' : '🌙'}</button>
+          >${pvIcon(isDark ? 'sun' : 'moon', 18)}</button>
 
           <div class="pv-dropdown-wrap">
             <button
@@ -445,19 +466,42 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
               data-tooltip="${escapeHtml(I18n.t('notif_title'))}"
               aria-label="${escapeHtml(I18n.t('notif_title'))}"
             >
-              🔔
+              ${pvIcon('bell', 18)}
               ${unreadCount > 0 ? `<span class="pv-notif-badge pv-notif-dot" id="pv-notif-count">${unreadCount}</span>` : ''}
             </button>
             <div class="pv-dropdown-panel" id="pv-notif-panel" role="region" aria-label="${escapeHtml(I18n.t('notif_title'))}"></div>
           </div>
 
-          <button
-            type="button"
-            class="pv-btn pv-btn-secondary pv-btn-icon"
-            id="pv-help-btn"
-            data-tooltip="${escapeHtml(I18n.t('onboarding_btn_tooltip'))}"
-            aria-label="${escapeHtml(I18n.t('onboarding_btn_tooltip'))}"
-          >?</button>
+          <div class="pv-dropdown-wrap">
+            <button
+              type="button"
+              class="pv-btn pv-btn-secondary pv-btn-sm"
+              id="pv-profile-btn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              style="padding:0.25rem 0.5rem;border-radius:var(--pv-radius-pill);"
+            >
+              <span class="pv-avatar" style="width:26px;height:26px;font-size:0.7rem;">${escapeHtml(getInitials(user.full_name))}</span>
+              <span class="pv-btn-label" style="font-size:0.8rem;">${escapeHtml(user.full_name.split(' ')[0])}</span>
+            </button>
+            <div class="pv-dropdown-panel pv-profile-menu" id="pv-profile-menu" role="menu">
+              <div style="padding:0.75rem 0.9rem;border-bottom:1px solid var(--pv-border);">
+                <div class="fw-bold text-sm">${escapeHtml(user.full_name)}</div>
+                <div class="text-xs text-muted">${escapeHtml(user.email)}</div>
+              </div>
+              <div style="padding:0.4rem;">
+                <a href="${resolvePath('pages/researcher/profile.html')}" class="pv-btn pv-btn-ghost pv-btn-sm w-100" style="justify-content:flex-start;">
+                  ${pvIcon('user-circle', 16)} <span>${escapeHtml(I18n.t('nav_profile'))}</span>
+                </a>
+                <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm w-100" id="pv-help-btn" style="justify-content:flex-start;">
+                  ${pvIcon('info', 16)} <span>${escapeHtml(I18n.t('onboarding_btn_tooltip'))}</span>
+                </button>
+                <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm w-100 text-danger" id="pv-profile-logout-btn" style="justify-content:flex-start;">
+                  ${pvIcon('sign-out', 16)} <span>${escapeHtml(I18n.t('nav_logout'))}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
     `;
@@ -488,12 +532,25 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     backdrop.addEventListener('click', closeDrawer);
   }
 
+  // Desktop Collapsible Sidebar Toggle
+  const collapseBtn = document.getElementById('pv-sidebar-collapse-btn');
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => {
+      const collapsed = document.body.classList.toggle('pv-sidebar-collapsed');
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, collapsed ? '1' : '0');
+      } catch {
+        // Ignore storage error
+      }
+    });
+  }
+
   // Theme Toggle
   const themeBtn = document.getElementById('pv-theme-toggle');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const next = ThemeService.toggle();
-      themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+      themeBtn.innerHTML = pvIcon(next === 'dark' ? 'sun' : 'moon', 18);
       const tip = next === 'dark' ? I18n.t('theme_toggle_light') : I18n.t('theme_toggle_dark');
       themeBtn.setAttribute('data-tooltip', tip);
       themeBtn.setAttribute('aria-label', tip);
@@ -515,10 +572,32 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     });
   }
 
+  // Profile Menu Dropdown
+  const profileBtn = document.getElementById('pv-profile-btn');
+  const profileMenu = document.getElementById('pv-profile-menu');
+  if (profileBtn && profileMenu) {
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = profileMenu.classList.toggle('open');
+      profileBtn.setAttribute('aria-expanded', String(open));
+      const np = document.getElementById('pv-notif-panel');
+      if (np) np.classList.remove('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+        profileMenu.classList.remove('open');
+        profileBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   // Help / Onboarding button
   const helpBtn = document.getElementById('pv-help-btn');
   if (helpBtn) {
-    helpBtn.addEventListener('click', () => openOnboardingModal());
+    helpBtn.addEventListener('click', () => {
+      if (profileMenu) profileMenu.classList.remove('open');
+      openOnboardingModal();
+    });
   }
 
   // Notification Bell Dropdown
@@ -551,7 +630,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
                 .map(
                   (n) => `
               <div class="pv-notif-item ${n.read ? '' : 'unread'}" data-notif-id="${n.id}" data-notif-link="${escapeHtml(n.link || '')}">
-                <div class="pv-notif-icon">${escapeHtml(n.icon || '🔔')}</div>
+                <div class="pv-notif-icon">${pvIcon(n.type === 'share' ? 'share-network' : n.type === 'comment' ? 'chat-circle-dots' : 'bell', 18)}</div>
                 <div style="min-width:0;flex:1;">
                   <div class="fw-bold text-sm">${escapeHtml(I18n.isEn() ? n.title_en : n.title_fa)}</div>
                   <div class="text-xs text-muted mt-1">${escapeHtml(I18n.isEn() ? n.body_en : n.body_fa)}</div>
@@ -586,11 +665,12 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
   if (notifBtn && notifPanel) {
     notifBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (profileMenu) profileMenu.classList.remove('open');
       renderNotifications();
       notifPanel.classList.toggle('open');
     });
     document.addEventListener('click', (e) => {
-      if (!notifPanel.contains(e.target) && e.target !== notifBtn) {
+      if (!notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
         notifPanel.classList.remove('open');
       }
     });
@@ -626,7 +706,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
                 <div class="fw-bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.title)}</div>
                 <div class="text-xs text-muted">${escapeHtml(p.authors)} (${p.publication_year})</div>
               </div>
-              <span class="pv-badge pv-badge-primary">📄</span>
+              <span class="pv-badge pv-badge-primary">${pvIcon('file-pdf', 14)}</span>
             </a>
           `
           )
@@ -646,21 +726,22 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     });
   }
 
-  // Logout
-  const logoutBtn = document.getElementById('pv-logout-btn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
-      const ok = await Modal.confirm({
-        title: I18n.t('confirm_logout_title'),
-        message: I18n.t('confirm_logout_msg'),
-        confirmText: I18n.t('nav_logout'),
-        danger: false
-      });
-      if (!ok) return;
-      SessionService.logout();
-      window.location.href = resolvePath('pages/public/auth.html');
+  // Logout (both sidebar & profile dropdown)
+  const handleLogout = async () => {
+    const ok = await Modal.confirm({
+      title: I18n.t('confirm_logout_title'),
+      message: I18n.t('confirm_logout_msg'),
+      confirmText: I18n.t('nav_logout'),
+      danger: false
     });
-  }
+    if (!ok) return;
+    SessionService.logout();
+    window.location.href = resolvePath('pages/public/auth.html');
+  };
+  const logoutBtn = document.getElementById('pv-logout-btn');
+  if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+  const profileLogoutBtn = document.getElementById('pv-profile-logout-btn');
+  if (profileLogoutBtn) profileLogoutBtn.addEventListener('click', handleLogout);
 
   // Reset Demo Data
   const resetBtn = document.getElementById('pv-reset-demo-btn');

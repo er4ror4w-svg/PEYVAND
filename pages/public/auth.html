@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../../assets/logos/peyvand-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="../../css/main.css">
   <style>
@@ -34,22 +34,22 @@
     }
     .pv-auth-card {
       width: 100%;
-      max-width: 470px;
+      max-width: 480px;
     }
   </style>
 </head>
 <body data-page="auth" class="pv-auth-page">
   <header class="pv-auth-topbar">
     <a href="../../index.html" class="d-flex align-center gap-2">
-      <img src="../../assets/logos/peyvand-logo.svg" alt="PEYVAND Logo" style="width:36px;height:36px;border-radius:8px;">
+      <img src="../../assets/logos/peyvand-logo.svg" alt="PEYVAND Logo" style="width:36px;height:36px;border-radius:10px;">
       <div>
         <div class="fw-bold" style="color:var(--pv-heading-color);font-family:var(--pv-font-heading);" data-i18n="brand_title">پیوند | PEYVAND</div>
-        <div class="text-xs text-gold" data-i18n="brand_slogan">از مطالعه تا هم‌اندیشی</div>
+        <div class="text-xs fw-bold" style="color:var(--pv-primary);" data-i18n="brand_slogan">از مطالعه تا هم‌اندیشی</div>
       </div>
     </a>
     <div class="d-flex align-center gap-2">
-      <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="auth-lang-toggle" style="font-size:0.76rem;font-weight:700;" aria-label="Switch language">EN</button>
-      <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="auth-theme-toggle" aria-label="Toggle theme">🌙</button>
+      <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="auth-lang-toggle" style="font-size:0.75rem;font-weight:700;" aria-label="Switch language">EN</button>
+      <button type="button" class="pv-btn pv-btn-secondary pv-btn-icon" id="auth-theme-toggle" aria-label="Toggle theme"></button>
       <a href="../../index.html" class="pv-btn pv-btn-outline pv-btn-sm" data-i18n="auth_back_home">بازگشت به صفحه معرفی</a>
     </div>
   </header>
@@ -73,10 +73,13 @@
           </div>
 
           <div class="pv-form-group">
-            <label class="pv-label" for="login-password"><span data-i18n="auth_password_label">رمز عبور</span> <span class="req">*</span></label>
+            <div class="d-flex justify-between align-center">
+              <label class="pv-label" for="login-password"><span data-i18n="auth_password_label">رمز عبور</span> <span class="req">*</span></label>
+              <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm" id="forgot-password-btn" style="padding:0.15rem 0.4rem;font-size:0.76rem;">فراموشی رمز عبور؟</button>
+            </div>
             <div class="pv-password-wrap">
               <input type="password" id="login-password" class="pv-input" placeholder="••••••••" required autocomplete="current-password">
-              <button type="button" class="pv-password-toggle" data-toggle-pw="login-password" aria-label="نمایش یا مخفی‌سازی رمز عبور">👁️</button>
+              <button type="button" class="pv-password-toggle" data-toggle-pw="login-password" aria-label="نمایش یا مخفی‌سازی رمز عبور"></button>
             </div>
             <span class="pv-field-error" data-error-for="login-password"></span>
           </div>
@@ -89,7 +92,7 @@
               <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-fill-email="sara.ahmadi@peyvand.edu.ir" data-fill-pw="User@1234">سارا (پژوهشگر)</button>
               <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-fill-email="m.hosseini@peyvand.edu.ir" data-fill-pw="User@1234">دکتر حسینی (استاد)</button>
               <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-fill-email="nima.karimi@peyvand.edu.ir" data-fill-pw="User@1234">نیما (غیرفعال)</button>
-              <button type="button" class="pv-btn pv-btn-gold pv-btn-sm" data-fill-email="admin@peyvand.edu.ir" data-fill-pw="Admin@1234">Admin</button>
+              <button type="button" class="pv-btn pv-btn-outline pv-btn-sm" data-fill-email="admin@peyvand.edu.ir" data-fill-pw="Admin@1234">Admin</button>
             </div>
           </div>
         </form>
@@ -117,7 +120,7 @@
             <label class="pv-label" for="reg-password"><span data-i18n="auth_password_label">رمز عبور</span> <span class="req">*</span></label>
             <div class="pv-password-wrap">
               <input type="password" id="reg-password" class="pv-input" placeholder="حداقل ۸ کاراکتر شامل حرف و عدد" required autocomplete="new-password">
-              <button type="button" class="pv-password-toggle" data-toggle-pw="reg-password" aria-label="نمایش یا مخفی‌سازی رمز عبور">👁️</button>
+              <button type="button" class="pv-password-toggle" data-toggle-pw="reg-password" aria-label="نمایش یا مخفی‌سازی رمز عبور"></button>
             </div>
             <span class="pv-field-error" data-error-for="reg-password"></span>
           </div>
@@ -126,17 +129,25 @@
             <label class="pv-label" for="reg-confirm"><span data-i18n="auth_confirm_password_label">تکرار رمز عبور</span> <span class="req">*</span></label>
             <div class="pv-password-wrap">
               <input type="password" id="reg-confirm" class="pv-input" placeholder="تکرار رمز عبور" required autocomplete="new-password">
-              <button type="button" class="pv-password-toggle" data-toggle-pw="reg-confirm" aria-label="نمایش یا مخفی‌سازی رمز عبور">👁️</button>
+              <button type="button" class="pv-password-toggle" data-toggle-pw="reg-confirm" aria-label="نمایش یا مخفی‌سازی رمز عبور"></button>
             </div>
             <span class="pv-field-error" data-error-for="reg-confirm"></span>
           </div>
 
+          <div class="d-flex align-center gap-2 mb-3 text-xs">
+            <input type="checkbox" id="reg-terms" checked style="accent-color:var(--pv-primary);width:15px;height:15px;">
+            <label for="reg-terms" class="mb-0">
+              <span>قوانین و مقررات پژوهشی سامانه را مطالعه کرده‌ام و می‌پذیرم.</span>
+              <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm" id="terms-modal-btn" style="padding:0.1rem 0.35rem;font-size:0.74rem;">مشاهده قوانین</button>
+            </label>
+          </div>
+
           <div class="pv-alert pv-alert-info mb-3 text-xs">
-            <span>ℹ️</span>
+            <span id="auth-info-icon" style="display:inline-flex;flex-shrink:0;"></span>
             <span data-i18n="auth_demo_hint">توجه: ثبت‌نام عمومی فقط با نقش «پژوهشگر» انجام می‌شود. برای آزمایش پنل مدیریت از حساب آزمایشی Admin استفاده کنید.</span>
           </div>
 
-          <button type="submit" class="pv-btn pv-btn-gold w-100" id="register-submit-btn" data-i18n="auth_register_btn">ایجاد حساب پژوهشگر</button>
+          <button type="submit" class="pv-btn pv-btn-primary w-100" id="register-submit-btn" data-i18n="auth_register_btn">ایجاد حساب پژوهشگر</button>
         </form>
       </div>
     </div>

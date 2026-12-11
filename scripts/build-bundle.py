@@ -63,6 +63,7 @@ SHARED_MODULES = [
     "js/services/studyService.js",
     "js/services/collaborationService.js",
     "js/services/reportService.js",
+    "js/components/icons.js",
     "js/components/charts.js",
     "js/components/ui.js",
 ]
@@ -128,7 +129,7 @@ parts.append("""
     const langBtn = document.getElementById('landing-lang-toggle');
 
     const syncButtons = () => {
-      if (themeBtn) themeBtn.textContent = ThemeService.isDark() ? '☀️' : '🌙';
+      if (themeBtn) themeBtn.innerHTML = pvIcon(ThemeService.isDark() ? 'sun' : 'moon', 18);
       if (langBtn) langBtn.textContent = I18n.t('lang_toggle_label');
     };
     syncButtons();
@@ -204,6 +205,7 @@ parts.append("""
     I18n,
     FavoriteService,
     NotificationService,
+    pvIcon,
     PEYVAND_PAGES
   };
 
@@ -221,7 +223,7 @@ with open(bundle_path, "w", encoding="utf-8") as f:
 
 print(f"Built {os.path.relpath(os.path.join(DIST, 'seed-data.js'), ROOT)} and {os.path.relpath(bundle_path, ROOT)}")
 
-# 3. Wire all 14 HTML pages to load classic scripts + data-page attribute
+# 3. Wire all 14 HTML pages to load classic scripts + data-page attribute + Estedad/Vazirmatn/Inter font
 HTML_PAGE_MAP = {
     "index.html": ("landing", "./"),
     "pages/public/auth.html": ("auth", "../../"),
@@ -239,10 +241,19 @@ HTML_PAGE_MAP = {
     "pages/admin/reports.html": ("admin-reports", "../../"),
 }
 
+FONT_LINK = 'https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap'
+
 for rel_html, (page_key, prefix) in HTML_PAGE_MAP.items():
     full_html = os.path.join(ROOT, rel_html)
     with open(full_html, encoding="utf-8") as f:
         html = f.read()
+
+    # Standardize Google Fonts link to Estedad + Vazirmatn + Inter across all 14 pages
+    html = re.sub(
+        r'https://fonts\.googleapis\.com/css2\?[^"\']+',
+        FONT_LINK,
+        html,
+    )
 
     # Add or update data-page on <body>
     if re.search(r'<body\b[^>]*data-page=', html):
@@ -264,4 +275,4 @@ for rel_html, (page_key, prefix) in HTML_PAGE_MAP.items():
     with open(full_html, "w", encoding="utf-8") as f:
         f.write(html)
 
-print(f"Updated all {len(HTML_PAGE_MAP)} HTML pages to universal zero-CORS bundle!")
+print(f"Updated all {len(HTML_PAGE_MAP)} HTML pages to universal zero-CORS bundle & Estedad/Vazirmatn/Inter typography!")

@@ -1,5 +1,7 @@
 /**
- * Controller for PG-04: Papers Explorer (FR-05, FR-03, FR-06 + Favorites Bookmarking + Bilingual)
+ * Controller for PG-04: Papers Explorer (FR-05, FR-03, FR-06)
+ * Upgraded with Grid View & List View switcher, rich editorial Paper Cards,
+ * Duotone SVG Bookmarking, Multi-criteria Filtering, and Bilingual support.
  */
 
 import { StorageService } from '../core/storage.js';
@@ -18,7 +20,10 @@ import {
   Modal,
   Toast
 } from '../components/ui.js';
+import { pvIcon } from '../components/icons.js';
 import { debounce, escapeHtml } from '../utils/helpers.js';
+
+const VIEW_MODE_KEY = 'peyvand_papers_view';
 
 (async function init() {
   await StorageService.init();
@@ -67,15 +72,51 @@ import { debounce, escapeHtml } from '../utils/helpers.js';
       categorySelect.appendChild(opt);
     });
 
+  let savedView = 'grid';
+  try {
+    const v = localStorage.getItem(VIEW_MODE_KEY);
+    if (v === 'list' || v === 'grid') savedView = v;
+  } catch {
+    // Ignore storage error
+  }
+
   const state = {
     search: '',
     categoryId: '',
     status: '',
     scope: 'all',
     sort: 'newest',
+    viewMode: savedView,
     page: 1,
     pageSize: PAGE_SIZE_DEFAULT
   };
+
+  // Mount Grid / List View Switcher next to clear filters button
+  if (clearBtn && clearBtn.parentElement && !document.getElementById('pv-view-switcher')) {
+    const switcher = document.createElement('div');
+    switcher.id = 'pv-view-switcher';
+    switcher.className = 'd-flex align-center gap-1';
+    switcher.innerHTML = `
+      <button type="button" class="pv-btn pv-btn-sm ${state.viewMode === 'grid' ? 'pv-btn-primary' : 'pv-btn-secondary'}" data-view-mode="grid" aria-label="Grid view" title="${escapeHtml(I18n.pick('نمای کارتی', 'Grid View'))}">${pvIcon('grid-four', 16)}</button>
+      <button type="button" class="pv-btn pv-btn-sm ${state.viewMode === 'list' ? 'pv-btn-primary' : 'pv-btn-secondary'}" data-view-mode="list" aria-label="List view" title="${escapeHtml(I18n.pick('نمای جدولی', 'List View'))}">${pvIcon('list-bullets', 16)}</button>
+    `;
+    clearBtn.parentElement.insertBefore(switcher, clearBtn);
+    switcher.querySelectorAll('[data-view-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.viewMode = btn.dataset.viewMode;
+        try {
+          localStorage.setItem(VIEW_MODE_KEY, state.viewMode);
+        } catch {
+          // Ignore
+        }
+        switcher.querySelectorAll('[data-view-mode]').forEach((b) => {
+          const active = b.dataset.viewMode === state.viewMode;
+          b.className = `pv-btn pv-btn-sm ${active ? 'pv-btn-primary' : 'pv-btn-secondary'}`;
+        });
+        render();
+      });
+    });
+  }
 
   function syncFilterLabels() {
     if (searchInput) searchInput.placeholder = I18n.t('papers_search_ph');
@@ -84,7 +125,7 @@ import { debounce, escapeHtml } from '../utils/helpers.js';
     if (scopeSelect) {
       const map = {
         all: I18n.t('papers_filter_scope_all'),
-        own: I18n.t('papers_filter_scope_own'),
+        owned: I18n.t('papers_filter_scope_own'),
         shared: I18n.t('papers_filter_scope_shared'),
         favorites: I18n.t('papers_filter_scope_fav')
       };
@@ -149,6 +190,138 @@ import { debounce, escapeHtml } from '../utils/helpers.js';
     render();
   }
 
+  function renderGridView(items) {
+    return `
+      <div class="pv-grid pv-grid-3">
+        ${items
+          .map((p) => {
+            const owner = UserService.getUserById(p.owner_id);
+            const isFav = FavoriteService.isFavorite(user.id, p.id);
+            const catName = catMap.get(p.category_id) || '—';
+            return `
+              <article class="pv-paper-card">
+                <div class="pv-paper-cover">
+                  <span class="pv-badge" style="background:rgba(168,213,184,0.18);color:#A8D5B8;border:1px solid rgba(168,213,184,0.28);">${escapeHtml(catName)}</span>
+                  <div class="d-flex align-center gap-2">
+                    <span class="text-xs fw-bold" style="color:#E2F2E8;">${p.publication_year}</span>
+                    <button
+                      type="button"
+                      class="pv-fav-btn ${isFav ? 'active' : ''}"
+                      data-fav-id="${p.id}"
+                      style="color:${isFav ? '#FBBF24' : '#A8D5B8'};"
+                      aria-label="${escapeHtml(I18n.pick('نشان‌گذاری مقاله', 'Toggle bookmark'))}"
+                    >${pvIcon(isFav ? 'star-fill' : 'star', 17)}</button>
+                  </div>
+                </div>
+                <div class="pv-paper-card-body">
+                  <a href="./paper-detail.html?id=${p.id}" class="pv-paper-title">${escapeHtml(p.title)}</a>
+                  <div class="pv-paper-meta">
+                    <span>${escapeHtml(p.authors)}</span>
+                  </div>
+                  ${p.doi ? `<div class="text-xs text-muted" style="direction:ltr;font-family:var(--pv-font-mono);text-align:start;">DOI: ${escapeHtml(p.doi)}</div>` : ''}
+                  <div class="d-flex flex-wrap align-center gap-1 mt-1">
+                    ${renderStatusBadge(p.userStatus)}
+                    ${p.hasSummary ? `<span class="pv-badge pv-badge-gold">${escapeHtml(I18n.pick('دارای خلاصه', 'Summary'))}</span>` : ''}
+                    ${
+                      p.isOwner
+                        ? `<span class="pv-badge pv-badge-primary">${escapeHtml(I18n.pick('مالک', 'Owner'))}</span>`
+                        : `<span class="pv-badge pv-badge-muted">${escapeHtml(I18n.pick(`اشتراکی (${owner?.full_name || '—'})`, `Shared (${owner?.full_name || '—'})`))}</span>`
+                    }
+                  </div>
+                  <div class="d-flex flex-wrap gap-1 mt-auto pt-2" style="border-top:1px solid var(--pv-border);">
+                    <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-primary pv-btn-sm">${escapeHtml(I18n.pick('میز کار', 'Open'))}</a>
+                    <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm btn-add-list" data-id="${p.id}">${pvIcon('bookmark-simple', 14)} ${escapeHtml(I18n.pick('فهرست', 'List'))}</button>
+                    ${
+                      p.isOwner
+                        ? `
+                          <a href="./paper-form.html?id=${p.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.t('btn_edit'))}</a>
+                          <button type="button" class="pv-btn pv-btn-danger pv-btn-sm btn-del-paper" data-id="${p.id}" data-title="${escapeHtml(p.title)}">${escapeHtml(I18n.t('btn_delete'))}</button>
+                        `
+                        : ''
+                    }
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderTableView(items) {
+    return `
+      <div class="pv-table-wrap">
+        <table class="pv-table">
+          <thead>
+            <tr>
+              <th style="width:42px;">${pvIcon('star', 15)}</th>
+              <th>${escapeHtml(I18n.pick('مقاله و نویسندگان', 'Paper & Authors'))}</th>
+              <th>${escapeHtml(I18n.pick('دسته‌بندی', 'Category'))}</th>
+              <th>${escapeHtml(I18n.pick('سال / DOI', 'Year / DOI'))}</th>
+              <th>${escapeHtml(I18n.pick('وضعیت مطالعه', 'Status'))}</th>
+              <th>${escapeHtml(I18n.pick('نقش شما', 'Ownership'))}</th>
+              <th>${escapeHtml(I18n.pick('عملیات', 'Actions'))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items
+              .map((p) => {
+                const owner = UserService.getUserById(p.owner_id);
+                const isFav = FavoriteService.isFavorite(user.id, p.id);
+                return `
+                  <tr>
+                    <td>
+                      <button
+                        type="button"
+                        class="pv-fav-btn ${isFav ? 'active' : ''}"
+                        data-fav-id="${p.id}"
+                        aria-label="${escapeHtml(I18n.pick('نشان‌گذاری مقاله', 'Toggle bookmark'))}"
+                        data-tooltip="${escapeHtml(isFav ? I18n.pick('حذف از علاقه‌مندی‌ها', 'Remove bookmark') : I18n.pick('افزودن به علاقه‌مندی‌ها', 'Add bookmark'))}"
+                      >${pvIcon(isFav ? 'star-fill' : 'star', 17)}</button>
+                    </td>
+                    <td>
+                      <a href="./paper-detail.html?id=${p.id}" class="fw-bold">${escapeHtml(p.title)}</a>
+                      <div class="text-xs text-muted">${escapeHtml(p.authors)}</div>
+                      ${p.hasSummary ? `<span class="pv-badge pv-badge-gold mt-1">${escapeHtml(I18n.pick('دارای خلاصه رسمی', 'Has Summary'))}</span>` : ''}
+                    </td>
+                    <td><span class="pv-badge pv-badge-muted">${escapeHtml(catMap.get(p.category_id) || '—')}</span></td>
+                    <td>
+                      <div class="fw-bold text-sm">${p.publication_year}</div>
+                      ${p.doi ? `<div class="text-xs text-muted" style="direction:ltr;font-family:var(--pv-font-mono);">${escapeHtml(p.doi)}</div>` : `<div class="text-xs text-muted">${escapeHtml(I18n.pick('بدون DOI', 'No DOI'))}</div>`}
+                    </td>
+                    <td>${renderStatusBadge(p.userStatus)}</td>
+                    <td>
+                      ${
+                        p.isOwner
+                          ? `<span class="pv-badge pv-badge-primary">${escapeHtml(I18n.pick('صاحب مقاله', 'Owner'))}</span>`
+                          : `<span class="pv-badge pv-badge-gold">${escapeHtml(I18n.pick(`اشتراکی از ${owner?.full_name || '—'}`, `Shared by ${owner?.full_name || '—'}`))}</span>`
+                      }
+                    </td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-primary pv-btn-sm">${escapeHtml(I18n.pick('جزئیات', 'Details'))}</a>
+                        <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm btn-add-list" data-id="${p.id}">${pvIcon('bookmark-simple', 14)} ${escapeHtml(I18n.pick('فهرست', 'List'))}</button>
+                        ${
+                          p.isOwner
+                            ? `
+                              <a href="./paper-form.html?id=${p.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.t('btn_edit'))}</a>
+                              <button type="button" class="pv-btn pv-btn-danger pv-btn-sm btn-del-paper" data-id="${p.id}" data-title="${escapeHtml(p.title)}">${escapeHtml(I18n.t('btn_delete'))}</button>
+                            `
+                            : ''
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function render() {
     const isFavFilter = state.scope === 'favorites';
     const queryState = { ...state, scope: isFavFilter ? 'all' : state.scope, pageSize: isFavFilter ? 999 : state.pageSize };
@@ -173,7 +346,7 @@ import { debounce, escapeHtml } from '../utils/helpers.js';
 
     if (items.length === 0) {
       container.innerHTML = renderEmptyState({
-        icon: '🔍',
+        icon: 'magnifying-glass',
         title: I18n.t('papers_empty_title'),
         description: I18n.t('papers_empty_desc'),
         actionHtml: `<button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" id="empty-reset-filters">${escapeHtml(I18n.t('btn_clear_filters'))}</button>`
@@ -183,76 +356,7 @@ import { debounce, escapeHtml } from '../utils/helpers.js';
       return;
     }
 
-    container.innerHTML = `
-      <div class="pv-table-wrap">
-        <table class="pv-table">
-          <thead>
-            <tr>
-              <th style="width:42px;">★</th>
-              <th>${escapeHtml(I18n.pick('مقاله و نویسندگان', 'Paper & Authors'))}</th>
-              <th>${escapeHtml(I18n.pick('دسته‌بندی', 'Category'))}</th>
-              <th>${escapeHtml(I18n.pick('سال / DOI', 'Year / DOI'))}</th>
-              <th>${escapeHtml(I18n.pick('وضعیت مطالعه', 'Status'))}</th>
-              <th>${escapeHtml(I18n.pick('نقش شما', 'Ownership'))}</th>
-              <th>${escapeHtml(I18n.pick('عملیات', 'Actions'))}</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${items
-              .map((p) => {
-                const owner = UserService.getUserById(p.owner_id);
-                const isFav = FavoriteService.isFavorite(user.id, p.id);
-                return `
-                  <tr>
-                    <td>
-                      <button
-                        type="button"
-                        class="pv-fav-btn ${isFav ? 'active' : ''}"
-                        data-fav-id="${p.id}"
-                        aria-label="${escapeHtml(I18n.pick('نشان‌گذاری مقاله', 'Toggle bookmark'))}"
-                        data-tooltip="${escapeHtml(isFav ? I18n.pick('حذف از علاقه‌مندی‌ها', 'Remove bookmark') : I18n.pick('افزودن به علاقه‌مندی‌ها', 'Add bookmark'))}"
-                      >${isFav ? '★' : '☆'}</button>
-                    </td>
-                    <td>
-                      <a href="./paper-detail.html?id=${p.id}" class="fw-bold">${escapeHtml(p.title)}</a>
-                      <div class="text-xs text-muted">${escapeHtml(p.authors)}</div>
-                      ${p.hasSummary ? `<span class="pv-badge pv-badge-gold mt-1">${escapeHtml(I18n.pick('دارای خلاصه رسمی', 'Has Summary'))}</span>` : ''}
-                    </td>
-                    <td><span class="pv-badge pv-badge-muted">${escapeHtml(catMap.get(p.category_id) || '—')}</span></td>
-                    <td>
-                      <div class="fw-bold text-sm">${p.publication_year}</div>
-                      ${p.doi ? `<div class="text-xs text-muted" style="direction:ltr;font-family:var(--pv-font-mono);">${escapeHtml(p.doi)}</div>` : `<div class="text-xs text-muted">${escapeHtml(I18n.pick('بدون DOI', 'No DOI'))}</div>`}
-                    </td>
-                    <td>${renderStatusBadge(p.userStatus)}</td>
-                    <td>
-                      ${
-                        p.isOwner
-                          ? `<span class="pv-badge pv-badge-primary">${escapeHtml(I18n.pick('صاحب مقاله', 'Owner'))}</span>`
-                          : `<span class="pv-badge pv-badge-gold">${escapeHtml(I18n.pick(`اشتراکی از ${owner?.full_name || '—'}`, `Shared by ${owner?.full_name || '—'}`))}</span>`
-                      }
-                    </td>
-                    <td>
-                      <div class="d-flex flex-wrap gap-1">
-                        <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-primary pv-btn-sm">${escapeHtml(I18n.pick('جزئیات', 'Details'))}</a>
-                        <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm btn-add-list" data-id="${p.id}">＋ ${escapeHtml(I18n.pick('فهرست', 'List'))}</button>
-                        ${
-                          p.isOwner
-                            ? `
-                              <a href="./paper-form.html?id=${p.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.t('btn_edit'))}</a>
-                              <button type="button" class="pv-btn pv-btn-danger pv-btn-sm btn-del-paper" data-id="${p.id}" data-title="${escapeHtml(p.title)}">${escapeHtml(I18n.t('btn_delete'))}</button>
-                            `
-                            : ''
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                `;
-              })
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+    container.innerHTML = state.viewMode === 'grid' ? renderGridView(items) : renderTableView(items);
 
     // Bookmark toggle
     container.querySelectorAll('[data-fav-id]').forEach((btn) => {

@@ -1,5 +1,6 @@
 /**
  * Controller for PG-12: Admin Analytical Reports (FR-14 — RP-01, RP-02, RP-03, RP-04)
+ * Upgraded with UTF-8 BOM CSV Export, Duotone SVG icons, and Emerald-Forest chart palette.
  */
 
 import { StorageService } from '../core/storage.js';
@@ -7,7 +8,8 @@ import { AccessControl } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { CategoryService } from '../services/paperService.js';
 import { ReportService } from '../services/reportService.js';
-import { renderAppShell, renderEmptyState } from '../components/ui.js';
+import { renderAppShell, renderEmptyState, Toast } from '../components/ui.js';
+import { pvIcon } from '../components/icons.js';
 import { renderHorizontalBarChart, renderDonutChart } from '../components/charts.js';
 import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/helpers.js';
 
@@ -25,6 +27,12 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     ]
   });
 
+  // Add Duotone icons to header action buttons
+  const csvBtn = document.getElementById('export-csv-btn');
+  const printBtn = document.getElementById('print-report-btn');
+  if (csvBtn) csvBtn.innerHTML = `${pvIcon('download-simple', 16)} <span>خروجی CSV گزارش فعال</span>`;
+  if (printBtn) printBtn.innerHTML = `${pvIcon('printer', 16)} <span>چاپ گزارش</span>`;
+
   // Populate category filters for RP-03 & RP-04
   const cats = CategoryService.getAll();
   ['rp3-cat', 'rp4-cat'].forEach((id) => {
@@ -37,10 +45,14 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     });
   });
 
+  let activeRp = 'rp01';
+  const lastReportData = { rp01: [], rp02: [], rp03: [], rp04: [] };
+
   // Tab switching
   const tabBtns = document.querySelectorAll('[data-rp]');
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      activeRp = btn.dataset.rp;
       tabBtns.forEach((b) => {
         b.classList.remove('active');
         document.getElementById(`panel-${b.dataset.rp}`).classList.add('hidden');
@@ -50,6 +62,52 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     });
   });
 
+  // CSV Export Helper (UTF-8 with BOM for Excel Persian compatibility)
+  function downloadCsv(filename, headers, rows) {
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))];
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  if (csvBtn) {
+    csvBtn.addEventListener('click', () => {
+      if (activeRp === 'rp01') {
+        downloadCsv(
+          'PEYVAND_RP01_Categories.csv',
+          ['دسته‌بندی علمی', 'وضعیت', 'تعداد مقاله', 'خلاصه‌ها', 'در صف', 'در حال مطالعه', 'تمام‌شده', 'نرخ تکمیل (%)'],
+          lastReportData.rp01.map((r) => [r.categoryName, r.isActive ? 'فعال' : 'غیرفعال', r.paperCount, r.summaryCount, r.queued, r.reading, r.completed, r.completionRate])
+        );
+      } else if (activeRp === 'rp02') {
+        downloadCsv(
+          'PEYVAND_RP02_Researchers.csv',
+          ['نام پژوهشگر', 'ایمیل', 'مقالات', 'تمام‌شده', 'خلاصه‌ها', 'ضمایم', 'نظرات'],
+          lastReportData.rp02.map((r) => [r.fullName, r.email, r.paperCount, r.completedPapers, r.summaryCount, r.attachmentCount, r.commentCount])
+        );
+      } else if (activeRp === 'rp03') {
+        downloadCsv(
+          'PEYVAND_RP03_Collaboration.csv',
+          ['عنوان مقاله', 'دسته‌بندی', 'مالک', 'اشتراک فعال', 'نظرات کلی', 'نظرات بخشی', 'امتیاز تعامل'],
+          lastReportData.rp03.map((r) => [r.title, r.categoryName, r.ownerName, r.activeShares, r.generalComments, r.sectionComments, r.interactionScore])
+        );
+      } else {
+        downloadCsv(
+          'PEYVAND_RP04_Storage_DOI.csv',
+          ['دسته‌بندی', 'تعداد فایل', 'حجم (MB)', 'دارای DOI', 'کل مقالات', 'فاقد خلاصه'],
+          lastReportData.rp04.map((r) => [r.categoryName, r.fileCount, r.totalMb, r.withDoi, r.paperCount, r.withoutSummary])
+        );
+      }
+      Toast.success(`فایل CSV گزارش ${activeRp.toUpperCase()} آماده و دانلود شد.`);
+    });
+  }
+
   /* ---------- RP-01 ---------- */
   function renderRP01() {
     const rows = ReportService.getRP01({
@@ -58,10 +116,11 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       activeOnly: document.getElementById('rp1-status').value,
       sortBy: document.getElementById('rp1-sort').value
     });
+    lastReportData.rp01 = rows;
 
     const tableEl = document.getElementById('rp1-table');
     if (rows.length === 0) {
-      tableEl.innerHTML = renderEmptyState({ icon: '📊', title: 'داده‌ای برای فیلترهای انتخاب‌شده یافت نشد' });
+      tableEl.innerHTML = renderEmptyState({ icon: 'chart-bar', title: 'داده‌ای برای فیلترهای انتخاب‌شده یافت نشد' });
     } else {
       tableEl.innerHTML = `
         <div class="pv-table-wrap">
@@ -100,7 +159,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       rows.map((r) => ({
         label: r.categoryName,
         value: r.paperCount,
-        color: r.isActive ? '#0F3D5E' : '#94A3B8',
+        color: r.isActive ? '#174D38' : '#94A3B8',
         sublabel: `نرخ تکمیل مطالعه: ${r.completionRate}٪ | خلاصه‌ها: ${r.summaryCount}`
       })),
       { valueSuffix: ' مقاله' }
@@ -115,10 +174,11 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       status: document.getElementById('rp2-status').value,
       sortBy: document.getElementById('rp2-sort').value
     });
+    lastReportData.rp02 = rows;
 
     const tableEl = document.getElementById('rp2-table');
     if (rows.length === 0) {
-      tableEl.innerHTML = renderEmptyState({ icon: '👥', title: 'پژوهشگری با این فیلتر یافت نشد' });
+      tableEl.innerHTML = renderEmptyState({ icon: 'users-three', title: 'پژوهشگری با این فیلتر یافت نشد' });
     } else {
       tableEl.innerHTML = `
         <div class="pv-table-wrap">
@@ -164,7 +224,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       rows.map((r) => ({
         label: r.fullName,
         value: r.summaryCount,
-        color: '#C87D20',
+        color: '#16A34A',
         sublabel: `${r.paperCount} مقاله ثبت‌شده • ${r.completedPapers} تمام‌شده • ${r.commentCount} نظر`
       })),
       { valueSuffix: ' خلاصه' }
@@ -179,10 +239,11 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       commentType: document.getElementById('rp3-ctype').value,
       fromDate: document.getElementById('rp3-from').value
     });
+    lastReportData.rp03 = rows;
 
     const tableEl = document.getElementById('rp3-table');
     if (rows.length === 0) {
-      tableEl.innerHTML = renderEmptyState({ icon: '🤝', title: 'مقاله‌ای با این سطح تعامل یافت نشد' });
+      tableEl.innerHTML = renderEmptyState({ icon: 'chat-circle-dots', title: 'مقاله‌ای با این سطح تعامل یافت نشد' });
     } else {
       tableEl.innerHTML = `
         <div class="pv-table-wrap">
@@ -224,7 +285,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       rows.slice(0, 6).map((r) => ({
         label: r.title.length > 36 ? r.title.slice(0, 36) + '…' : r.title,
         value: r.interactionScore,
-        color: '#0284C7',
+        color: '#0F766E',
         sublabel: `${r.activeShares} اشتراک فعال + ${r.totalComments} نظر`
       })),
       { valueSuffix: ' تعامل' }
@@ -239,17 +300,18 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       doiStatus: document.getElementById('rp4-doi').value
     });
     const s = data.summary;
+    lastReportData.rp04 = data.byCategory;
 
     document.getElementById('rp4-kpis').innerHTML = `
-      <div class="pv-stat-card"><div><div class="pv-stat-label">مجموع فایل‌ها</div><div class="pv-stat-value">${s.totalFiles}</div></div><div class="pv-stat-icon" style="background:var(--pv-primary-soft);color:var(--pv-primary);">📁</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">حجم کل مصرفی</div><div class="pv-stat-value">${s.totalMb} MB</div></div><div class="pv-stat-icon" style="background:var(--pv-gold-soft);color:var(--pv-gold);">💾</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">پوشش شناسه DOI</div><div class="pv-stat-value" style="color:var(--pv-status-completed);">${s.doiPercent}٪</div></div><div class="pv-stat-icon" style="background:var(--pv-status-completed-bg);color:var(--pv-status-completed);">🔖</div></div>
-      <div class="pv-stat-card"><div><div class="pv-stat-label">مقالات فاقد خلاصه</div><div class="pv-stat-value" style="color:var(--pv-status-reading);">${s.missingSummaryCount}</div></div><div class="pv-stat-icon" style="background:var(--pv-status-reading-bg);color:var(--pv-status-reading);">📝</div></div>
+      <div class="pv-stat-card"><div class="pv-stat-icon primary">${pvIcon('file-pdf', 22)}</div><div><div class="pv-stat-value">${s.totalFiles}</div><div class="pv-stat-label">مجموع فایل‌ها</div></div></div>
+      <div class="pv-stat-card"><div class="pv-stat-icon gold">${pvIcon('chart-bar', 22)}</div><div><div class="pv-stat-value">${s.totalMb} MB</div><div class="pv-stat-label">حجم کل مصرفی</div></div></div>
+      <div class="pv-stat-card"><div class="pv-stat-icon completed">${pvIcon('check-circle', 22)}</div><div><div class="pv-stat-value" style="color:var(--pv-status-completed);">${s.doiPercent}٪</div><div class="pv-stat-label">پوشش شناسه DOI</div></div></div>
+      <div class="pv-stat-card"><div class="pv-stat-icon reading">${pvIcon('note-pencil', 22)}</div><div><div class="pv-stat-value" style="color:var(--pv-status-reading);">${s.missingSummaryCount}</div><div class="pv-stat-label">مقالات فاقد خلاصه</div></div></div>
     `;
 
     const tableEl = document.getElementById('rp4-table');
     if (data.byCategory.length === 0) {
-      tableEl.innerHTML = renderEmptyState({ icon: '💾', title: 'داده‌ای برای این فیلتر یافت نشد' });
+      tableEl.innerHTML = renderEmptyState({ icon: 'file-pdf', title: 'داده‌ای برای این فیلتر یافت نشد' });
     } else {
       tableEl.innerHTML = `
         <div class="pv-table-wrap">
@@ -286,7 +348,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
     renderDonutChart(
       document.getElementById('rp4-chart'),
       [
-        { label: 'دارای DOI معتبر', value: s.withDoiCount, color: '#15803D' },
+        { label: 'دارای DOI معتبر', value: s.withDoiCount, color: '#16A34A' },
         { label: 'فاقد DOI', value: s.withoutDoiCount, color: '#D97706' }
       ],
       'مقاله'
