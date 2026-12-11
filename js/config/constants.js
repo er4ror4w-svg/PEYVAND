@@ -72,13 +72,7 @@ export const SEED_ENTITIES = [
   { key: 'notes', file: 'notes.json' },
   { key: 'shares', file: 'shares.json' },
   { key: 'comments', file: 'comments.json' },
-  { key: 'activityLogs', file: 'activity-logs.json' },
-  { key: 'roles', file: 'roles.json' },
-  { key: 'roleAssignments', file: 'role-assignments.json' },
-  { key: 'rbacAuditLogs', file: 'rbac-audit-logs.json' },
-  { key: 'topicSuggestions', file: 'topic-suggestions.json' },
-  { key: 'topicHistory', file: 'topic-history.json' },
-  { key: 'wisdomQuotes', file: 'wisdom-quotes.json' }
+  { key: 'activityLogs', file: 'activity-logs.json' }
 ];
 
 /**

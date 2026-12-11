@@ -49,7 +49,7 @@ export const StorageService = {
   async init() {
     if (memoryDb) return memoryDb;
     const existing = migrateIfNeeded(readRawStorage());
-    if (existing && existing.users && existing.papers && existing.categories && existing.roles && existing.roleAssignments && existing.wisdomQuotes && existing.topicSuggestions && existing.topicHistory) {
+    if (existing && existing.users && existing.papers && existing.categories && existing.activityLogs) {
       memoryDb = existing;
       return memoryDb;
     }

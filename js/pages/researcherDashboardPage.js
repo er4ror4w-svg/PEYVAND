@@ -13,7 +13,6 @@ import { ReadingProgressService, ReadingListService } from '../services/studySer
 import { SharingService } from '../services/collaborationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
 import { RecentViewService } from '../services/recentViewService.js';
-import { RbacService } from '../services/rbacService.js';
 import { I18n } from '../core/i18n.js';
 import { AvatarService } from '../components/avatars.js';
 import {
@@ -95,7 +94,7 @@ import { escapeHtml, formatPersianDateTime, normalizeText } from '../utils/helpe
 
   function renderDashboard() {
     // 1. Welcome Banner with SVG Avatar & RBAC Role
-    const userRole = RbacService.getUserRole(user.id);
+    const userRole = { name: I18n.t(`role_${user.role}`) };
     const avEl = document.getElementById('dash-welcome-avatar');
     if (avEl) avEl.innerHTML = AvatarService.renderAvatar(user, 56);
     const rolePill = document.getElementById('dash-role-pill');

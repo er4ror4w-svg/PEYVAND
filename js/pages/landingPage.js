@@ -6,7 +6,6 @@
 
 import { StorageService, DataRepository } from '../core/storage.js';
 import { AuthService } from '../services/authService.js';
-import { WisdomService } from '../services/wisdomService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { Toast, Modal } from '../components/ui.js';
@@ -88,7 +87,45 @@ export function computeTopPapers(papers, shares, comments, summaries) {
   // 0. Hero «چراغ راه دانش» — Authentic Quranic Verses & Hadiths Widget
   const wisdomMount = document.getElementById('hero-wisdom-mount');
   if (wisdomMount) {
-    const quotes = WisdomService.getPublicQuotes();
+    const HERO_WISDOM_QUOTES = [
+  {
+    id: 1, type: 'QURAN',
+    arabic_text: 'قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ ۗ إِنَّمَا يَتَذَكَّرُ أُولُو الْأَلْبَابِ',
+    persian_translation: 'بگو: آیا کسانی که می‌دانند با کسانی که نمی‌دانند یکسانند؟ تنها خردمندان پند می‌گیرند.',
+    source_reference: 'سوره زمر، آیه ۹',
+    editorial_note: 'برتری اهل علم و پژوهش بر اساس تعقل و آگاهی'
+  },
+  {
+    id: 2, type: 'QURAN',
+    arabic_text: 'وَقُل رَّبِّ زِدْنِي عِلْمًا',
+    persian_translation: 'و بگو: پروردگارا، دانش مرا بیفزای.',
+    source_reference: 'سوره طه، آیه ۱۱۴',
+    editorial_note: 'دعای همیشگی پژوهشگر در مسیر رشد پیوسته علمی'
+  },
+  {
+    id: 3, type: 'QURAN',
+    arabic_text: 'اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ ﴿١﴾ خَلَقَ الْإِنسَانَ مِنْ عَلَقٍ ﴿٢﴾ اقْرَأْ وَرَبُّكَ الْأَكْرَمُ ﴿٣﴾ الَّذِي عَلَّمَ بِالْقَلَمِ ﴿٤﴾',
+    persian_translation: 'بخوان به نام پروردگارت که آفرید؛ انسان را از خون بسته آفرید؛ بخوان که پروردگارت کریم‌ترین است؛ همان‌که به وسیله قلم آموخت.',
+    source_reference: 'سوره علق، آیات ۱ تا ۴',
+    editorial_note: 'نخستین فرمان وحی بر خواندن، نوشتن و ثبت نظام‌مند دانش'
+  },
+  {
+    id: 4, type: 'QURAN',
+    arabic_text: 'يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ',
+    persian_translation: 'خداوند کسانی از شما را که ایمان آورده‌اند و کسانی را که به آنان دانش داده شده است، درجاتی بلند می‌بخشد.',
+    source_reference: 'سوره مجادله، آیه ۱۱',
+    editorial_note: 'جایگاه رفیع علم و پژوهشگران در فرهنگ اسلامی'
+  },
+  {
+    id: 5, type: 'HADITH',
+    arabic_text: 'طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ، أَلَا إِنَّ اللَّهَ يُحِبُّ بُغَاةَ الْعِلْمِ',
+    persian_translation: 'جست‌وجوی دانش بر هر مسلمانی واجب است؛ آگاه باشید که خداوند جویندگان دانش را دوست می‌دارد.',
+    source_reference: 'الکافی، ج ۱، ص ۳۰ (امام صادق علیه‌السلام به نقل از پیامبر اکرم ﷺ)',
+    editorial_note: 'پشتوانه روایی معتبر برای فرهنگ مطالعه و هم‌اندیشی علمی'
+  }
+];
+
+    const quotes = HERO_WISDOM_QUOTES;
     if (quotes.length > 0) {
       let currentIdx = 0;
       let isPaused = false;

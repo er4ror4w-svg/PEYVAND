@@ -337,20 +337,29 @@ export const CategoryService = {
 ,
 
   recordHistory(actorId, action, topicId, topicName, details) {
-    DataRepository.insert('topicHistory', {
-      action,
-      topic_id: Number(topicId),
-      topic_name: topicName,
-      actor_id: Number(actorId),
-      details,
+    DataRepository.insert('activityLogs', {
+      user_id: Number(actorId),
+      action: `CATEGORY_${action}`,
+      entity_type: 'CATEGORY',
+      entity_id: topicId ? Number(topicId) : null,
+      description: `${topicName ? topicName + ' — ' : ''}${details || ''}`,
       created_at: new Date().toISOString()
     });
   },
 
   getHistory() {
-    return [...(DataRepository.getAll('topicHistory') || [])].sort(
-      (a, b) => new Date(b.created_at) - new Date(a.created_at)
-    );
+    return (DataRepository.getAll('activityLogs') || [])
+      .filter((l) => l.entity_type === 'CATEGORY')
+      .map((l) => ({
+        id: l.id,
+        actor_id: l.user_id,
+        action: String(l.action || '').replace(/^CATEGORY_/, ''),
+        topic_id: l.entity_id,
+        topic_name: (l.description || '').split(' — ')[0] || 'موضوع علمی',
+        details: l.description || '',
+        created_at: l.created_at
+      }))
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   },
 
   /**

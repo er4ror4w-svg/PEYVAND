@@ -9,57 +9,20 @@ import { ROLES, resolvePath } from '../config/constants.js';
 import { DataRepository } from './storage.js';
 import { SessionService } from './session.js';
 
-const ADMIN_PANEL_PERMS = [
-  'users.view',
-  'roles.view',
-  'categories.create',
-  'categories.edit',
-  'categories.delete',
-  'reports.view',
-  'settings.view',
-  'papers.approve'
-];
-
-function getRbacRoleForUser(user) {
-  if (!user) return null;
-  const assigns = DataRepository.getAll('roleAssignments') || [];
-  const roles = DataRepository.getAll('roles') || [];
-  const assignment = assigns.find((a) => Number(a.user_id) === Number(user.id));
-  if (assignment) {
-    const found = roles.find((r) => Number(r.id) === Number(assignment.role_id));
-    if (found) return found;
-  }
-  const fallbackSlug = user.role === ROLES.ADMIN ? 'super_admin' : 'researcher';
-  return roles.find((r) => r.slug === fallbackSlug) || null;
-}
-
 export const PermissionService = {
-  isAdmin(user) {
-    if (!user) return false;
-    if (user.role === ROLES.ADMIN) return true;
-    const rbacRole = getRbacRoleForUser(user);
-    return Boolean(rbacRole && (rbacRole.base_role === ROLES.ADMIN || rbacRole.slug === 'super_admin' || rbacRole.slug === 'admin'));
-  },
-
   /**
-   * Determines whether a user has permission to enter the Admin Panel
-   * (either base ADMIN role, RBAC admin role, or explicit administrative permissions).
+   * Phase 1 strictly defines 2 system roles: USER (Researcher) and ADMIN (System Admin).
    */
-  canAccessAdminPanel(user) {
-    if (!user || !user.is_active) return false;
-    if (this.isAdmin(user)) return true;
-    const rbacRole = getRbacRoleForUser(user);
-    if (!rbacRole || !Array.isArray(rbacRole.permissions)) return false;
-    return ADMIN_PANEL_PERMS.some((p) => rbacRole.permissions.includes(p));
+  isAdmin(user) {
+    return Boolean(user && user.role === ROLES.ADMIN);
   },
 
-  hasRbacPermission(user, permKey) {
-    if (!user || !user.is_active) return false;
-    const rbacRole = getRbacRoleForUser(user);
-    if (rbacRole && Array.isArray(rbacRole.permissions)) {
-      return rbacRole.permissions.includes(permKey);
-    }
-    return user.role === ROLES.ADMIN;
+  canAccessAdminPanel(user) {
+    return Boolean(user && user.is_active && user.role === ROLES.ADMIN);
+  },
+
+  hasRbacPermission(user) {
+    return Boolean(user && user.is_active && user.role === ROLES.ADMIN);
   },
 
   isResearcher(user) {

@@ -112,7 +112,6 @@ const tests = [
   ['admin-dashboard', 'ADMIN', ''],
   ['admin-moderation', 'ADMIN', ''],
   ['admin-reports', 'ADMIN', ''],
-  ['admin-roles', 'ADMIN', ''],
   ['admin-categories', 'ADMIN', ''],
   ['search', 'USER', '?q=Attention']
 ];

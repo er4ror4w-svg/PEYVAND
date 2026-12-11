@@ -18,7 +18,6 @@ import { FavoriteService } from '../services/favoriteService.js';
 import { RecentViewService } from '../services/recentViewService.js';
 import { pvIcon } from './icons.js';
 import { AvatarService } from './avatars.js';
-import { RbacService } from '../services/rbacService.js';
 
 const SIDEBAR_COLLAPSE_KEY = 'peyvand_sidebar_collapsed';
 const SEARCH_HISTORY_KEY = 'peyvand_search_history_v1';
@@ -362,9 +361,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
   const adminMenuAll = [
     { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: 'squares-four', href: resolvePath('pages/admin/dashboard.html'), perm: null },
     { id: 'admin-categories', label: I18n.pick('مدیریت موضوعات و دسته‌بندی‌ها', 'Scientific Topics'), icon: 'tag', href: resolvePath('pages/admin/categories.html'), perm: 'categories.view' },
-        { id: 'admin-wisdom', label: I18n.pick('مدیریت آیات و احادیث', 'Verses & Hadiths'), icon: 'book-open', href: resolvePath('pages/admin/wisdom.html') },
     { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'users', href: resolvePath('pages/admin/moderation.html'), perm: 'users.view' },
-    { id: 'admin-roles', label: I18n.pick('نقش‌ها و سطح دسترسی', 'Roles & Permissions'), icon: 'shield-check', href: resolvePath('pages/admin/roles.html'), perm: 'roles.view' },
     { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: 'chart-line-up', href: resolvePath('pages/admin/reports.html'), perm: 'reports.view' },
     { id: 'profile', label: I18n.t('nav_admin_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html'), perm: null }
   ];
@@ -414,7 +411,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
             ${AvatarService.renderAvatar(user, 38)}
             <div class="pv-user-mini-info" style="min-width:0;">
               <div class="pv-user-mini-name">${escapeHtml(user.full_name)}</div>
-              <div class="pv-user-mini-role">${escapeHtml((RbacService.getUserRole(user.id)?.name) || I18n.t(`role_${user.role}`))}</div>
+              <div class="pv-user-mini-role">${escapeHtml(I18n.t(`role_${user.role}`))}</div>
             </div>
           </div>
           <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm w-100" id="pv-logout-btn" title="${escapeHtml(I18n.t('nav_logout'))}">
@@ -517,7 +514,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
               <div style="padding:0.75rem 0.9rem;border-bottom:1px solid var(--pv-border);">
                 <div class="fw-bold text-sm">${escapeHtml(user.full_name)}</div>
                 <div class="text-xs text-muted" dir="ltr" style="text-align:right;">${user.username ? '@' + escapeHtml(user.username) + ' · ' : ''}${escapeHtml(user.email)}</div>
-                <span class="pv-badge pv-badge-primary mt-1" style="font-size:0.7rem;">${escapeHtml((RbacService.getUserRole(user.id)?.name) || I18n.t(`role_${user.role}`))}</span>
+                <span class="pv-badge pv-badge-primary mt-1" style="font-size:0.7rem;">${escapeHtml(I18n.t(`role_${user.role}`))}</span>
               </div>
               <div style="padding:0.4rem;">
                 ${

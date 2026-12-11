@@ -639,7 +639,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
       activeTab = btn.dataset.catTab;
       document.querySelectorAll('[data-cat-tab]').forEach((b) => b.classList.toggle('active', b === btn));
       document.getElementById('tab-panel-tree').classList.toggle('hidden', activeTab !== 'tree');
-      document.getElementById('tab-panel-suggestions').classList.toggle('hidden', activeTab !== 'suggestions');
+      const sugPanel = document.getElementById('tab-panel-suggestions'); if (sugPanel) sugPanel.classList.toggle('hidden', activeTab !== 'suggestions');
       document.getElementById('tab-panel-history').classList.toggle('hidden', activeTab !== 'history');
     });
   });

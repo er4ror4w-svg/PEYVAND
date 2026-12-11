@@ -10,7 +10,6 @@ import { AccessControl, PermissionService } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { UserService } from '../services/authService.js';
 import { CategoryService } from '../services/paperService.js';
-import { RbacService } from '../services/rbacService.js';
 import { PrivateNoteService } from '../services/studyService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
@@ -101,7 +100,7 @@ import { clearFormErrors, showFieldError } from '../utils/validation.js';
     if (emEl) emEl.value = user.email || '';
     if (bioEl) bioEl.value = user.bio || '';
 
-    const roleName = RbacService.getUserRole(user.id)?.name || I18n.t(`role_${user.role}`);
+    const roleName = I18n.t(`role_${user.role}`);
     document.getElementById('prof-meta').innerHTML = `
       <span class="pv-badge pv-badge-primary">${escapeHtml(roleName)}</span>
       ${user.username ? `<span class="pv-badge pv-badge-neutral" dir="ltr">@${escapeHtml(user.username)}</span>` : ''}

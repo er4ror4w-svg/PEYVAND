@@ -6,7 +6,6 @@ import { StorageService, DataRepository } from '../core/storage.js';
 import { AccessControl } from '../core/permissions.js';
 import { ROLES, ROLE_LABELS } from '../config/constants.js';
 import { UserService } from '../services/authService.js';
-import { RbacService } from '../services/rbacService.js';
 import { AvatarService } from '../components/avatars.js';
 import { PaperService, CategoryService } from '../services/paperService.js';
 import { CommentService } from '../services/collaborationService.js';
@@ -86,7 +85,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
                   <tr>
                     <td class="fw-bold"><div class="d-flex align-center gap-2">${AvatarService.renderAvatar(u, 30)}<span>${escapeHtml(u.full_name)}</span> ${isSelf ? '<span class="pv-badge pv-badge-gold">شما</span>' : ''}</div></td>
                     <td class="ltr-text text-xs">${escapeHtml(u.email)}</td>
-                    <td><span class="pv-badge ${u.role === ROLES.ADMIN ? 'pv-badge-primary' : 'pv-badge-neutral'}">${escapeHtml(RbacService.getUserRole(u.id)?.name || ROLE_LABELS[u.role])}</span></td>
+                    <td><span class="pv-badge ${u.role === ROLES.ADMIN ? 'pv-badge-primary' : 'pv-badge-neutral'}">${escapeHtml(ROLE_LABELS[u.role])}</span></td>
                     <td>${count}</td>
                     <td class="text-xs text-muted">${formatPersianDate(u.created_at)}</td>
                     <td>${u.is_active ? '<span class="pv-badge pv-badge-completed">فعال</span>' : '<span class="pv-badge pv-badge-danger">غیرفعال</span>'}</td>
