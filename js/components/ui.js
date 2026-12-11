@@ -84,17 +84,25 @@ export const Toast = {
 
 /* ---------- Modal & Confirm Dialog ---------- */
 export const Modal = {
+  _lastFocused: null,
+
   open({ title, bodyHtml, footerHtml = '', onMount = null }) {
     this.close();
+    try {
+      this._lastFocused = document.activeElement || null;
+    } catch {
+      this._lastFocused = null;
+    }
     const overlay = document.createElement('div');
     overlay.id = 'pv-active-modal';
     overlay.className = 'pv-modal-overlay open';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'pv-modal-title');
     overlay.innerHTML = `
-      <div class="pv-modal-dialog">
+      <div class="pv-modal-dialog" tabindex="-1">
         <div class="pv-modal-header">
-          <h3 class="pv-card-title">${escapeHtml(title)}</h3>
+          <h3 class="pv-card-title" id="pv-modal-title">${escapeHtml(title)}</h3>
           <button type="button" class="pv-btn pv-btn-ghost pv-btn-icon" id="pv-modal-close-btn" aria-label="${escapeHtml(I18n.t('btn_close'))}">${pvIcon('x', 16)}</button>
         </div>
         <div class="pv-modal-body">${bodyHtml}</div>
@@ -102,17 +110,25 @@ export const Modal = {
       </div>
     `;
     document.body.appendChild(overlay);
-    overlay.querySelector('#pv-modal-close-btn').addEventListener('click', () => this.close());
+    const closeBtn = overlay.querySelector('#pv-modal-close-btn');
+    closeBtn.addEventListener('click', () => this.close());
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) this.close();
     });
     if (typeof onMount === 'function') onMount(overlay);
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus(); } catch { /* ignore */ }
+    }
     return overlay;
   },
 
   close() {
     const existing = document.getElementById('pv-active-modal');
     if (existing) existing.remove();
+    if (this._lastFocused && typeof this._lastFocused.focus === 'function') {
+      try { this._lastFocused.focus(); } catch { /* ignore */ }
+    }
+    this._lastFocused = null;
   },
 
   confirm({ title = null, message, confirmText = null, danger = true }) {

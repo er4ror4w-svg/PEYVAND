@@ -108,6 +108,26 @@ export const ReadingListService = {
       (i) => i.reading_list_id === list.id && i.paper_id === Number(paperId)
     );
     return { ok: true };
+  },
+
+  moveItem(userId, listId, paperId, direction = 'up') {
+    const list = DataRepository.getById('readingLists', listId);
+    if (!list || list.user_id !== Number(userId)) {
+      return { ok: false, error: 'مجوز تغییر ترتیب این فهرست را ندارید.' };
+    }
+    const items = DataRepository.getAll('readingListItems')
+      .filter((i) => i.reading_list_id === list.id)
+      .sort((a, b) => (a.display_order || 0) - (b.display_order || 0) || a.id - b.id);
+    const idx = items.findIndex((i) => i.paper_id === Number(paperId));
+    if (idx === -1) return { ok: false, error: 'مقاله در این فهرست یافت نشد.' };
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= items.length) return { ok: false, error: 'امکان جابه‌جایی بیشتر در این جهت نیست.' };
+    const [moved] = items.splice(idx, 1);
+    items.splice(swapIdx, 0, moved);
+    items.forEach((it, orderIdx) => {
+      DataRepository.update('readingListItems', it.id, { display_order: orderIdx + 1 });
+    });
+    return { ok: true };
   }
 };
 

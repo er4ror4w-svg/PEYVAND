@@ -29,6 +29,7 @@
         <a href="#categories">دسته‌بندی‌ها</a>
         <a href="#features" data-i18n="landing_nav_features">امکانات کلیدی</a>
         <a href="#workflow" data-i18n="landing_nav_workflow">نحوه کار</a>
+        <a href="#faq">پرسش‌های متداول</a>
         <a href="#demo" data-i18n="landing_nav_demo">حساب‌های آزمایشی</a>
       </div>
 
@@ -263,6 +264,77 @@
         <button type="button" class="pv-btn pv-btn-outline" data-demo-login="reyhane.mousavi@peyvand.edu.ir" data-demo-pw="User@1234">ورود پژوهشگر NLP (ریحانه موسوی)</button>
         <button type="button" class="pv-btn pv-btn-outline" data-demo-login="m.hosseini@peyvand.edu.ir" data-demo-pw="User@1234" data-i18n="demo_advisor_btn">ورود استاد راهنما (دکتر حسینی)</button>
         <button type="button" class="pv-btn pv-btn-secondary" data-demo-login="admin@peyvand.edu.ir" data-demo-pw="Admin@1234" data-i18n="demo_admin_btn">ورود مدیر سامانه (Admin)</button>
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- FAQ Accordion Section -->
+  <section class="pv-section" id="faq" style="padding-top:1rem;">
+    <div class="pv-section-header">
+      <h2>پرسش‌های متداول سامانه پیوند</h2>
+      <p class="text-muted mb-0">پاسخ شفاف به پرتکرارترین پرسش‌های دانشجویان، پژوهشگران و اساتید درباره نحوه کار سامانه</p>
+    </div>
+    <div class="pv-accordion" id="landing-faq-accordion">
+      <div class="pv-accordion-item open">
+        <button type="button" class="pv-accordion-trigger" aria-expanded="true" aria-controls="faq-panel-1">
+          <span>آیا یادداشت‌های شخصی من در مقالات اشتراکی برای سایر کاربران یا استاد دیده می‌شود؟</span>
+          <span class="pv-accordion-chevron" aria-hidden="true">+</span>
+        </button>
+        <div class="pv-accordion-panel" id="faq-panel-1">
+          خیر. بر اساس قانون محرمانگی سامانه (BR-04)، یادداشت‌های خصوصی هر پژوهشگر کاملاً محرمانه هستند و حتی در مقالاتی که با دیگران به اشتراک گذاشته می‌شوند، هیچ کاربری (حتی مالک مقاله یا مدیر سامانه) به یادداشت شخصی شما دسترسی ندارد.
+        </div>
+      </div>
+      <div class="pv-accordion-item">
+        <button type="button" class="pv-accordion-trigger" aria-expanded="false" aria-controls="faq-panel-2">
+          <span>تفاوت دسته‌بندی‌های علمی (۵۰۲ موضوع) با کلیدواژه‌های آزاد چیست؟</span>
+          <span class="pv-accordion-chevron" aria-hidden="true">+</span>
+        </button>
+        <div class="pv-accordion-panel" id="faq-panel-2" hidden>
+          دسته‌بندی‌های علمی پیوند بر پایه یک درخت استاندارد ۵۰۲ موضوعی در علوم کامپیوتر، مهندسی کامپیوتر و فناوری اطلاعات (۲۳ حوزه اصلی + ۴۷۹ زیرشاخه) سازمان‌دهی شده‌اند تا جست‌وجوی سلسله‌مراتبی و گزارش‌گیری دقیق ممکن باشد؛ در حالی که کلیدواژه‌ها برچسب‌های آزاد و تخصصی پژوهشگر برای هر مقاله هستند.
+        </div>
+      </div>
+      <div class="pv-accordion-item">
+        <button type="button" class="pv-accordion-trigger" aria-expanded="false" aria-controls="faq-panel-3">
+          <span>تغییر وضعیت مطالعه من روی مقاله اشتراکی، وضعیت سایر هم‌گروهی‌ها را تغییر می‌دهد؟</span>
+          <span class="pv-accordion-chevron" aria-hidden="true">+</span>
+        </button>
+        <div class="pv-accordion-panel" id="faq-panel-3" hidden>
+          خیر. بر اساس قانون BR-07 و BR-08، وضعیت مطالعه (در صف، در حال مطالعه، تمام‌شده) برای هر کاربر به‌صورت کاملاً مستقل ذخیره می‌شود و تغییر وضعیت شما هیچ اثری بر پیشرفت سایر پژوهشگران ندارد.
+        </div>
+      </div>
+      <div class="pv-accordion-item">
+        <button type="button" class="pv-accordion-trigger" aria-expanded="false" aria-controls="faq-panel-4">
+          <span>آیا می‌توانم سامانه پیوند را بدون نصب سرور و به‌صورت مستقیم در مرورگر اجرا کنم؟</span>
+          <span class="pv-accordion-chevron" aria-hidden="true">+</span>
+        </button>
+        <div class="pv-accordion-panel" id="faq-panel-4" hidden>
+          بله. فاز دوم پیوند با بسته یکپارچه بدون خطای CORS طراحی شده و هم به‌صورت مستقیم از طریق فایل محلی (<code>file://</code>) و هم روی سرور محلی (<code>localhost</code>) با ذخیره‌سازی پایدار در <code>localStorage</code> به‌طور کامل اجرا می‌شود.
+        </div>
+      </div>
+      <div class="pv-accordion-item">
+        <button type="button" class="pv-accordion-trigger" aria-expanded="false" aria-controls="faq-panel-5">
+          <span>اگر موضوع علمی مدنظر من در درخت ۵۰۲ موضوع وجود نداشته باشد چه کار کنم؟</span>
+          <span class="pv-accordion-chevron" aria-hidden="true">+</span>
+        </button>
+        <div class="pv-accordion-panel" id="faq-panel-5" hidden>
+          در صفحه ثبت مقاله، دکمه «پیشنهاد موضوع جدید» در دسترس تمام پژوهشگران قرار دارد. پیشنهاد شما با وضعیت «در انتظار بررسی» برای مدیر سامانه ارسال می‌شود و پس از تأیید، به‌صورت خودکار در درخت موضوعات تمام بخش‌ها فعال خواهد شد.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Registration CTA Banner -->
+  <section class="pv-section" id="cta-register" style="padding-top:0.5rem;padding-bottom:3rem;">
+    <div class="pv-cta-banner">
+      <div style="max-width:660px;">
+        <span class="pv-badge" style="background:rgba(200,164,93,0.2);color:#F2DCA8;border:1px solid rgba(200,164,93,0.4);margin-bottom:0.75rem;">شروع مسیر پژوهش منظم</span>
+        <h2 style="color:#FFFFFF;font-size:1.55rem;margin-bottom:0.5rem;">آماده‌اید کتابخانه مقالات و هم‌اندیشی پژوهشی خود را حرفه‌ای مدیریت کنید؟</h2>
+        <p class="mb-0" style="color:#D8ECE0;font-size:0.92rem;line-height:1.8;">همین حالا حساب پژوهشگری خود را بسازید یا با یکی از حساب‌های آزمایشی تمام امکانات پیوند را تجربه کنید.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="./pages/public/auth.html?mode=register" class="pv-btn pv-btn-gold pv-btn-lg">ثبت‌نام رایگان پژوهشگر</a>
+        <a href="./pages/public/auth.html?mode=login" class="pv-btn pv-btn-secondary pv-btn-lg">ورود به حساب کاربری</a>
       </div>
     </div>
   </section>

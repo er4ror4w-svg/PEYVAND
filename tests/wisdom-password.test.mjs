@@ -80,12 +80,12 @@ const admin = UserService.getUserById(5);
 const sara = UserService.getUserById(1);
 
 // === PART 1: QURANIC VERSES & HADITHS ===
-await test('WIS-01: Public Hero feed loads exactly 6 approved authentic entries (4 Quran + 2 Al-Kafi Hadiths)', () => {
+await test('WIS-01: Public Hero feed loads exactly 12 approved authentic entries (11 Quran + 1 strict Al-Kafi Hadith)', () => {
   const pub = WisdomService.getPublicQuotes();
-  assert(pub.length === 6, `Expected 6 approved public quotes, got ${pub.length}`);
+  assert(pub.length === 12, `Expected 12 approved public quotes, got ${pub.length}`);
   assert(pub[0].arabic_text.includes('رَّبِّ زِدْنِي عِلْمًا'), 'Featured first verse must be Taha 114');
-  assert(pub.filter((q) => q.type === 'QURAN').length === 4, 'Expected 4 Quranic verses');
-  assert(pub.filter((q) => q.type === 'HADITH').length === 2, 'Expected 2 Al-Kafi hadiths');
+  assert(pub.filter((q) => q.type === 'QURAN').length === 11, 'Expected 11 Quranic verses');
+  assert(pub.filter((q) => q.type === 'HADITH').length === 1, 'Expected 1 strict Al-Kafi hadith');
   for (const q of pub) {
     assert(q.source_citation && q.source_citation.length > 5, `Missing source on quote ${q.id}`);
     assert(!q.source_citation.includes('صحیح‌السند') && !(q.narrator_note || '').includes('صحیح‌السند'), 'Must not label hadith as صحیح‌السند without chain verification');

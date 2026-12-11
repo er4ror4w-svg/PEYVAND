@@ -897,7 +897,7 @@ export const PaperService = {
    */
   searchAndFilter(
     user,
-    { search = '', categoryId = '', subtopicId = '', status = '', scope = 'all', sort = 'newest', page = 1, pageSize = 6 } = {}
+    { search = '', categoryId = '', subtopicId = '', status = '', year = '', scope = 'all', sort = 'newest', page = 1, pageSize = 6 } = {}
   ) {
     let papers = this.getAccessiblePapers(user);
     const summaries = DataRepository.getAll('summaries');
@@ -943,6 +943,11 @@ export const PaperService = {
       papers = papers.filter((p) => (progressMap.get(p.id) || READING_STATUS.QUEUED) === status);
     }
 
+    if (year) {
+      const yrNum = Number(year);
+      if (yrNum) papers = papers.filter((p) => Number(p.publication_year) === yrNum);
+    }
+
     if (search.trim()) {
       const q = normalizeText(search);
       papers = papers.filter((p) => {
@@ -968,6 +973,8 @@ export const PaperService = {
     // Sorting
     if (sort === 'newest') {
       papers.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    } else if (sort === 'oldest') {
+      papers.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     } else if (sort === 'year_desc') {
       papers.sort((a, b) => b.publication_year - a.publication_year);
     } else if (sort === 'year_asc') {

@@ -14,7 +14,7 @@ import {
   Modal,
   Toast
 } from '../components/ui.js';
-import { escapeHtml } from '../utils/helpers.js';
+import { escapeHtml, normalizeText } from '../utils/helpers.js';
 
 (async function init() {
   await StorageService.init();
@@ -108,10 +108,25 @@ import { escapeHtml } from '../utils/helpers.js';
     });
   }
 
+  let searchQuery = '';
+
   function render() {
     const container = document.getElementById('reading-lists-container');
-    const lists = ReadingListService.getMyLists(user.id);
+    const countEl = document.getElementById('rl-search-count');
+    const allLists = ReadingListService.getMyLists(user.id);
     const paperMap = new Map(PaperService.getAccessiblePapers(user).map((p) => [p.id, p]));
+    const nq = normalizeText(searchQuery);
+    const lists = nq
+      ? allLists.filter((list) => {
+          const listMatch = normalizeText(`${list.title} ${list.description || ''}`).includes(nq);
+          const itemMatch = list.items.some((i) => {
+            const p = paperMap.get(i.paper_id);
+            return p && normalizeText(`${p.title} ${p.authors}`).includes(nq);
+          });
+          return listMatch || itemMatch;
+        })
+      : allLists;
+    if (countEl) countEl.textContent = `${lists.length} فهرست مطالعه`;
 
     if (lists.length === 0) {
       container.innerHTML = renderEmptyState({
@@ -150,7 +165,7 @@ import { escapeHtml } from '../utils/helpers.js';
                 validItems.length === 0
                   ? '<p class="text-sm text-muted mb-0">هنوز مقاله‌ای در این فهرست قرار ندارد.</p>'
                   : validItems
-                      .map((item) => {
+                      .map((item, idx) => {
                         const p = paperMap.get(item.paper_id);
                         const st = ReadingProgressService.getStatus(user.id, p.id);
                         return `
@@ -160,6 +175,8 @@ import { escapeHtml } from '../utils/helpers.js';
                               <div class="text-xs text-muted">${escapeHtml(p.authors)}</div>
                             </div>
                             <div class="d-flex align-center gap-1">
+                              <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm btn-move-up" data-list-id="${list.id}" data-paper-id="${p.id}" ${idx === 0 ? 'disabled' : ''} title="انتقال به بالا" aria-label="انتقال مقاله به بالا">↑</button>
+                              <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm btn-move-down" data-list-id="${list.id}" data-paper-id="${p.id}" ${idx === validItems.length - 1 ? 'disabled' : ''} title="انتقال به پایین" aria-label="انتقال مقاله به پایین">↓</button>
                               <select class="pv-select rl-status-sel" data-paper-id="${p.id}" style="padding:0.25rem 0.45rem;font-size:0.78rem;width:auto;" aria-label="تغییر وضعیت مطالعه">
                                 <option value="QUEUED" ${st === 'QUEUED' ? 'selected' : ''}>در صف</option>
                                 <option value="READING" ${st === 'READING' ? 'selected' : ''}>در حال مطالعه</option>
@@ -221,6 +238,20 @@ import { escapeHtml } from '../utils/helpers.js';
       });
     });
 
+    container.querySelectorAll('.btn-move-up').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = ReadingListService.moveItem(user.id, Number(btn.dataset.listId), Number(btn.dataset.paperId), 'up');
+        if (res.ok) render();
+      });
+    });
+
+    container.querySelectorAll('.btn-move-down').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = ReadingListService.moveItem(user.id, Number(btn.dataset.listId), Number(btn.dataset.paperId), 'down');
+        if (res.ok) render();
+      });
+    });
+
     container.querySelectorAll('.rl-status-sel').forEach((sel) => {
       sel.addEventListener('change', (e) => {
         const res = ReadingProgressService.updateStatus(user, Number(e.target.dataset.paperId), e.target.value);
@@ -232,6 +263,13 @@ import { escapeHtml } from '../utils/helpers.js';
     });
   }
 
+  const searchInp = document.getElementById('rl-search-input');
+  if (searchInp) {
+    searchInp.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+  }
   document.getElementById('btn-new-list').addEventListener('click', () => openListFormModal(null));
   render();
 })();

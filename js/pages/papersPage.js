@@ -8,7 +8,7 @@ import { StorageService } from '../core/storage.js';
 import { AccessControl } from '../core/permissions.js';
 import { ROLES, PAGE_SIZE_DEFAULT } from '../config/constants.js';
 import { PaperService, CategoryService } from '../services/paperService.js';
-import { ReadingListService } from '../services/studyService.js';
+import { ReadingListService, ReadingProgressService } from '../services/studyService.js';
 import { UserService } from '../services/authService.js';
 import { FavoriteService } from '../services/favoriteService.js';
 import { I18n } from '../core/i18n.js';
@@ -52,7 +52,31 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
   const statusSelect = document.getElementById('filter-status');
   const scopeSelect = document.getElementById('filter-scope');
   const sortSelect = document.getElementById('filter-sort');
+  const yearSelect = document.getElementById('filter-year');
   const clearBtn = document.getElementById('clear-filters-btn');
+  const toggleFiltersBtn = document.getElementById('toggle-filters-btn');
+  const filterPanel = document.getElementById('papers-filter-panel');
+  const bulkBar = document.getElementById('papers-bulk-bar');
+  const bulkSelectAll = document.getElementById('bulk-select-all');
+  const bulkCountEl = document.getElementById('bulk-selected-count');
+  const selectedIds = new Set();
+
+  if (toggleFiltersBtn && filterPanel) {
+    toggleFiltersBtn.addEventListener('click', () => {
+      const hidden = filterPanel.classList.toggle('hidden');
+      toggleFiltersBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+  }
+
+  if (yearSelect) {
+    const years = Array.from(new Set(PaperService.getAccessiblePapers(user).map((p) => Number(p.publication_year)).filter(Boolean))).sort((a, b) => b - a);
+    years.forEach((yr) => {
+      const opt = document.createElement('option');
+      opt.value = String(yr);
+      opt.textContent = String(yr);
+      yearSelect.appendChild(opt);
+    });
+  }
 
   // Ensure "favorites" scope option exists
   if (scopeSelect && !scopeSelect.querySelector('option[value="favorites"]')) {
@@ -84,6 +108,7 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
     search: getQueryParam('q') || '',
     categoryId: getQueryParam('category') || '',
     status: getQueryParam('status') || '',
+    year: getQueryParam('year') || '',
     scope: getQueryParam('scope') || 'all',
     sort: getQueryParam('sort') || 'newest',
     viewMode: savedView,
@@ -209,6 +234,7 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
     state.search = '';
     state.categoryId = '';
     state.status = '';
+    state.year = '';
     state.scope = 'all';
     state.sort = 'newest';
     state.page = 1;
@@ -216,6 +242,7 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
     categorySelect.value = '';
     if (papersTopicPicker) papersTopicPicker.setValue(null);
     statusSelect.value = '';
+    if (yearSelect) yearSelect.value = '';
     scopeSelect.value = 'all';
     sortSelect.value = 'newest';
     render();
@@ -229,10 +256,14 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
             const owner = UserService.getUserById(p.owner_id);
             const isFav = FavoriteService.isFavorite(user.id, p.id);
             const catName = catMap.get(p.category_id) || '—';
+            const isSelected = selectedIds.has(p.id);
             return `
-              <article class="pv-paper-card">
+              <article class="pv-paper-card ${isSelected ? 'pv-selected' : ''}">
                 <div class="pv-paper-cover">
-                  <span class="pv-badge" style="background:rgba(168,213,184,0.18);color:#A8D5B8;border:1px solid rgba(168,213,184,0.28);">${escapeHtml(catName)}</span>
+                  <div class="d-flex align-center gap-2">
+                    <input type="checkbox" class="pv-paper-select-chk" data-select-id="${p.id}" ${isSelected ? 'checked' : ''} aria-label="انتخاب مقاله ${escapeHtml(p.title)}">
+                    <span class="pv-badge" style="background:rgba(168,213,184,0.18);color:#A8D5B8;border:1px solid rgba(168,213,184,0.28);">${escapeHtml(catName)}</span>
+                  </div>
                   <div class="d-flex align-center gap-2">
                     <span class="text-xs fw-bold" style="color:#E2F2E8;">${p.publication_year}</span>
                     <button
@@ -288,6 +319,7 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
         <table class="pv-table">
           <thead>
             <tr>
+              <th style="width:36px;">انتخاب</th>
               <th style="width:42px;">${pvIcon('star', 15)}</th>
               <th>${escapeHtml(I18n.pick('مقاله و نویسندگان', 'Paper & Authors'))}</th>
               <th>${escapeHtml(I18n.pick('دسته‌بندی', 'Category'))}</th>
@@ -302,8 +334,10 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
               .map((p) => {
                 const owner = UserService.getUserById(p.owner_id);
                 const isFav = FavoriteService.isFavorite(user.id, p.id);
+                const isSelected = selectedIds.has(p.id);
                 return `
                   <tr>
+                    <td><input type="checkbox" class="pv-paper-select-chk" data-select-id="${p.id}" ${isSelected ? 'checked' : ''} aria-label="انتخاب مقاله ${escapeHtml(p.title)}"></td>
                     <td>
                       <button
                         type="button"
@@ -391,6 +425,28 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
 
     container.innerHTML = state.viewMode === 'grid' ? renderGridView(items) : renderTableView(items);
 
+    const syncBulkBar = () => {
+      if (!bulkBar) return;
+      const count = selectedIds.size;
+      bulkBar.classList.toggle('hidden', count === 0);
+      if (bulkCountEl) bulkCountEl.textContent = `${count} مقاله انتخاب شده`;
+      if (bulkSelectAll) {
+        bulkSelectAll.checked = items.length > 0 && items.every((p) => selectedIds.has(p.id));
+      }
+    };
+    syncBulkBar();
+
+    container.querySelectorAll('[data-select-id]').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const pid = Number(chk.dataset.selectId);
+        if (chk.checked) selectedIds.add(pid);
+        else selectedIds.delete(pid);
+        const card = chk.closest ? chk.closest('.pv-paper-card') : null;
+        if (card) card.classList.toggle('pv-selected', chk.checked);
+        syncBulkBar();
+      });
+    });
+
     // Bookmark toggle
     container.querySelectorAll('[data-fav-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -475,6 +531,108 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
     state.page = 1;
     render();
   });
+  if (yearSelect) {
+    if (state.year) yearSelect.value = state.year;
+    yearSelect.addEventListener('change', (e) => {
+      state.year = e.target.value;
+      state.page = 1;
+      render();
+    });
+  }
+
+  if (bulkSelectAll) {
+    bulkSelectAll.addEventListener('change', () => {
+      const visibleChecks = document.querySelectorAll('[data-select-id]');
+      visibleChecks.forEach((chk) => {
+        const pid = Number(chk.dataset.selectId);
+        chk.checked = bulkSelectAll.checked;
+        if (bulkSelectAll.checked) selectedIds.add(pid);
+        else selectedIds.delete(pid);
+      });
+      render();
+    });
+  }
+
+  const bulkClearBtn = document.getElementById('bulk-clear-btn');
+  if (bulkClearBtn) {
+    bulkClearBtn.addEventListener('click', () => {
+      selectedIds.clear();
+      render();
+    });
+  }
+
+  const bulkBookmarkBtn = document.getElementById('bulk-bookmark-btn');
+  if (bulkBookmarkBtn) {
+    bulkBookmarkBtn.addEventListener('click', () => {
+      let added = 0;
+      selectedIds.forEach((pid) => {
+        if (!FavoriteService.isFavorite(user.id, pid)) {
+          FavoriteService.toggle(user.id, pid);
+          added++;
+        }
+      });
+      Toast.success(added > 0 ? `${added} مقاله به علاقه‌مندی‌ها اضافه شد.` : 'همه مقالات انتخاب‌شده قبلاً نشان‌گذاری شده بودند.');
+      selectedIds.clear();
+      render();
+    });
+  }
+
+  const bulkStatusBtn = document.getElementById('bulk-status-apply-btn');
+  const bulkStatusSel = document.getElementById('bulk-status-select');
+  if (bulkStatusBtn && bulkStatusSel) {
+    bulkStatusBtn.addEventListener('click', () => {
+      const nextSt = bulkStatusSel.value;
+      let updated = 0;
+      selectedIds.forEach((pid) => {
+        const r = ReadingProgressService.updateStatus(user, pid, nextSt);
+        if (r.ok) updated++;
+      });
+      Toast.success(`وضعیت مطالعه ${updated} مقاله به‌روزرسانی شد.`);
+      selectedIds.clear();
+      render();
+    });
+  }
+
+  const bulkAddListBtn = document.getElementById('bulk-add-list-btn');
+  if (bulkAddListBtn) {
+    bulkAddListBtn.addEventListener('click', () => {
+      const myLists = ReadingListService.getMyLists(user.id);
+      if (myLists.length === 0) {
+        Toast.warning('ابتدا یک فهرست مطالعه ایجاد کنید.');
+        return;
+      }
+      Modal.open({
+        title: `افزودن گروهی ${selectedIds.size} مقاله به فهرست مطالعه`,
+        bodyHtml: `
+          <div class="pv-form-group mb-0">
+            <label for="bulk-modal-list-sel" class="pv-label">انتخاب فهرست مقصد</label>
+            <select id="bulk-modal-list-sel" class="pv-select">
+              ${myLists.map((l) => `<option value="${l.id}">${escapeHtml(l.title)} (${l.items.length})</option>`).join('')}
+            </select>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" class="pv-btn pv-btn-secondary" id="bulk-l-cancel">انصراف</button>
+          <button type="button" class="pv-btn pv-btn-primary" id="bulk-l-ok">افزودن گروهی</button>
+        `,
+        onMount(overlay) {
+          overlay.querySelector('#bulk-l-cancel').addEventListener('click', () => Modal.close());
+          overlay.querySelector('#bulk-l-ok').addEventListener('click', () => {
+            const listId = Number(overlay.querySelector('#bulk-modal-list-sel').value);
+            let count = 0;
+            selectedIds.forEach((pid) => {
+              if (ReadingListService.addPaperToList(user, listId, pid).ok) count++;
+            });
+            Modal.close();
+            Toast.success(`${count} مقاله به فهرست مطالعه اضافه شد.`);
+            selectedIds.clear();
+            render();
+          });
+        }
+      });
+    });
+  }
+
   clearBtn.addEventListener('click', resetFilters);
 
   mountShell();

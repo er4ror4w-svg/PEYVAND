@@ -103,6 +103,7 @@ export function computeTopPapers(papers, shares, comments, summaries) {
               <span class="pv-wisdom-type-pill" id="wisdom-type-pill"></span>
             </div>
             <div class="pv-wisdom-controls">
+              <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-catalog-btn" title="مشاهده فهرست کامل آیات قرآن کریم و حدیث علمی">فهرست کامل آیات (${quotes.length})</button>
               <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-prev-btn" aria-label="آیه یا حدیث قبلی" title="قبلی">‹ قبلی</button>
               <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-pause-btn" aria-pressed="false" title="توقف یا ادامه چرخش خودکار">توقف چرخش</button>
               <button type="button" class="pv-wisdom-ctrl-btn" id="wisdom-next-btn" aria-label="آیه یا حدیث بعدی" title="بعدی">بعدی ›</button>
@@ -135,12 +136,22 @@ export function computeTopPapers(papers, shares, comments, summaries) {
         const q = quotes[idx];
         if (!q) return;
         const applyContent = () => {
-          typePill.textContent = q.type === 'QURAN' ? `آیه قرآن کریم • ${q.title}` : `حدیث علمی • ${q.title}`;
+          const isHadith = q.type === 'HADITH';
+          typePill.textContent = isHadith ? 'حدیث علمی' : `آیه قرآن کریم • ${q.title}`;
           arabicEl.textContent = `«${q.arabic_text}»`;
-          transEl.textContent = `«${q.translation_fa}»`;
+          if (isHadith) {
+            // STRICT Section 3.3 Rule: Display ONLY exact Arabic text and exact book citation for Hadith
+            transEl.textContent = '';
+            transEl.style.display = 'none';
+            noteEl.textContent = '';
+            noteEl.style.display = 'none';
+          } else {
+            transEl.textContent = q.translation_fa ? `«${q.translation_fa}»` : '';
+            transEl.style.display = q.translation_fa ? 'block' : 'none';
+            noteEl.textContent = q.narrator_note || '';
+            noteEl.style.display = q.narrator_note ? 'block' : 'none';
+          }
           sourceEl.textContent = `منبع: ${q.source_citation}`;
-          noteEl.textContent = q.narrator_note || '';
-          noteEl.style.display = q.narrator_note ? 'block' : 'none';
           dotsEl.innerHTML = quotes
             .map(
               (item, i) =>
@@ -201,9 +212,78 @@ export function computeTopPapers(papers, shares, comments, summaries) {
         else restartTimer();
       });
 
+      const catalogBtn = document.getElementById('wisdom-catalog-btn');
+      if (catalogBtn) {
+        catalogBtn.addEventListener('click', () => {
+          const quranItems = quotes.filter((x) => x.type === 'QURAN');
+          const hadithItems = quotes.filter((x) => x.type === 'HADITH');
+          Modal.open({
+            title: `فهرست کامل آیات قرآن کریم (${quranItems.length} آیه) و حدیث علمی`,
+            bodyHtml: `
+              <div class="mb-3">
+                <input type="search" id="wisdom-catalog-search" class="pv-input" placeholder="جست‌وجو در سوره، متن عربی یا ترجمه آیات...">
+              </div>
+              <div class="pv-wisdom-catalog-list" id="wisdom-catalog-list"></div>
+            `,
+            footerHtml: '<button type="button" class="pv-btn pv-btn-primary" id="wisdom-catalog-close">بستن</button>',
+            onMount(overlay) {
+              const listHost = overlay.querySelector('#wisdom-catalog-list');
+              const searchInp = overlay.querySelector('#wisdom-catalog-search');
+              const renderCatalog = (term = '') => {
+                const nq = normalizeText(term);
+                const visible = quotes.filter((item) => {
+                  if (!nq) return true;
+                  return normalizeText(`${item.title} ${item.arabic_text} ${item.translation_fa || ''} ${item.source_citation || ''} ${item.surah_name || ''}`).includes(nq);
+                });
+                if (visible.length === 0) {
+                  listHost.innerHTML = '<div class="text-center text-muted text-sm py-3">موردی با این عبارت یافت نشد.</div>';
+                  return;
+                }
+                listHost.innerHTML = visible.map((item) => {
+                  const isH = item.type === 'HADITH';
+                  return `
+                    <div class="pv-wisdom-catalog-item">
+                      <div class="d-flex justify-between align-center flex-wrap gap-2 mb-2">
+                        <span class="pv-badge ${isH ? 'pv-badge-gold' : 'pv-badge-primary'}">${isH ? 'حدیث علمی' : escapeHtml(item.surah_name ? `سوره ${item.surah_name} • آیه ${item.ayah_range || ''}` : 'آیه قرآن کریم')}</span>
+                        ${!isH ? `<span class="text-xs fw-bold text-muted">${escapeHtml(item.title)}</span>` : ''}
+                      </div>
+                      <div lang="ar" dir="rtl" style="font-family:'Amiri','Vazirmatn',serif;font-size:1.18rem;line-height:2;color:var(--pv-heading-color);margin-bottom:0.35rem;">«${escapeHtml(item.arabic_text)}»</div>
+                      ${!isH && item.translation_fa ? `<div class="text-sm mb-2" style="line-height:1.8;">«${escapeHtml(item.translation_fa)}»</div>` : ''}
+                      <div class="text-xs fw-bold" style="color:var(--pv-primary);">منبع: ${escapeHtml(item.source_citation)}</div>
+                    </div>
+                  `;
+                }).join('');
+              };
+              renderCatalog('');
+              if (searchInp) searchInp.addEventListener('input', (e) => renderCatalog(e.target.value));
+              overlay.querySelector('#wisdom-catalog-close').addEventListener('click', () => Modal.close());
+            }
+          });
+        });
+      }
+
       renderQuote(0, false);
       restartTimer();
     }
+  }
+
+  // 0.5 Accessible FAQ Accordion on Landing Page
+  const faqRoot = document.getElementById('landing-faq-accordion');
+  if (faqRoot) {
+    faqRoot.querySelectorAll('.pv-accordion-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!isOpen));
+        if (item) item.classList.toggle('open', !isOpen);
+        if (panel) {
+          if (isOpen) panel.setAttribute('hidden', '');
+          else panel.removeAttribute('hidden');
+        }
+      });
+    });
   }
 
   // 1. Live Hero Preview & System Stats Bar

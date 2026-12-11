@@ -82,6 +82,7 @@ import {
             <span class="pv-badge pv-badge-gold">سال ${paper.publication_year}</span>
           </div>
           <div class="d-flex flex-wrap gap-2">
+            <a href="./papers.html" id="btn-back-to-results" class="pv-btn pv-btn-ghost pv-btn-sm">بازگشت به نتایج جست‌وجو</a>
             ${
               user.role === ROLES.USER
                 ? `<button type="button" id="btn-toggle-fav" class="pv-btn pv-btn-secondary pv-btn-sm">${pvIcon(FavoriteService.isFavorite(user.id, paper.id) ? 'star-fill' : 'star', 15)} <span>${FavoriteService.isFavorite(user.id, paper.id) ? 'نشان‌شده' : 'نشان‌گذاری'}</span></button>
@@ -100,7 +101,7 @@ import {
         <p class="text-sm text-muted mb-3">
           <strong>نویسندگان:</strong> ${escapeHtml(paper.authors)} &nbsp;|&nbsp;
           <strong>ثبت‌کننده (مالک):</strong> ${escapeHtml(owner?.full_name || '—')}
-          ${paper.doi ? `&nbsp;|&nbsp; <strong>DOI:</strong> <span class="ltr-text mono-text">${escapeHtml(paper.doi)}</span>` : ''}
+          ${paper.doi ? `&nbsp;|&nbsp; <strong>DOI:</strong> <span class="ltr-text mono-text">${escapeHtml(paper.doi)}</span> <button type="button" id="btn-copy-doi" class="pv-btn pv-btn-ghost pv-btn-sm" style="padding:0.1rem 0.45rem;font-size:0.74rem;" title="کپی شناسه DOI">کپی DOI</button>` : ''}
         </p>
 
         <div class="d-flex justify-between align-center flex-wrap gap-3" style="padding-top:0.85rem;border-top:1px solid var(--pv-border);">
@@ -136,12 +137,79 @@ import {
       </div>
     `;
 
+    const backBtn = document.getElementById('btn-back-to-results');
+    if (backBtn) {
+      const ref = typeof document !== 'undefined' ? (document.referrer || '') : '';
+      if (ref && (ref.includes('papers.html') || ref.includes('search.html'))) {
+        backBtn.setAttribute('href', ref);
+      } else if (user.role === ROLES.ADMIN) {
+        backBtn.setAttribute('href', '../admin/moderation.html');
+      }
+    }
+
+    const copyDoiBtn = document.getElementById('btn-copy-doi');
+    if (copyDoiBtn && paper.doi) {
+      copyDoiBtn.addEventListener('click', async () => {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(paper.doi);
+          }
+          copyDoiBtn.textContent = 'کپی شد ✓';
+          Toast.success(`شناسه DOI (${paper.doi}) کپی شد.`);
+          setTimeout(() => { copyDoiBtn.textContent = 'کپی DOI'; }, 1800);
+        } catch {
+          Toast.info(`شناسه DOI: ${paper.doi}`);
+        }
+      });
+    }
+
     const favBtn = document.getElementById('btn-toggle-fav');
     if (favBtn) {
       favBtn.addEventListener('click', () => {
         const added = FavoriteService.toggle(user.id, paper.id);
         Toast.info(added ? 'مقاله به علاقه‌مندی‌ها اضافه شد.' : 'مقاله از علاقه‌مندی‌ها حذف شد.');
-        
+        renderHeader();
+      });
+    }
+
+    const statusSel = document.getElementById('detail-status-select');
+    if (statusSel) {
+      statusSel.addEventListener('change', (e) => {
+        const res = ReadingProgressService.updateStatus(user, paper.id, e.target.value);
+        if (res.ok) {
+          Toast.success('وضعیت مطالعه مستقل شما ذخیره شد (قانون BR-07).');
+          renderHeader();
+        } else {
+          Toast.error(res.error);
+        }
+      });
+    }
+
+    const pdfBtn = document.getElementById('btn-view-pdf');
+    if (pdfBtn) {
+      pdfBtn.addEventListener('click', () => {
+        if (pdfPreview && pdfPreview.dataUrl) {
+          Modal.open({
+            title: `پیش‌نمایش PDF — ${paper.file_name}`,
+            bodyHtml: `<iframe src="${pdfPreview.dataUrl}" title="پیش‌نمایش فایل PDF" style="width:100%;height:62vh;border:1px solid var(--pv-border);border-radius:8px;"></iframe>`
+          });
+        } else {
+          Modal.open({
+            title: 'اطلاعات فایل PDF مقاله (داده‌های نمونه)',
+            bodyHtml: `
+              <p class="text-sm"><strong>نام فایل:</strong> <span class="ltr-text mono-text">${escapeHtml(paper.file_name)}</span></p>
+              <p class="text-sm"><strong>حجم:</strong> ${formatFileSize(paper.file_size_kb)}</p>
+              <p class="text-sm"><strong>مسیر شبیه‌سازی‌شده:</strong> <span class="ltr-text mono-text">${escapeHtml(paper.file_path)}</span></p>
+              <div class="pv-alert pv-alert-info text-xs mb-0">
+                <span>در فاز دوم (Frontend)، فایل‌های Seed صرفاً دارای فراداده هستند. اگر فایل PDF جدیدی (زیر ۱.۲ مگابایت) در فرم ویرایش یا ثبت بارگذاری کنید، پیش‌نمایش واقعی آن در همین پنجره نمایش داده می‌شود.</span>
+              </div>
+            `
+          });
+        }
+      });
+    }
+  }
+
   function renderTopicsAndRelatedPapers() {
     const host = document.getElementById('paper-header-card');
     if (!host) return;
@@ -189,49 +257,6 @@ import {
           : ''
       }
     `;
-  }
-
-  renderHeader();
-  renderTopicsAndRelatedPapers();
-      });
-    }
-
-    const statusSel = document.getElementById('detail-status-select');
-    if (statusSel) {
-      statusSel.addEventListener('change', (e) => {
-        const res = ReadingProgressService.updateStatus(user, paper.id, e.target.value);
-        if (res.ok) {
-          Toast.success('وضعیت مطالعه مستقل شما ذخیره شد (قانون BR-07).');
-          renderHeader();
-        } else {
-          Toast.error(res.error);
-        }
-      });
-    }
-
-    const pdfBtn = document.getElementById('btn-view-pdf');
-    if (pdfBtn) {
-      pdfBtn.addEventListener('click', () => {
-        if (pdfPreview && pdfPreview.dataUrl) {
-          Modal.open({
-            title: `پیش‌نمایش PDF — ${paper.file_name}`,
-            bodyHtml: `<iframe src="${pdfPreview.dataUrl}" title="پیش‌نمایش فایل PDF" style="width:100%;height:62vh;border:1px solid var(--pv-border);border-radius:8px;"></iframe>`
-          });
-        } else {
-          Modal.open({
-            title: 'اطلاعات فایل PDF مقاله (داده‌های نمونه)',
-            bodyHtml: `
-              <p class="text-sm"><strong>نام فایل:</strong> <span class="ltr-text mono-text">${escapeHtml(paper.file_name)}</span></p>
-              <p class="text-sm"><strong>حجم:</strong> ${formatFileSize(paper.file_size_kb)}</p>
-              <p class="text-sm"><strong>مسیر شبیه‌سازی‌شده:</strong> <span class="ltr-text mono-text">${escapeHtml(paper.file_path)}</span></p>
-              <div class="pv-alert pv-alert-info text-xs mb-0">
-                <span>در فاز دوم (Frontend)، فایل‌های Seed صرفاً دارای فراداده هستند. اگر فایل PDF جدیدی (زیر ۱.۲ مگابایت) در فرم ویرایش یا ثبت بارگذاری کنید، پیش‌نمایش واقعی آن در همین پنجره نمایش داده می‌شود.</span>
-              </div>
-            `
-          });
-        }
-      });
-    }
   }
 
   function renderSummary() {
@@ -510,6 +535,7 @@ import {
   });
 
   renderHeader();
+  renderTopicsAndRelatedPapers();
   renderSummary();
   renderAttachments();
   renderNotes();

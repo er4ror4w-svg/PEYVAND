@@ -19,11 +19,14 @@
             <h1 class="pv-page-title">کتابخانه مقالات و کاوش</h1>
             <p class="pv-page-subtitle">جست‌وجو در عنوان، نویسندگان و خلاصه مقالات مجاز (شخصی و اشتراکی)</p>
           </div>
-          <a href="./paper-form.html" class="pv-btn pv-btn-primary">＋ ثبت مقاله جدید</a>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="toggle-filters-btn" class="pv-btn pv-btn-secondary" aria-expanded="true">فیلترها</button>
+            <a href="./paper-form.html" class="pv-btn pv-btn-primary">＋ ثبت مقاله جدید</a>
+          </div>
         </div>
 
         <!-- Search & Filter Bar -->
-        <section class="pv-card mb-4" aria-label="جست‌وجو و فیلتر مقالات">
+        <section class="pv-card mb-4" id="papers-filter-panel" aria-label="جست‌وجو و فیلتر مقالات">
           <div class="pv-card-body">
             <div class="pv-grid pv-grid-4">
               <div>
@@ -55,6 +58,7 @@
                   </select>
                   <select id="filter-sort" class="pv-select" aria-label="مرتب‌سازی">
                     <option value="newest">جدیدترین</option>
+                    <option value="oldest">قدیمی‌ترین</option>
                     <option value="popular">محبوب‌ترین</option>
                     <option value="year_desc">سال (نزولی)</option>
                     <option value="year_asc">سال (صعودی)</option>
@@ -63,14 +67,44 @@
                 </div>
               </div>
             </div>
-            <div class="mt-3">
-              <label class="pv-label text-xs text-muted mb-1">انتخاب دقیق زیرموضوع از درخت ۵۰۲ موضوع علوم کامپیوتر و فناوری اطلاعات</label>
-              <div id="papers-tree-picker"></div>
+            <div class="row g-2 mt-2 align-end">
+              <div class="col-md-3">
+                <label for="filter-year" class="pv-label text-xs text-muted mb-1">سال انتشار</label>
+                <select id="filter-year" class="pv-select">
+                  <option value="">همه سال‌ها</option>
+                </select>
+              </div>
+              <div class="col-md-9">
+                <label class="pv-label text-xs text-muted mb-1">انتخاب دقیق زیرموضوع از درخت ۵۰۲ موضوع علوم کامپیوتر و فناوری اطلاعات</label>
+                <div id="papers-tree-picker"></div>
+              </div>
             </div>
             <div class="d-flex justify-between align-center flex-wrap gap-2 mt-3">
               <div id="results-summary" class="text-sm text-muted"></div>
               <button type="button" id="clear-filters-btn" class="pv-btn pv-btn-ghost pv-btn-sm">پاک کردن فیلترها</button>
             </div>
+          </div>
+        </section>
+
+        <!-- Bulk Actions Bar -->
+        <section id="papers-bulk-bar" class="pv-bulk-bar hidden" aria-label="عملیات گروهی روی مقالات انتخاب‌شده">
+          <div class="d-flex align-center gap-2 flex-wrap">
+            <label class="d-flex align-center gap-1 text-sm fw-bold mb-0" style="cursor:pointer;">
+              <input type="checkbox" id="bulk-select-all" class="pv-paper-select-chk">
+              <span>انتخاب همه صفحه</span>
+            </label>
+            <span class="pv-badge pv-badge-primary" id="bulk-selected-count">۰ مقاله انتخاب شده</span>
+          </div>
+          <div class="d-flex align-center gap-2 flex-wrap">
+            <button type="button" id="bulk-add-list-btn" class="pv-btn pv-btn-secondary pv-btn-sm">افزودن گروهی به فهرست</button>
+            <button type="button" id="bulk-bookmark-btn" class="pv-btn pv-btn-secondary pv-btn-sm">نشان‌گذاری گروهی</button>
+            <select id="bulk-status-select" class="pv-select" style="width:auto;padding:0.25rem 0.5rem;font-size:0.8rem;" aria-label="وضعیت مطالعه گروهی">
+              <option value="QUEUED">در صف مطالعه</option>
+              <option value="READING">در حال مطالعه</option>
+              <option value="COMPLETED">تمام‌شده</option>
+            </select>
+            <button type="button" id="bulk-status-apply-btn" class="pv-btn pv-btn-primary pv-btn-sm">اعمال وضعیت</button>
+            <button type="button" id="bulk-clear-btn" class="pv-btn pv-btn-ghost pv-btn-sm">لغو انتخاب</button>
           </div>
         </section>
 

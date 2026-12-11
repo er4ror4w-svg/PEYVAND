@@ -1,8 +1,10 @@
 /**
  * PEYVAND WisdomService — Authentic Quranic Verses & Hadiths Management
- * Strict publication rule:
- * - Only APPROVED, active entries with complete Arabic text, Persian translation,
- *   and explicit verified source_citation can ever appear on the public Hero section.
+ * Strict publication rules:
+ * - Only APPROVED, active entries with verified source_citation appear on the public Hero section.
+ * - For QURAN entries: Arabic text, Persian translation, and verified Surah/Ayah citation are required.
+ * - For HADITH entries (Section 3.3 strict rule): ONLY exact Arabic text and exact book citation
+ *   are displayed publicly — translation_fa and narrator_note are NOT required and never forced.
  * - Unapproved, incomplete, or sourceless entries are strictly filtered out.
  */
 
@@ -19,6 +21,10 @@ export const WISDOM_STATUS = Object.freeze({
 function buildCitation(data) {
   const explicit = (data.source_citation || '').trim();
   if (explicit) return explicit;
+  if (data.type === 'QURAN' && (data.surah_name || '').trim()) {
+    const ayah = (data.ayah_range || '').trim();
+    return `قرآن کریم، سوره ${data.surah_name.trim()}${ayah ? `، آیه ${ayah}` : ''}`;
+  }
   const parts = [data.book_name, data.author, data.volume, data.page_or_number]
     .map((p) => (p || '').trim())
     .filter(Boolean);
@@ -32,17 +38,18 @@ export const WisdomService = {
 
   /**
    * Public Hero feed — NEVER returns unapproved, inactive, incomplete, or sourceless entries.
+   * For QURAN: requires arabic_text + translation_fa + source_citation.
+   * For HADITH: requires arabic_text + source_citation (translation_fa may be empty per strict display rule).
    */
   getPublicQuotes() {
     return DataRepository.getAll('wisdomQuotes')
-      .filter(
-        (q) =>
-          q.is_active === true &&
-          q.verification_status === WISDOM_STATUS.APPROVED &&
-          Boolean((q.arabic_text || '').trim()) &&
-          Boolean((q.translation_fa || '').trim()) &&
-          Boolean((q.source_citation || '').trim())
-      )
+      .filter((q) => {
+        if (q.is_active !== true || q.verification_status !== WISDOM_STATUS.APPROVED) return false;
+        if (!Boolean((q.arabic_text || '').trim())) return false;
+        if (!Boolean((q.source_citation || '').trim())) return false;
+        if (q.type === 'QURAN' && !Boolean((q.translation_fa || '').trim())) return false;
+        return true;
+      })
       .sort((a, b) => {
         if (Boolean(b.is_featured) !== Boolean(a.is_featured)) {
           return b.is_featured ? 1 : -1;
@@ -59,7 +66,7 @@ export const WisdomService = {
       const nq = normalizeText(search);
       list = list.filter((q) =>
         normalizeText(
-          `${q.title} ${q.arabic_text} ${q.translation_fa} ${q.source_citation} ${q.book_name} ${q.author}`
+          `${q.title} ${q.arabic_text} ${q.translation_fa || ''} ${q.source_citation || ''} ${q.surah_name || ''} ${q.book_name || ''} ${q.author || ''}`
         ).includes(nq)
       );
     }
@@ -75,12 +82,14 @@ export const WisdomService = {
     const title = (payload.title || '').trim();
     const arabic = (payload.arabic_text || '').trim();
     const translation = (payload.translation_fa || '').trim();
-    const citation = buildCitation(payload);
+    const citation = buildCitation({ ...payload, type });
     const bookName = (payload.book_name || (type === 'QURAN' ? 'قرآن کریم' : '')).trim();
 
     if (title.length < 2) return { ok: false, error: 'عنوان محتوا باید حداقل ۲ کاراکتر باشد.' };
     if (arabic.length < 4) return { ok: false, error: 'متن عربی معتبر الزامی است.' };
-    if (translation.length < 4) return { ok: false, error: 'ترجمه فارسی خوانا الزامی است.' };
+    if (type === 'QURAN' && translation.length < 4) {
+      return { ok: false, error: 'برای آیه قرآن کریم، ترجمه فارسی خوانا الزامی است.' };
+    }
 
     if (requireApprovalReady || payload.verification_status === WISDOM_STATUS.APPROVED || payload.is_active) {
       if (!citation || citation.length < 5) {
@@ -117,14 +126,18 @@ export const WisdomService = {
       type: check.type,
       title: payload.title.trim(),
       arabic_text: payload.arabic_text.trim(),
-      translation_fa: payload.translation_fa.trim(),
+      translation_fa: check.type === 'HADITH' ? '' : (payload.translation_fa || '').trim(),
+      surah_name: (payload.surah_name || '').trim(),
+      surah_number: payload.surah_number ? Number(payload.surah_number) : null,
+      ayah_range: (payload.ayah_range || '').trim(),
+      translation_source: (payload.translation_source || (check.type === 'QURAN' ? 'ترجمه فارسی معیار' : '')).trim(),
       source_type: (payload.source_type || (check.type === 'QURAN' ? 'قرآن کریم' : 'کتاب روایی')).trim(),
       book_name: check.bookName,
       author: (payload.author || '').trim(),
       volume: (payload.volume || '').trim(),
       page_or_number: (payload.page_or_number || '').trim(),
       source_citation: check.citation,
-      narrator_note: (payload.narrator_note || '').trim(),
+      narrator_note: check.type === 'HADITH' ? '' : (payload.narrator_note || '').trim(),
       verification_status: status,
       is_active: isActive,
       is_featured: Boolean(payload.is_featured && status === WISDOM_STATUS.APPROVED),
@@ -173,14 +186,18 @@ export const WisdomService = {
       type: check.type,
       title: merged.title.trim(),
       arabic_text: merged.arabic_text.trim(),
-      translation_fa: merged.translation_fa.trim(),
+      translation_fa: check.type === 'HADITH' ? '' : (merged.translation_fa || '').trim(),
+      surah_name: (merged.surah_name || '').trim(),
+      surah_number: merged.surah_number ? Number(merged.surah_number) : null,
+      ayah_range: (merged.ayah_range || '').trim(),
+      translation_source: (merged.translation_source || '').trim(),
       source_type: (merged.source_type || (check.type === 'QURAN' ? 'قرآن کریم' : 'کتاب روایی')).trim(),
       book_name: check.bookName,
       author: (merged.author || '').trim(),
       volume: (merged.volume || '').trim(),
       page_or_number: (merged.page_or_number || '').trim(),
       source_citation: check.citation,
-      narrator_note: (merged.narrator_note || '').trim(),
+      narrator_note: check.type === 'HADITH' ? '' : (merged.narrator_note || '').trim(),
       verification_status: status,
       is_active: isActive,
       is_featured: Boolean(merged.is_featured && status === WISDOM_STATUS.APPROVED),

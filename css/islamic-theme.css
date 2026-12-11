@@ -763,3 +763,174 @@
 .pv-pw-match-msg.match { color: #16A34A; }
 .pv-pw-match-msg.mismatch { color: #DC2626; }
 .pv-pw-match-msg.neutral { color: var(--pv-text-muted); font-weight: 400; }
+
+/* ============================================================
+   ENHANCED FINAL POLISH — Layered Depth, WCAG 2.2 AA Focus,
+   FAQ Accordion, Registration CTA Banner & Bulk Actions Bar
+   ============================================================ */
+html, body {
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2.5px solid #16A34A;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.pv-card {
+  box-shadow: 0 1px 2px rgba(16, 23, 20, 0.04), 0 6px 18px rgba(16, 23, 20, 0.05);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.pv-paper-card {
+  box-shadow: 0 2px 6px rgba(16, 23, 20, 0.05), 0 10px 24px rgba(16, 23, 20, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.pv-paper-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(16, 23, 20, 0.08), 0 16px 32px rgba(23, 77, 56, 0.12);
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.pv-paper-card.pv-selected {
+  border-color: var(--pv-primary);
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25), var(--pv-shadow-md);
+}
+
+/* FAQ Accordion */
+.pv-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.pv-accordion-item {
+  background: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-radius-md);
+  overflow: hidden;
+  box-shadow: var(--pv-shadow-xs);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pv-accordion-item.open {
+  border-color: rgba(22, 163, 74, 0.4);
+  box-shadow: var(--pv-shadow-sm);
+}
+
+.pv-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: transparent;
+  border: none;
+  color: var(--pv-heading-color);
+  font-family: var(--pv-font-heading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pv-accordion-trigger:hover {
+  background: var(--pv-surface-2);
+}
+
+.pv-accordion-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pv-primary-soft);
+  color: var(--pv-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.pv-accordion-item.open .pv-accordion-chevron {
+  transform: rotate(45deg);
+}
+
+.pv-accordion-panel {
+  padding: 0 1.2rem 1rem;
+  color: var(--pv-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.85;
+  border-top: 1px solid var(--pv-border);
+  padding-top: 0.85rem;
+}
+
+.pv-accordion-panel[hidden] {
+  display: none;
+}
+
+/* Registration CTA Banner */
+.pv-cta-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #101714 0%, #174D38 60%, #16A34A 100%);
+  border: 1px solid rgba(200, 164, 93, 0.35);
+  padding: 2.25rem 2rem;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  box-shadow: 0 16px 36px rgba(16, 23, 20, 0.2);
+}
+
+/* Papers Bulk Actions Bar */
+.pv-bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-primary-soft);
+  border: 1px solid rgba(22, 163, 74, 0.32);
+}
+
+.pv-bulk-bar.hidden {
+  display: none;
+}
+
+.pv-paper-select-chk {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--pv-primary);
+  cursor: pointer;
+}
+
+/* Wisdom Catalog Modal List */
+.pv-wisdom-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+}
+
+.pv-wisdom-catalog-item {
+  border: 1px solid var(--pv-border);
+  border-right: 3px solid var(--pv-gold, #C8A45D);
+  border-radius: var(--pv-radius-md);
+  padding: 0.85rem 1rem;
+  background: var(--pv-surface-2);
+}

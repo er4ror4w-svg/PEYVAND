@@ -41,6 +41,37 @@ import { escapeHtml, debounce } from '../utils/helpers.js';
     return '<span class="pv-badge pv-badge-queued">در انتظار بررسی</span>';
   }
 
+  function renderHeroPreviewMarkup(q) {
+    const isH = q.type === 'HADITH';
+    return `
+      <div class="pv-wisdom-card" style="padding:1.1rem 1.25rem;">
+        <div class="pv-wisdom-header" style="margin-bottom:0.65rem;padding-bottom:0.5rem;">
+          <div class="pv-wisdom-title-group">
+            <span style="color:#E6C987;display:inline-flex;">${pvIcon('sparkle', 16)}</span>
+            <strong class="pv-wisdom-heading">پیش‌نمایش کارت «چراغ راه دانش»</strong>
+            <span class="pv-wisdom-type-pill">${isH ? 'حدیث علمی' : escapeHtml(`آیه قرآن کریم • ${q.title || 'بدون عنوان'}`)}</span>
+          </div>
+        </div>
+        <div class="pv-wisdom-arabic" lang="ar" dir="rtl" style="font-size:1.25rem;">«${escapeHtml(q.arabic_text || '—')}»</div>
+        ${!isH && q.translation_fa ? `<div class="pv-wisdom-translation" style="font-size:0.88rem;">«${escapeHtml(q.translation_fa)}»</div>` : ''}
+        <div class="pv-wisdom-footer">
+          <div class="pv-wisdom-source">منبع: ${escapeHtml(q.source_citation || '— (منبع وارد نشده)')}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function openPreviewModal(q) {
+    Modal.open({
+      title: `پیش‌نمایش قبل از انتشار — ${q.title || 'محتوای علمی'}`,
+      bodyHtml: renderHeroPreviewMarkup(q),
+      footerHtml: '<button type="button" class="pv-btn pv-btn-primary" id="wq-prev-close">بستن پیش‌نمایش</button>',
+      onMount(overlay) {
+        overlay.querySelector('#wq-prev-close').addEventListener('click', () => Modal.close());
+      }
+    });
+  }
+
   function openQuoteModal(existing = null, defaultType = 'QURAN') {
     const isEdit = Boolean(existing);
     const q = existing || {
@@ -93,9 +124,30 @@ import { escapeHtml, debounce } from '../utils/helpers.js';
           <textarea id="wq-arabic" class="pv-textarea" rows="2" lang="ar" dir="rtl" style="font-family:'Amiri','Vazirmatn',serif;font-size:1.15rem;" placeholder="وَقُل رَّبِّ زِدْنِي عِلْمًا">${escapeHtml(q.arabic_text)}</textarea>
         </div>
 
-        <div class="pv-form-group">
-          <label class="pv-label" for="wq-trans">ترجمه فارسی روان <span class="req">*</span></label>
-          <textarea id="wq-trans" class="pv-textarea" rows="2" placeholder="ترجمه دقیق فارسی...">${escapeHtml(q.translation_fa)}</textarea>
+        <div class="pv-form-group" id="wq-trans-group">
+          <label class="pv-label" for="wq-trans">ترجمه فارسی روان (برای آیات قرآن الزامی؛ برای حدیث نمایش داده نمی‌شود)</label>
+          <textarea id="wq-trans" class="pv-textarea" rows="2" placeholder="ترجمه دقیق فارسی آیه...">${escapeHtml(q.translation_fa || '')}</textarea>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-md-4">
+            <div class="pv-form-group">
+              <label class="pv-label" for="wq-surah">نام سوره (آیات قرآن)</label>
+              <input type="text" id="wq-surah" class="pv-input" value="${escapeHtml(q.surah_name || '')}" placeholder="مثال: طه">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="pv-form-group">
+              <label class="pv-label" for="wq-ayah">شماره / بازه آیه</label>
+              <input type="text" id="wq-ayah" class="pv-input" value="${escapeHtml(q.ayah_range || '')}" placeholder="مثال: ۱۱۴ یا ۱–۵">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="pv-form-group">
+              <label class="pv-label" for="wq-trans-src">مرجع ترجمه</label>
+              <input type="text" id="wq-trans-src" class="pv-input" value="${escapeHtml(q.translation_source || '')}" placeholder="ترجمه فارسی معیار">
+            </div>
+          </div>
         </div>
 
         <div class="row g-2">
@@ -166,31 +218,42 @@ import { escapeHtml, debounce } from '../utils/helpers.js';
             </label>
           </div>
         </div>
+        <div id="wq-live-preview-slot" class="mt-3 hidden"></div>
       `,
       footerHtml: `
+        <button type="button" class="pv-btn pv-btn-outline" id="wq-preview-btn">${pvIcon('eye', 15)} پیش‌نمایش قبل از انتشار</button>
         <button type="button" class="pv-btn pv-btn-secondary" id="wq-cancel">انصراف</button>
         <button type="button" class="pv-btn pv-btn-primary" id="wq-save">${isEdit ? 'ذخیره تغییرات' : 'ثبت محتوا'}</button>
       `,
       onMount(overlay) {
+        const readFormPayload = () => ({
+          type: overlay.querySelector('#wq-type').value,
+          title: overlay.querySelector('#wq-title').value,
+          display_order: Number(overlay.querySelector('#wq-order').value) || 1,
+          arabic_text: overlay.querySelector('#wq-arabic').value,
+          translation_fa: overlay.querySelector('#wq-trans').value,
+          surah_name: overlay.querySelector('#wq-surah').value,
+          ayah_range: overlay.querySelector('#wq-ayah').value,
+          translation_source: overlay.querySelector('#wq-trans-src').value,
+          source_type: overlay.querySelector('#wq-src-type').value,
+          book_name: overlay.querySelector('#wq-book').value,
+          author: overlay.querySelector('#wq-author').value,
+          volume: overlay.querySelector('#wq-volume').value,
+          page_or_number: overlay.querySelector('#wq-page').value,
+          source_citation: overlay.querySelector('#wq-citation').value,
+          narrator_note: overlay.querySelector('#wq-note').value,
+          verification_status: overlay.querySelector('#wq-status').value,
+          is_active: overlay.querySelector('#wq-active').checked,
+          is_featured: overlay.querySelector('#wq-featured').checked
+        });
+        overlay.querySelector('#wq-preview-btn').addEventListener('click', () => {
+          const slot = overlay.querySelector('#wq-live-preview-slot');
+          slot.innerHTML = renderHeroPreviewMarkup(readFormPayload());
+          slot.classList.remove('hidden');
+        });
         overlay.querySelector('#wq-cancel').addEventListener('click', () => Modal.close());
         overlay.querySelector('#wq-save').addEventListener('click', () => {
-          const payload = {
-            type: overlay.querySelector('#wq-type').value,
-            title: overlay.querySelector('#wq-title').value,
-            display_order: Number(overlay.querySelector('#wq-order').value) || 1,
-            arabic_text: overlay.querySelector('#wq-arabic').value,
-            translation_fa: overlay.querySelector('#wq-trans').value,
-            source_type: overlay.querySelector('#wq-src-type').value,
-            book_name: overlay.querySelector('#wq-book').value,
-            author: overlay.querySelector('#wq-author').value,
-            volume: overlay.querySelector('#wq-volume').value,
-            page_or_number: overlay.querySelector('#wq-page').value,
-            source_citation: overlay.querySelector('#wq-citation').value,
-            narrator_note: overlay.querySelector('#wq-note').value,
-            verification_status: overlay.querySelector('#wq-status').value,
-            is_active: overlay.querySelector('#wq-active').checked,
-            is_featured: overlay.querySelector('#wq-featured').checked
-          };
+          const payload = readFormPayload();
           const res = isEdit
             ? WisdomService.update(admin, q.id, payload)
             : WisdomService.create(admin, payload);
@@ -257,6 +320,7 @@ import { escapeHtml, debounce } from '../utils/helpers.js';
                       : ''
                   }
                   <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm btn-wq-toggle" data-id="${q.id}">${q.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button>
+                  <button type="button" class="pv-btn pv-btn-outline pv-btn-sm btn-wq-preview" data-id="${q.id}">پیش‌نمایش</button>
                   <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm btn-wq-edit" data-id="${q.id}">ویرایش</button>
                   <button type="button" class="pv-btn pv-btn-danger pv-btn-sm btn-wq-del" data-id="${q.id}">حذف</button>
                 </div>
@@ -264,7 +328,7 @@ import { escapeHtml, debounce } from '../utils/helpers.js';
               <div lang="ar" dir="rtl" style="font-family:'Amiri','Vazirmatn',serif;font-size:1.25rem;line-height:2;color:var(--pv-heading-color);margin-bottom:0.35rem;">
                 «${escapeHtml(q.arabic_text)}»
               </div>
-              <p class="text-sm mb-2">${escapeHtml(q.translation_fa)}</p>
+              ${q.type === 'QURAN' && q.translation_fa ? `<p class="text-sm mb-2">${escapeHtml(q.translation_fa)}</p>` : ''}
               <div class="text-xs text-muted">
                 <strong>منبع:</strong> ${escapeHtml(q.source_citation || '— (منبع ثبت نشده؛ غیرقابل انتشار)')}
                 ${q.narrator_note ? `<div class="mt-1">${escapeHtml(q.narrator_note)}</div>` : ''}
@@ -276,6 +340,13 @@ import { escapeHtml, debounce } from '../utils/helpers.js';
           .join('')}
       </div>
     `;
+
+    listEl.querySelectorAll('.btn-wq-preview').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = WisdomService.getById(Number(btn.dataset.id));
+        if (item) openPreviewModal(item);
+      });
+    });
 
     listEl.querySelectorAll('.btn-wq-edit').forEach((btn) => {
       btn.addEventListener('click', () => {

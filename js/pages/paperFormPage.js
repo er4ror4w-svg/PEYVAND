@@ -327,10 +327,110 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
   renderPdfInfo();
   renderLivePreview();
 
-  [titleEl, titleEnEl, authorsEl, yearEl, doiEl, typeEl, venueEl, urlEl].forEach((el) => {
-    if (el) el.addEventListener('input', renderLivePreview);
-    if (el) el.addEventListener('change', renderLivePreview);
+  const DRAFT_KEY = `peyvand_paper_draft_v1_${user.id}`;
+  const abstractCountEl = document.getElementById('abstract-char-count');
+  const draftBanner = document.getElementById('paper-draft-banner');
+  const saveDraftBtn = document.getElementById('btn-save-draft');
+  let isDirty = false;
+  let isSubmitting = false;
+
+  const updateAbstractCounter = () => {
+    if (abstractCountEl && abstractEl) {
+      const len = abstractEl.value.length;
+      abstractCountEl.textContent = `${len} / 2500 کاراکتر`;
+    }
+  };
+  updateAbstractCounter();
+
+  const saveDraftToStorage = (silent = true) => {
+    if (editingPaper) return;
+    try {
+      const draft = {
+        title: titleEl.value,
+        title_en: titleEnEl?.value || '',
+        authors: authorsEl.value,
+        year: yearEl.value,
+        doi: doiEl.value,
+        url: urlEl.value,
+        venue: venueEl?.value || '',
+        keywords: keywordsEl?.value || '',
+        abstract: abstractEl?.value || '',
+        additional: additionalEl?.value || '',
+        saved_at: new Date().toISOString()
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      if (!silent) Toast.success('پیش‌نویس مقاله در مرورگر ذخیره شد.');
+    } catch {
+      // ignore storage quota error
+    }
+  };
+
+  if (!editingPaper && draftBanner) {
+    try {
+      const rawDraft = localStorage.getItem(DRAFT_KEY);
+      if (rawDraft) {
+        const parsed = JSON.parse(rawDraft);
+        if (parsed && (parsed.title || parsed.authors || parsed.abstract)) {
+          draftBanner.classList.remove('hidden');
+          const restoreBtn = document.getElementById('btn-restore-draft');
+          const discardBtn = document.getElementById('btn-discard-draft');
+          if (restoreBtn) {
+            restoreBtn.addEventListener('click', () => {
+              titleEl.value = parsed.title || '';
+              if (titleEnEl) titleEnEl.value = parsed.title_en || '';
+              authorsEl.value = parsed.authors || '';
+              yearEl.value = parsed.year || '';
+              doiEl.value = parsed.doi || '';
+              urlEl.value = parsed.url || '';
+              if (venueEl) venueEl.value = parsed.venue || '';
+              if (keywordsEl) keywordsEl.value = parsed.keywords || '';
+              if (abstractEl) abstractEl.value = parsed.abstract || '';
+              if (additionalEl) additionalEl.value = parsed.additional || '';
+              draftBanner.classList.add('hidden');
+              updateAbstractCounter();
+              renderLivePreview();
+              Toast.info('پیش‌نویس ذخیره شده بازیابی شد.');
+            });
+          }
+          if (discardBtn) {
+            discardBtn.addEventListener('click', () => {
+              localStorage.removeItem(DRAFT_KEY);
+              draftBanner.classList.add('hidden');
+              Toast.info('پیش‌نویس حذف شد.');
+            });
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (saveDraftBtn) {
+    if (editingPaper) saveDraftBtn.classList.add('hidden');
+    saveDraftBtn.addEventListener('click', () => saveDraftToStorage(false));
+  }
+
+  [titleEl, titleEnEl, authorsEl, yearEl, doiEl, typeEl, venueEl, urlEl, keywordsEl, abstractEl, additionalEl].forEach((el) => {
+    if (!el) return;
+    const onInput = () => {
+      isDirty = true;
+      updateAbstractCounter();
+      renderLivePreview();
+      if (!editingPaper) saveDraftToStorage(true);
+    };
+    el.addEventListener('input', onInput);
+    el.addEventListener('change', onInput);
   });
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('beforeunload', (ev) => {
+      if (isDirty && !isSubmitting) {
+        ev.preventDefault();
+        ev.returnValue = '';
+      }
+    });
+  }
 
   dropzone.addEventListener('click', () => pdfInput.click());
   pdfInput.addEventListener('change', () => {
@@ -399,6 +499,9 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
       return;
     }
 
+    isSubmitting = true;
+    isDirty = false;
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
     if (res.previewNotice) Toast.warning(res.previewNotice);
     Toast.success(editingPaper ? 'تغییرات مقاله با موفقیت ذخیره شد.' : 'مقاله جدید با موفقیت ثبت شد.');
     setTimeout(() => {
