@@ -20,6 +20,7 @@ import {
   Toast
 } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
+import { TopicPicker } from '../components/topicPicker.js';
 import { debounce, escapeHtml, normalizeText, getQueryParam } from '../utils/helpers.js';
 
 const PRESETS_KEY = 'peyvand_search_presets_v1';
@@ -65,9 +66,19 @@ export function runAdvancedSearch(user, filters) {
   else if (filters.scope === 'shared') papers = papers.filter((p) => p.owner_id !== user.id);
   else if (filters.scope === 'favorites') papers = papers.filter((p) => favSet.has(p.id));
 
-  // Category
-  if (filters.categoryId) {
-    const allowedIds = new Set(CategoryService.getDescendantIds(Number(filters.categoryId)));
+  // Category / Multi-Topic Hierarchical Filter
+  const selectedTopicIds = [];
+  if (Array.isArray(filters.categoryIds) && filters.categoryIds.length > 0) {
+    filters.categoryIds.forEach((id) => { if (Number(id)) selectedTopicIds.push(Number(id)); });
+  }
+  if (filters.categoryId && !selectedTopicIds.includes(Number(filters.categoryId))) {
+    selectedTopicIds.push(Number(filters.categoryId));
+  }
+  if (selectedTopicIds.length > 0) {
+    const allowedIds = new Set();
+    selectedTopicIds.forEach((tid) => {
+      CategoryService.getDescendantIds(tid).forEach((d) => allowedIds.add(Number(d)));
+    });
     papers = papers.filter(
       (p) =>
         allowedIds.has(Number(p.category_id)) ||
@@ -165,20 +176,29 @@ export function runAdvancedSearch(user, filters) {
 
   const categories = CategoryService.getAll();
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
-  categories
-    .filter((c) => c.is_active)
-    .forEach((c) => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = c.name;
-      catEl.appendChild(opt);
-    });
+  // Keep quick select clean with ONLY the 23 Major CS/CE/IT Domains
+  CategoryService.getRoots({ activeOnly: true }).forEach((c) => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    catEl.appendChild(opt);
+  });
 
   // Restore state from URL query params (preserves search when returning from detail page!)
+  const initialCatsParam = (getQueryParam('categories') || '')
+    .split(',')
+    .map((x) => Number(x.trim()))
+    .filter(Boolean);
+  const initialSingleCat = getQueryParam('category') || '';
+  if (initialSingleCat && !initialCatsParam.includes(Number(initialSingleCat))) {
+    initialCatsParam.push(Number(initialSingleCat));
+  }
+
   const state = {
     q: getQueryParam('q') || '',
     author: getQueryParam('author') || '',
-    categoryId: getQueryParam('category') || '',
+    categoryId: initialSingleCat,
+    categoryIds: initialCatsParam,
     status: getQueryParam('status') || '',
     yearFrom: getQueryParam('yfrom') || '',
     yearTo: getQueryParam('yto') || '',
@@ -190,10 +210,34 @@ export function runAdvancedSearch(user, filters) {
     pageSize: 6
   };
 
+  let advTopicPicker = null;
+  const advPickerEl = document.getElementById('adv-topics-tree-picker');
+  if (advPickerEl) {
+    advTopicPicker = TopicPicker.mount(advPickerEl, {
+      mode: 'multi',
+      compact: true,
+      activeOnly: true,
+      selected: state.categoryIds,
+      placeholder: 'جست‌وجو و انتخاب هم‌زمان چند موضوع یا زیرشاخه علمی...',
+      emptyLabel: 'همه موضوعات علمی (برای فیلتر چندموضوعی کلیک کنید)',
+      maxHeight: '220px',
+      onChange(ids) {
+        state.categoryIds = ids.map(Number);
+        state.categoryId = ids.length === 1 ? String(ids[0]) : '';
+        const singleObj = state.categoryId ? CategoryService.getById(state.categoryId) : null;
+        catEl.value = singleObj && !singleObj.parent_id ? String(singleObj.id) : '';
+        state.page = 1;
+        renderResults();
+      }
+    });
+  }
+
   function syncInputsFromState() {
     qEl.value = state.q;
     authorEl.value = state.author;
-    catEl.value = state.categoryId;
+    const singleObj = state.categoryId ? CategoryService.getById(state.categoryId) : null;
+    catEl.value = singleObj && !singleObj.parent_id ? String(singleObj.id) : '';
+    if (advTopicPicker) advTopicPicker.setValue(state.categoryIds || (state.categoryId ? [Number(state.categoryId)] : []));
     statusEl.value = state.status;
     yearFromEl.value = state.yearFrom;
     yearToEl.value = state.yearTo;
@@ -207,7 +251,8 @@ export function runAdvancedSearch(user, filters) {
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
     if (state.author) params.set('author', state.author);
-    if (state.categoryId) params.set('category', state.categoryId);
+    if (state.categoryIds && state.categoryIds.length > 0) params.set('categories', state.categoryIds.join(','));
+    else if (state.categoryId) params.set('category', state.categoryId);
     if (state.status) params.set('status', state.status);
     if (state.yearFrom) params.set('yfrom', state.yearFrom);
     if (state.yearTo) params.set('yto', state.yearTo);
@@ -400,6 +445,7 @@ export function runAdvancedSearch(user, filters) {
       q: '',
       author: '',
       categoryId: '',
+      categoryIds: [],
       status: '',
       yearFrom: '',
       yearTo: '',
@@ -424,7 +470,11 @@ export function runAdvancedSearch(user, filters) {
   [qEl, authorEl, yearFromEl, yearToEl].forEach((el) => el.addEventListener('input', triggerSearch));
   [catEl, statusEl, scopeEl, hasSumEl, sortEl].forEach((el) =>
     el.addEventListener('change', () => {
-      state.categoryId = catEl.value;
+      if (el === catEl) {
+        state.categoryId = catEl.value;
+        state.categoryIds = catEl.value ? [Number(catEl.value)] : [];
+        if (advTopicPicker) advTopicPicker.setValue(state.categoryIds);
+      }
       state.status = statusEl.value;
       state.scope = scopeEl.value;
       state.hasSummary = hasSumEl.value;

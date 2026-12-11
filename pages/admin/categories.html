@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مدیریت موضوعات و دسته‌بندی‌ها | پیوند (PEYVAND)</title>
+  <title>مدیریت حوزه‌های علمی | پیوند (PEYVAND)</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/logos/peyvand-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,58 +14,105 @@
 <body data-page="admin-categories">
   <div class="pv-app-shell">
     <div id="pv-sidebar-mount"></div>
-    <div class="pv-main-wrap">
+    <div class="pv-main-wrapper">
       <div id="pv-topbar-mount"></div>
 
-      <main class="pv-content">
+      <main class="pv-page-content">
         <div class="pv-page-header">
           <div>
-            <h1 class="pv-page-title">مدیریت موضوعات و دسته‌بندی‌های علمی</h1>
-            <p class="pv-page-subtitle">ساختار سلسله‌مراتبی و قابل توسعه حوزه‌های پژوهشی و زیرموضوع‌ها — متصل به ثبت مقاله، کتابخانه، جست‌وجو، پروفایل و داشبورد</p>
+            <h1 class="pv-page-title">مدیریت حوزه‌های علمی (علوم کامپیوتر، مهندسی کامپیوتر و فناوری اطلاعات)</h1>
+            <p class="pv-page-subtitle">ساختار سلسله‌مراتبی و قابل توسعه ۲۳ حوزه اصلی و زیرموضوع‌های تخصصی — با پشتیبانی از انتقال، ادغام، پیشنهاد پژوهشگران و تاریخچه تغییرات</p>
           </div>
           <div class="d-flex align-center gap-2 flex-wrap">
-            <button type="button" class="pv-btn pv-btn-primary" id="btn-new-topic">ایجاد موضوع جدید</button>
+            <button type="button" class="pv-btn pv-btn-secondary" id="btn-merge-topics">ادغام موضوعات تکراری</button>
+            <button type="button" class="pv-btn pv-btn-primary" id="btn-new-topic">افزودن حوزه / موضوع جدید</button>
           </div>
         </div>
 
         <!-- KPI Stats -->
         <div class="pv-stats-grid mb-4" id="cat-kpi-grid"></div>
 
-        <!-- Filter & View Toolbar -->
-        <div class="pv-card mb-4">
-          <div class="pv-card-body">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-5">
-                <label class="pv-label" for="cat-search-input">جست‌وجوی موضوع یا زیرموضوع (فارسی / انگلیسی)</label>
-                <input type="search" id="cat-search-input" class="pv-input" placeholder="مثال: یادگیری عمیق، Transformer، امنیت...">
-              </div>
-              <div class="col-md-3">
-                <label class="pv-label" for="cat-filter-select">فیلتر نمایش</label>
-                <select id="cat-filter-select" class="pv-select">
-                  <option value="all">همه موضوعات</option>
-                  <option value="roots">فقط حوزه‌های اصلی</option>
-                  <option value="subtopics">فقط زیرموضوع‌ها</option>
-                  <option value="active">فقط موضوعات فعال</option>
-                  <option value="inactive">فقط موضوعات غیرفعال</option>
-                  <option value="unused">موضوعات بدون مقاله</option>
-                </select>
-              </div>
-              <div class="col-md-4 d-flex justify-end gap-2">
-                <button type="button" class="pv-btn pv-btn-primary pv-btn-sm" id="btn-view-tree">نمای درختی سلسله‌مراتبی</button>
-                <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" id="btn-view-table">نمای جدولی</button>
+        <!-- Main Tabs -->
+        <div class="pv-tabs mb-4" role="tablist" id="cat-admin-tabs">
+          <button type="button" class="pv-tab-btn active" data-cat-tab="tree" role="tab">درخت و فهرست حوزه‌های علمی</button>
+          <button type="button" class="pv-tab-btn" data-cat-tab="suggestions" role="tab">پیشنهادهای کاربران <span class="pv-badge pv-badge-warning ms-1" id="pending-sug-badge">0</span></button>
+          <button type="button" class="pv-tab-btn" data-cat-tab="history" role="tab">تاریخچه تغییرات</button>
+        </div>
+
+        <!-- Tab 1: Taxonomy Tree & Table -->
+        <section id="tab-panel-tree">
+          <div class="pv-card mb-4">
+            <div class="pv-card-body">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                  <label class="pv-label" for="cat-search-input">جست‌وجوی حوزه یا زیرموضوع (فارسی / انگلیسی)</label>
+                  <input type="search" id="cat-search-input" class="pv-input" placeholder="مثال: یادگیری عمیق، REST API، رمزنگاری...">
+                </div>
+                <div class="col-md-3">
+                  <label class="pv-label" for="cat-filter-select">فیلتر نمایش</label>
+                  <select id="cat-filter-select" class="pv-select">
+                    <option value="all">همه حوزه‌ها و زیرموضوع‌ها</option>
+                    <option value="roots">فقط ۲۳ حوزه اصلی</option>
+                    <option value="subtopics">فقط زیرموضوع‌ها</option>
+                    <option value="active">فقط موضوعات فعال</option>
+                    <option value="inactive">فقط موضوعات غیرفعال / بایگانی</option>
+                    <option value="unused">موضوعات بدون مقاله</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="pv-label" for="cat-sort-select">مرتب‌سازی</label>
+                  <select id="cat-sort-select" class="pv-select">
+                    <option value="default">ترتیب ساختار علمی</option>
+                    <option value="papers_desc">بیشترین مقاله</option>
+                    <option value="children_desc">بیشترین زیرموضوع</option>
+                    <option value="name_asc">الفبایی (فارسی)</option>
+                    <option value="newest">جدیدترین</option>
+                  </select>
+                </div>
+                <div class="col-md-3 d-flex justify-end gap-2">
+                  <button type="button" class="pv-btn pv-btn-primary pv-btn-sm" id="btn-view-tree">نمای درختی</button>
+                  <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" id="btn-view-table">نمای جدولی</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Topics Container -->
-        <div class="pv-card">
-          <div class="pv-card-header">
-            <h2 class="pv-card-title" id="cat-list-title">درخت موضوعات علمی سامانه</h2>
-            <span class="pv-badge pv-badge-neutral" id="cat-result-count">0 موضوع</span>
+          <div class="pv-card">
+            <div class="pv-card-header flex-wrap gap-2">
+              <h2 class="pv-card-title" id="cat-list-title">درخت سلسله‌مراتبی حوزه‌های علمی</h2>
+              <div class="d-flex align-center gap-2">
+                <span class="pv-badge pv-badge-neutral" id="cat-result-count">0 موضوع</span>
+              </div>
+            </div>
+            <div class="pv-card-body" id="cat-list-body"></div>
           </div>
-          <div class="pv-card-body" id="cat-list-body"></div>
-        </div>
+        </section>
+
+        <!-- Tab 2: User Topic Suggestions -->
+        <section id="tab-panel-suggestions" class="hidden">
+          <div class="pv-card">
+            <div class="pv-card-header flex-wrap gap-2">
+              <h2 class="pv-card-title">پیشنهادهای موضوع جدید از سوی پژوهشگران</h2>
+              <select id="sug-status-filter" class="pv-select" style="width:auto;min-width:170px;">
+                <option value="">همه وضعیت‌ها</option>
+                <option value="PENDING" selected>در انتظار بررسی</option>
+                <option value="APPROVED">تأییدشده</option>
+                <option value="REJECTED">ردشده</option>
+              </select>
+            </div>
+            <div class="pv-card-body" id="cat-suggestions-body"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Change History -->
+        <section id="tab-panel-history" class="hidden">
+          <div class="pv-card">
+            <div class="pv-card-header">
+              <h2 class="pv-card-title">تاریخچه تغییرات حوزه‌های علمی</h2>
+            </div>
+            <div class="pv-card-body" id="cat-history-body"></div>
+          </div>
+        </section>
       </main>
 
       <div id="pv-footer-mount"></div>

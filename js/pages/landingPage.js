@@ -15,7 +15,7 @@ import { initHeroNetwork } from '../components/heroNetwork.js';
 import { SessionService } from '../core/session.js';
 import { PermissionService } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
-import { escapeHtml, getInitials } from '../utils/helpers.js';
+import { escapeHtml, getInitials, normalizeText } from '../utils/helpers.js';
 
 export function computeTopPapers(papers, shares, comments, summaries) {
   const summarySet = new Set(summaries.map((s) => s.paper_id));
@@ -186,40 +186,88 @@ export function computeTopPapers(papers, shares, comments, summaries) {
       .join('');
   }
 
-  // 4. Popular Categories
+  // 4. CS/CE/IT Scientific Domains (23 Major Domains + Subtopics Live Search)
   const catsEl = document.getElementById('landing-popular-categories');
+  const catSearchInput = document.getElementById('landing-cat-search');
   if (catsEl) {
-    const activeCats = categories
-      .filter((c) => c.is_active)
-      .map((c) => ({
-        ...c,
-        count: papers.filter((p) => p.category_id === c.id).length
-      }))
-      .sort((a, b) => b.count - a.count);
+    const activeAll = categories.filter((c) => c.is_active);
+    const rootDomains = activeAll.filter((c) => !c.parent_id);
 
-    const maxCount = Math.max(1, ...activeCats.map((c) => c.count));
-    catsEl.innerHTML = activeCats
-      .map((c) => {
-        const pct = Math.round((c.count / maxCount) * 100);
-        return `
-          <div class="pv-card">
-            <div class="pv-card-body">
-              <div class="d-flex justify-between align-center mb-2">
-                <div class="d-flex align-center gap-2">
-                  <span style="color:var(--pv-primary);display:inline-flex;">${pvIcon('tag', 18)}</span>
-                  <strong class="text-sm">${escapeHtml(c.name)}</strong>
+    const getSubtreeIds = (rootId) => {
+      const ids = new Set([Number(rootId)]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        activeAll.forEach((c) => {
+          if (c.parent_id && ids.has(Number(c.parent_id)) && !ids.has(Number(c.id))) {
+            ids.add(Number(c.id));
+            changed = true;
+          }
+        });
+      }
+      return ids;
+    };
+
+    const enrichedRoots = rootDomains.map((r) => {
+      const subIds = getSubtreeIds(r.id);
+      const children = activeAll.filter((c) => Number(c.parent_id) === Number(r.id));
+      const count = papers.filter(
+        (p) =>
+          subIds.has(Number(p.category_id)) ||
+          (p.subtopic_id && subIds.has(Number(p.subtopic_id))) ||
+          (Array.isArray(p.related_category_ids) && p.related_category_ids.some((rid) => subIds.has(Number(rid))))
+      ).length;
+      return { ...r, subCount: subIds.size - 1, sampleSubs: children.slice(0, 4), count };
+    });
+
+    const renderLandingDomains = (query = '') => {
+      const q = normalizeText(query);
+      let cards = enrichedRoots;
+      if (q) {
+        cards = enrichedRoots.filter((r) => {
+          const subIds = getSubtreeIds(r.id);
+          return activeAll.some(
+            (c) => subIds.has(Number(c.id)) && normalizeText(`${c.name} ${c.name_en || ''} ${c.description || ''}`).includes(q)
+          );
+        });
+      }
+      if (cards.length === 0) {
+        catsEl.innerHTML = `<div class="text-center text-muted text-sm" style="grid-column:1/-1;padding:1.5rem;">هیچ حوزه یا زیرموضوعی با عبارت «${escapeHtml(query)}» یافت نشد.</div>`;
+        return;
+      }
+      const maxCount = Math.max(1, ...enrichedRoots.map((c) => c.count));
+      catsEl.innerHTML = cards
+        .map((c) => {
+          const pct = Math.min(100, Math.max(8, Math.round((c.count / maxCount) * 100)));
+          return `
+            <div class="pv-card">
+              <div class="pv-card-body d-flex flex-column">
+                <div class="d-flex justify-between align-center gap-2 mb-1">
+                  <div class="d-flex align-center gap-2" style="min-width:0;">
+                    <span style="color:var(--pv-primary);display:inline-flex;flex-shrink:0;">${pvIcon(c.icon || 'tag', 18)}</span>
+                    <strong class="text-sm">${escapeHtml(c.name)}</strong>
+                  </div>
+                  <span class="pv-badge pv-badge-primary" style="flex-shrink:0;">${c.count} مقاله</span>
                 </div>
-                <span class="pv-badge pv-badge-primary">${c.count} مقاله</span>
-              </div>
-              <p class="text-xs text-muted mb-2">${escapeHtml(c.description || '')}</p>
-              <div class="pv-progress" style="height:6px;">
-                <div class="pv-progress-fill completed" style="width:${pct}%;"></div>
+                ${c.name_en ? `<div class="text-xs text-muted mb-2" dir="ltr" style="text-align:start;">${escapeHtml(c.name_en)}</div>` : ''}
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <span class="pv-badge pv-badge-muted">${c.subCount} زیرشاخه</span>
+                  ${c.sampleSubs.slice(0, 3).map((sub) => `<span class="pv-badge pv-badge-neutral" style="font-size:0.7rem;">${escapeHtml(sub.name)}</span>`).join('')}
+                </div>
+                <div class="pv-progress mt-auto" style="height:5px;">
+                  <div class="pv-progress-fill completed" style="width:${pct}%;"></div>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-      })
-      .join('');
+          `;
+        })
+        .join('');
+    };
+
+    renderLandingDomains('');
+    if (catSearchInput) {
+      catSearchInput.addEventListener('input', (e) => renderLandingDomains(e.target.value));
+    }
   }
 
   // 5. Active Researchers

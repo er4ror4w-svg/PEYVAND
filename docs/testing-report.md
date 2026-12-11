@@ -25,3 +25,21 @@
 | مجموعه تست | فایل اسکریپت | وضعیت در محیط Sandbox | راهنمای اجرا روی ویندوز |
 |---|---|---|---|
 | تست مرورگر واقعی (Headless Chromium CDP) | `tests/e2e.cdp.mjs` | **BLOCKED** (سیاست امنیتی `URLBlocklist` در محیط مجازی دسترسی Chromium به `localhost` و `file://` را مسدود می‌کند) | اجرای محلی با `npm run test:e2e` روی ویندوز + بررسی بصری با `docs/MANUAL_TEST_CHECKLIST.md` |
+
+
+---
+
+## نتایج نهایی آزمون ساختار درختی حوزه‌های علوم کامپیوتر (۱۵۲/۱۵۲)
+
+| مجموعه تست | فایل تست | وضعیت | تعداد پاس |
+|---|---|---|---|
+| قوانین دامنه و کسب‌وکار (FR/BR/SC) | `tests/domain.test.mjs` | PASS | 33 / 33 |
+| سرویس‌های توسعه‌یافته، ۱۷ فایل JSON و ۱۷ صفحه HTML | `tests/extended-suite.mjs` | PASS | 10 / 10 |
+| اجرای کامل ۱۶ کنترلر روی `file://` بدون خطا | `tests/bundle-boot.test.mjs` | PASS | 16 / 16 |
+| یکپارچگی داده‌ها، FK، آیکون‌های SVG و حذف ایموجی خام | `tests/enhanced-suite.mjs` | PASS | 23 / 23 |
+| سیستم RBAC پویا، ۱۶ آواتار SVG و حریم خصوصی جست‌وجو | `tests/rbac-search-avatar.test.mjs` | PASS | 28 / 28 |
+| نشست کاربر، خروج، سوئیچ پنل، پروفایل و انیمیشن Hero | `tests/v3-upgrade.test.mjs` | PASS | 33 / 33 |
+| ساختار ۵۰۲ موضوع CS/CE/IT، انتقال، ادغام و پیشنهاد موضوع | `tests/taxonomy-cs.test.mjs` | PASS | 9 / 9 |
+| **مجموع کل** | `npm test` | **100% PASS** | **152 / 152** |
+
+> نکته شفافیت آزمون مرورگر: آزمون `npm run test:e2e` (`tests/e2e.cdp.mjs`) برای اجرا روی سیستم محلی با Chromium آماده است و در محیط سندباکس به دلیل محدودیت `URLBlocklist` اجرا نشده است.

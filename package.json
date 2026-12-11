@@ -4,13 +4,14 @@
   "description": "PEYVAND (پیوند) Phase 2 Frontend — Academic Paper Reading, Summarization & Evaluation Platform",
   "type": "module",
   "scripts": {
-    "test": "node tests/domain.test.mjs && node tests/extended-suite.mjs && node tests/bundle-boot.test.mjs && node tests/enhanced-suite.mjs && node tests/rbac-search-avatar.test.mjs && node tests/v3-upgrade.test.mjs",
+    "test": "node tests/domain.test.mjs && node tests/extended-suite.mjs && node tests/bundle-boot.test.mjs && node tests/enhanced-suite.mjs && node tests/rbac-search-avatar.test.mjs && node tests/v3-upgrade.test.mjs && node tests/taxonomy-cs.test.mjs",
     "test:rbac": "node tests/rbac-search-avatar.test.mjs",
     "test:enhanced": "node tests/enhanced-suite.mjs && node tests/rbac-search-avatar.test.mjs",
     "test:domain": "node tests/domain.test.mjs",
     "test:extended": "node tests/extended-suite.mjs",
     "test:e2e": "node tests/e2e.cdp.mjs",
     "test:bundle": "node tests/bundle-boot.test.mjs",
-    "build": "python3 scripts/build-bundle.py"
+    "build": "python3 scripts/build-bundle.py",
+    "test:taxonomy": "node tests/taxonomy-cs.test.mjs"
   }
 }

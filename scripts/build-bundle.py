@@ -32,6 +32,8 @@ SEED_MAP = [
     ("roles", "roles.json"),
     ("roleAssignments", "role-assignments.json"),
     ("rbacAuditLogs", "rbac-audit-logs.json"),
+    ("topicSuggestions", "topic-suggestions.json"),
+    ("topicHistory", "topic-history.json"),
 ]
 
 # 1. Build js/dist/seed-data.js from the 12 official JSON files
@@ -72,6 +74,7 @@ SHARED_MODULES = [
     "js/components/avatars.js",
     "js/components/charts.js",
     "js/components/heroNetwork.js",
+    "js/components/topicPicker.js",
     "js/components/ui.js",
 ]
 

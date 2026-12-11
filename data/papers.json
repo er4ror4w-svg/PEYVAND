@@ -12,11 +12,11 @@
     "file_name": "attention-is-all-you-need.pdf",
     "file_size_kb": 2215,
     "created_at": "2026-10-01T09:30:00Z",
-    "subtopic_id": 28,
+    "subtopic_id": 140,
     "related_category_ids": [
       1,
-      9,
-      27
+      147,
+      151
     ],
     "keywords": [
       "Transformer",
@@ -43,10 +43,11 @@
     "file_name": "modular-monolith-web.pdf",
     "file_size_kb": 1840,
     "created_at": "2026-10-08T11:10:00Z",
-    "subtopic_id": 11,
+    "subtopic_id": 70,
     "related_category_ids": [
       3,
-      18
+      67,
+      89
     ],
     "keywords": [
       "Modular Monolith",
@@ -72,11 +73,11 @@
     "file_name": "resnet-cvpr2016.pdf",
     "file_size_kb": 3120,
     "created_at": "2026-10-15T16:00:00Z",
-    "subtopic_id": 25,
+    "subtopic_id": 149,
     "related_category_ids": [
       1,
-      9,
-      10
+      147,
+      362
     ],
     "keywords": [
       "ResNet",
@@ -102,10 +103,10 @@
     "file_name": null,
     "file_size_kb": 0,
     "created_at": "2026-11-02T13:45:00Z",
-    "subtopic_id": 28,
+    "subtopic_id": 140,
     "related_category_ids": [
       2,
-      29
+      152
     ],
     "keywords": [
       "RAG",

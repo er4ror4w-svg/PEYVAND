@@ -19,17 +19,34 @@ export const ReportService = {
   /**
    * RP-01: توزیع مقالات و میزان تکمیل مطالعه به تفکیک دسته‌بندی علمی
    */
-  getRP01({ fromDate = '', toDate = '', activeOnly = 'all', sortBy = 'papers_desc' } = {}) {
-    let categories = DataRepository.getAll('categories');
+  getRP01({ fromDate = '', toDate = '', activeOnly = 'all', sortBy = 'papers_desc', rootOnly = false } = {}) {
+    const allCats = DataRepository.getAll('categories');
+    let categories = rootOnly ? allCats.filter((c) => !c.parent_id || !c.is_active) : [...allCats];
     if (activeOnly === 'active') categories = categories.filter((c) => c.is_active);
-    if (activeOnly === 'inactive') categories = categories.filter((c) => !c.is_active);
+    if (activeOnly === 'inactive') categories = allCats.filter((c) => !c.is_active);
+
+    const getSubtreeIds = (rootId) => {
+      const ids = new Set([Number(rootId)]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        allCats.forEach((c) => {
+          if (c.parent_id && ids.has(Number(c.parent_id)) && !ids.has(Number(c.id))) {
+            ids.add(Number(c.id));
+            changed = true;
+          }
+        });
+      }
+      return ids;
+    };
 
     const papers = DataRepository.getAll('papers').filter((p) => inDateRange(p.created_at, fromDate, toDate));
     const summaries = DataRepository.getAll('summaries');
     const progress = DataRepository.getAll('readingProgress');
 
     const rows = categories.map((cat) => {
-      const catPapers = papers.filter((p) => p.category_id === cat.id);
+      const subIds = cat.parent_id ? new Set([Number(cat.id)]) : getSubtreeIds(cat.id);
+      const catPapers = papers.filter((p) => subIds.has(Number(p.category_id)));
       const paperIds = new Set(catPapers.map((p) => p.id));
       const summaryCount = summaries.filter((s) => paperIds.has(s.paper_id)).length;
 
@@ -119,7 +136,21 @@ export const ReportService = {
    */
   getRP03({ categoryId = '', minInteraction = 0, fromDate = '', toDate = '', commentType = 'all' } = {}) {
     let papers = DataRepository.getAll('papers');
-    if (categoryId) papers = papers.filter((p) => Number(p.category_id) === Number(categoryId));
+    const allCats = DataRepository.getAll('categories');
+    if (categoryId) {
+      const ids = new Set([Number(categoryId)]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        allCats.forEach((c) => {
+          if (c.parent_id && ids.has(Number(c.parent_id)) && !ids.has(Number(c.id))) {
+            ids.add(Number(c.id));
+            changed = true;
+          }
+        });
+      }
+      papers = papers.filter((p) => ids.has(Number(p.category_id)));
+    }
 
     const users = new Map(DataRepository.getAll('users').map((u) => [u.id, u.full_name]));
     const categories = new Map(DataRepository.getAll('categories').map((c) => [c.id, c.name]));
@@ -172,7 +203,25 @@ export const ReportService = {
    */
   getRP04({ categoryId = '', fileType = 'all', doiStatus = 'all' } = {}) {
     let papers = DataRepository.getAll('papers');
-    if (categoryId) papers = papers.filter((p) => Number(p.category_id) === Number(categoryId));
+    const allCats4 = DataRepository.getAll('categories');
+    const getSubIds4 = (rootId) => {
+      const ids = new Set([Number(rootId)]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        allCats4.forEach((c) => {
+          if (c.parent_id && ids.has(Number(c.parent_id)) && !ids.has(Number(c.id))) {
+            ids.add(Number(c.id));
+            changed = true;
+          }
+        });
+      }
+      return ids;
+    };
+    if (categoryId) {
+      const ids = getSubIds4(categoryId);
+      papers = papers.filter((p) => ids.has(Number(p.category_id)));
+    }
     if (doiStatus === 'with_doi') papers = papers.filter((p) => Boolean(p.doi));
     if (doiStatus === 'without_doi') papers = papers.filter((p) => !p.doi);
 
@@ -180,7 +229,7 @@ export const ReportService = {
     const summaries = DataRepository.getAll('summaries');
     const summaryPaperIds = new Set(summaries.map((s) => s.paper_id));
     const attachments = DataRepository.getAll('attachments').filter((a) => paperIds.has(a.paper_id));
-    const categories = DataRepository.getAll('categories');
+    const categories = allCats4.filter((c) => !c.parent_id);
 
     const pdfFiles = papers.filter((p) => p.file_name && p.file_size_kb > 0);
     const totalPdfKb = pdfFiles.reduce((sum, p) => sum + (Number(p.file_size_kb) || 0), 0);
@@ -198,7 +247,8 @@ export const ReportService = {
 
     const byCategory = categories
       .map((cat) => {
-        const cPapers = papers.filter((p) => p.category_id === cat.id);
+        const subIds = getSubIds4(cat.id);
+        const cPapers = papers.filter((p) => subIds.has(Number(p.category_id)));
         const cPaperIds = new Set(cPapers.map((p) => p.id));
         const cPdfs = cPapers.filter((p) => p.file_name && p.file_size_kb > 0);
         const cAtts = attachments.filter((a) => cPaperIds.has(a.paper_id));

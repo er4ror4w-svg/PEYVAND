@@ -58,6 +58,10 @@ export const CategoryService = {
     return cats;
   },
 
+  getRoots({ activeOnly = false, search = '' } = {}) {
+    return this.getAll({ activeOnly, search, rootOnly: true });
+  },
+
   getById(id) {
     if (!id) return null;
     return DataRepository.getById('categories', id);
@@ -215,6 +219,7 @@ export const CategoryService = {
       created_at: now,
       updated_at: now
     });
+    this.recordHistory(adminUser.id, 'CREATED', cat.id, cleanName, `ایجاد موضوع علمی «${cleanName}»`);
     DataRepository.logActivity(adminUser.id, 'CATEGORY_CREATED', 'Category', cat.id, `ایجاد موضوع علمی «${cleanName}»`);
     return { ok: true, category: cat };
   },
@@ -260,6 +265,7 @@ export const CategoryService = {
       icon: icon || existing.icon || 'tag',
       updated_at: new Date().toISOString()
     });
+    this.recordHistory(adminUser.id, 'UPDATED', updated.id, cleanName, `ویرایش مشخصات موضوع «${cleanName}»`);
     DataRepository.logActivity(adminUser.id, 'CATEGORY_UPDATED', 'Category', updated.id, `ویرایش موضوع علمی «${cleanName}»`);
     return { ok: true, category: updated };
   },
@@ -275,6 +281,7 @@ export const CategoryService = {
       is_active: nextState,
       updated_at: new Date().toISOString()
     });
+    this.recordHistory(adminUser.id, nextState ? 'RESTORED' : 'DEACTIVATED', cat.id, cat.name, `${nextState ? 'بازیابی و فعال‌سازی' : 'غیرفعال‌سازی'} موضوع «${cat.name}»`);
     DataRepository.logActivity(
       adminUser.id,
       'CATEGORY_TOGGLED',
@@ -323,8 +330,252 @@ export const CategoryService = {
     });
 
     DataRepository.remove('categories', categoryId);
+    this.recordHistory(adminUser.id, 'DELETED', categoryId, cat.name, `حذف موضوع علمی «${cat.name}»`);
     DataRepository.logActivity(adminUser.id, 'CATEGORY_DELETED', 'Category', categoryId, `حذف موضوع علمی «${cat.name}»`);
     return { ok: true };
+  }
+,
+
+  recordHistory(actorId, action, topicId, topicName, details) {
+    DataRepository.insert('topicHistory', {
+      action,
+      topic_id: Number(topicId),
+      topic_name: topicName,
+      actor_id: Number(actorId),
+      details,
+      created_at: new Date().toISOString()
+    });
+  },
+
+  getHistory() {
+    return [...(DataRepository.getAll('topicHistory') || [])].sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    );
+  },
+
+  /**
+   * Moves a topic to a different parent (or root if newParentId is null), preventing cycles.
+   */
+  moveCategory(adminUser, categoryId, newParentId) {
+    if (!this.canManageCategories(adminUser, 'categories.edit')) {
+      return { ok: false, error: 'شما مجوز انتقال موضوعات را ندارید.' };
+    }
+    const cat = this.getById(categoryId);
+    if (!cat) return { ok: false, error: 'موضوع مورد نظر یافت نشد.' };
+    const targetParent = newParentId ? Number(newParentId) : null;
+    if (targetParent !== null) {
+      if (targetParent === Number(categoryId)) {
+        return { ok: false, error: 'یک موضوع نمی‌تواند زیرمجموعه خودش شود.' };
+      }
+      if (this.getDescendantIds(categoryId).includes(targetParent)) {
+        return { ok: false, error: 'امکان انتقال موضوع به یکی از زیرموضوع‌های خودش وجود ندارد.' };
+      }
+      if (!this.getById(targetParent)) {
+        return { ok: false, error: 'موضوع والد مقصد یافت نشد.' };
+      }
+    }
+    const oldParentName = cat.parent_id ? (this.getById(cat.parent_id)?.name || '—') : 'ریشه (حوزه اصلی)';
+    const newParentName = targetParent ? (this.getById(targetParent)?.name || '—') : 'ریشه (حوزه اصلی)';
+    const updated = DataRepository.update('categories', categoryId, {
+      parent_id: targetParent,
+      updated_at: new Date().toISOString()
+    });
+    this.recordHistory(
+      adminUser.id,
+      'MOVED',
+      cat.id,
+      cat.name,
+      `انتقال موضوع «${cat.name}» از «${oldParentName}» به «${newParentName}»`
+    );
+    DataRepository.logActivity(adminUser.id, 'CATEGORY_MOVED', 'Category', cat.id, `انتقال موضوع «${cat.name}» به «${newParentName}»`);
+    return { ok: true, category: updated };
+  },
+
+  /**
+   * Merges duplicate/overlapping topic (sourceId) into targetId cleanly:
+   * - Reassigns all papers (category_id, subtopic_id, related_category_ids)
+   * - Reassigns all child subtopics
+   * - Reassigns all users' research_interests
+   * - Removes source topic & records history
+   */
+  mergeCategories(adminUser, sourceId, targetId) {
+    if (!this.canManageCategories(adminUser, 'categories.edit')) {
+      return { ok: false, error: 'شما مجوز ادغام موضوعات را ندارید.' };
+    }
+    const srcId = Number(sourceId);
+    const dstId = Number(targetId);
+    if (!srcId || !dstId || srcId === dstId) {
+      return { ok: false, error: 'موضوع مبدأ و مقصد باید دو موضوع متفاوت باشند.' };
+    }
+    const source = this.getById(srcId);
+    const target = this.getById(dstId);
+    if (!source || !target) {
+      return { ok: false, error: 'موضوع مبدأ یا مقصد یافت نشد.' };
+    }
+    if (this.getDescendantIds(srcId).includes(dstId)) {
+      return { ok: false, error: 'نمی‌توان یک موضوع والد را در یکی از زیرموضوع‌های خودش ادغام کرد.' };
+    }
+
+    let movedPapers = 0;
+    DataRepository.getAll('papers').forEach((p) => {
+      let changed = false;
+      const patch = {};
+      if (Number(p.category_id) === srcId) {
+        patch.category_id = dstId;
+        changed = true;
+      }
+      if (Number(p.subtopic_id) === srcId) {
+        patch.subtopic_id = dstId === Number(patch.category_id ?? p.category_id) ? null : dstId;
+        changed = true;
+      }
+      if (Array.isArray(p.related_category_ids) && p.related_category_ids.includes(srcId)) {
+        const nextPrimary = Number(patch.category_id ?? p.category_id);
+        patch.related_category_ids = Array.from(
+          new Set(p.related_category_ids.map((id) => (Number(id) === srcId ? dstId : Number(id))).filter((id) => id !== nextPrimary))
+        );
+        changed = true;
+      }
+      if (changed) {
+        DataRepository.update('papers', p.id, patch);
+        movedPapers++;
+      }
+    });
+
+    // Re-parent child subtopics of source -> target
+    let movedChildren = 0;
+    DataRepository.getAll('categories').forEach((c) => {
+      if (Number(c.parent_id) === srcId) {
+        DataRepository.update('categories', c.id, { parent_id: dstId, updated_at: new Date().toISOString() });
+        movedChildren++;
+      }
+    });
+
+    // Migrate user research_interests
+    DataRepository.getAll('users').forEach((u) => {
+      if (Array.isArray(u.research_interests) && u.research_interests.includes(srcId)) {
+        const nextInts = Array.from(new Set(u.research_interests.map((id) => (Number(id) === srcId ? dstId : Number(id)))));
+        DataRepository.update('users', u.id, { research_interests: nextInts });
+      }
+    });
+
+    DataRepository.remove('categories', srcId);
+    this.recordHistory(
+      adminUser.id,
+      'MERGED',
+      dstId,
+      target.name,
+      `ادغام موضوع «${source.name}» در «${target.name}» (${movedPapers} مقاله و ${movedChildren} زیرموضوع منتقل شد)`
+    );
+    DataRepository.logActivity(adminUser.id, 'CATEGORY_MERGED', 'Category', dstId, `ادغام «${source.name}» در «${target.name}»`);
+    return { ok: true, movedPapers, movedChildren, target };
+  },
+
+  /**
+   * Researcher suggests a new CS/CE/IT topic (starts as PENDING until Admin approves).
+   */
+  submitSuggestion(user, { name, name_en = '', description = '', suggested_parent_id = null, reason = '' }) {
+    if (!user) return { ok: false, error: 'برای پیشنهاد موضوع جدید ابتدا وارد حساب کاربری شوید.' };
+    const cleanName = (name || '').trim();
+    const cleanReason = (reason || '').trim();
+    if (cleanName.length < 2) {
+      return { ok: false, field: 'name', error: 'نام فارسی موضوع پیشنهادی باید حداقل ۲ کاراکتر باشد.' };
+    }
+    if (cleanReason.length < 5) {
+      return { ok: false, field: 'reason', error: 'لطفاً دلیل پیشنهاد موضوع جدید را کوتاه توضیح دهید (حداقل ۵ کاراکتر).' };
+    }
+    const existing = DataRepository.getAll('categories').some(
+      (c) => normalizeText(c.name) === normalizeText(cleanName) && (suggested_parent_id ? Number(c.parent_id) === Number(suggested_parent_id) : true)
+    );
+    if (existing) {
+      return { ok: false, field: 'name', error: 'این موضوع هم‌اکنون در ساختار حوزه‌های علمی سامانه وجود دارد.' };
+    }
+    const pendingDup = (DataRepository.getAll('topicSuggestions') || []).some(
+      (s) => s.status === 'PENDING' && normalizeText(s.name) === normalizeText(cleanName)
+    );
+    if (pendingDup) {
+      return { ok: false, field: 'name', error: 'پیشنهاد مشابهی هم‌اکنون در صف بررسی مدیر قرار دارد.' };
+    }
+
+    const suggestion = DataRepository.insert('topicSuggestions', {
+      name: cleanName,
+      name_en: (name_en || '').trim(),
+      description: (description || '').trim(),
+      suggested_parent_id: suggested_parent_id ? Number(suggested_parent_id) : null,
+      reason: cleanReason,
+      submitted_by: Number(user.id),
+      status: 'PENDING',
+      reviewed_by: null,
+      review_note: '',
+      created_category_id: null,
+      created_at: new Date().toISOString(),
+      reviewed_at: null
+    });
+    DataRepository.logActivity(user.id, 'TOPIC_SUGGESTED', 'TopicSuggestion', suggestion.id, `پیشنهاد موضوع جدید «${cleanName}»`);
+    return { ok: true, suggestion };
+  },
+
+  getSuggestions({ status = '' } = {}) {
+    let list = [...(DataRepository.getAll('topicSuggestions') || [])];
+    if (status) list = list.filter((s) => s.status === status);
+    return list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  },
+
+  approveSuggestion(adminUser, suggestionId, overrides = {}) {
+    if (!this.canManageCategories(adminUser, 'categories.create')) {
+      return { ok: false, error: 'فقط مدیر دارای مجوز می‌تواند پیشنهاد موضوع را تأیید کند.' };
+    }
+    const sug = DataRepository.getById('topicSuggestions', suggestionId);
+    if (!sug) return { ok: false, error: 'پیشنهاد مورد نظر یافت نشد.' };
+    if (sug.status !== 'PENDING') return { ok: false, error: 'این پیشنهاد قبلاً بررسی شده است.' };
+
+    const createRes = this.createCategory(adminUser, {
+      name: overrides.name ?? sug.name,
+      name_en: overrides.name_en ?? sug.name_en,
+      parent_id: overrides.parent_id !== undefined ? overrides.parent_id : sug.suggested_parent_id,
+      description: overrides.description ?? sug.description,
+      icon: overrides.icon || (sug.suggested_parent_id ? 'tag' : 'sparkle')
+    });
+    if (!createRes.ok) return createRes;
+
+    const updatedSug = DataRepository.update('topicSuggestions', sug.id, {
+      status: 'APPROVED',
+      reviewed_by: Number(adminUser.id),
+      review_note: (overrides.review_note || 'تأیید و به ساختار حوزه‌های علمی سامانه افزوده شد.').trim(),
+      created_category_id: createRes.category.id,
+      reviewed_at: new Date().toISOString()
+    });
+    this.recordHistory(
+      adminUser.id,
+      'SUGGESTION_APPROVED',
+      createRes.category.id,
+      createRes.category.name,
+      `تأیید پیشنهاد کاربر و افزودن موضوع «${createRes.category.name}»`
+    );
+    return { ok: true, suggestion: updatedSug, category: createRes.category };
+  },
+
+  rejectSuggestion(adminUser, suggestionId, reviewNote = '') {
+    if (!this.canManageCategories(adminUser, 'categories.create')) {
+      return { ok: false, error: 'فقط مدیر دارای مجوز می‌تواند پیشنهاد موضوع را رد کند.' };
+    }
+    const sug = DataRepository.getById('topicSuggestions', suggestionId);
+    if (!sug) return { ok: false, error: 'پیشنهاد مورد نظر یافت نشد.' };
+    if (sug.status !== 'PENDING') return { ok: false, error: 'این پیشنهاد قبلاً بررسی شده است.' };
+
+    const updatedSug = DataRepository.update('topicSuggestions', sug.id, {
+      status: 'REJECTED',
+      reviewed_by: Number(adminUser.id),
+      review_note: (reviewNote || 'با ساختار فعلی حوزه‌های علمی همپوشانی دارد یا خارج از محدوده است.').trim(),
+      reviewed_at: new Date().toISOString()
+    });
+    this.recordHistory(
+      adminUser.id,
+      'SUGGESTION_REJECTED',
+      sug.id,
+      sug.name,
+      `رد پیشنهاد موضوع «${sug.name}» — ${updatedSug.review_note}`
+    );
+    return { ok: true, suggestion: updatedSug };
   }
 };
 

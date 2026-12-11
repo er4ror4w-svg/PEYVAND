@@ -1,7 +1,8 @@
 /**
  * Controller for PG-05: Add & Edit Paper (FR-03, FR-10, BR-02, BR-14)
- * Supports hierarchical Primary Topic, dynamic Subtopic, multi-select Related Topics,
- * permission-guarded inline topic creation, and full required/optional scientific metadata.
+ * Uses Searchable Hierarchical Tree TopicPicker (single Primary Topic + multi Related Topics),
+ * strictly separates Paper Title, Scientific Topics, and Free Keywords,
+ * and allows Researchers to submit PENDING Topic Suggestions right from the form.
  */
 
 import { StorageService } from '../core/storage.js';
@@ -9,6 +10,7 @@ import { AccessControl, PermissionService } from '../core/permissions.js';
 import { ROLES } from '../config/constants.js';
 import { PaperService, CategoryService } from '../services/paperService.js';
 import { renderAppShell, Toast, Modal } from '../components/ui.js';
+import { TopicPicker } from '../components/topicPicker.js';
 import { pvIcon } from '../components/icons.js';
 import { getQueryParam, escapeHtml, formatFileSize } from '../utils/helpers.js';
 import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/validation.js';
@@ -50,9 +52,7 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
   const titleEnEl = document.getElementById('paper-title-en');
   const authorsEl = document.getElementById('paper-authors');
   const yearEl = document.getElementById('paper-year');
-  const catEl = document.getElementById('paper-category');
-  const subEl = document.getElementById('paper-subtopic');
-  const relatedWrap = document.getElementById('paper-related-topics');
+  const catHiddenEl = document.getElementById('paper-category');
   const doiEl = document.getElementById('paper-doi');
   const typeEl = document.getElementById('paper-type');
   const venueEl = document.getElementById('paper-venue');
@@ -69,15 +69,123 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
 
   let selectedFile = null;
   let removeExistingFile = false;
-  let selectedRelatedIds = new Set((editingPaper?.related_category_ids || []).map(Number));
 
-  // Show inline "+ موضوع جدید" button ONLY if user has categories.create permission
+  // Initial topic values (if editing, preserve even if archived)
+  const initialPrimaryId = editingPaper ? (editingPaper.subtopic_id || editingPaper.category_id) : null;
+  const initialRelatedIds = editingPaper ? (editingPaper.related_category_ids || []).map(Number) : [];
+  if (catHiddenEl && initialPrimaryId) catHiddenEl.value = String(initialPrimaryId);
+
+  let relatedPicker = null;
+  const primaryPicker = TopicPicker.mount(document.getElementById('paper-primary-topic-picker'), {
+    mode: 'single',
+    selected: initialPrimaryId,
+    activeOnly: true,
+    includeIds: editingPaper ? [editingPaper.category_id, editingPaper.subtopic_id].filter(Boolean) : [],
+    emptyLabel: 'موضوع علمی اصلی را جست‌وجو یا از درخت انتخاب کنید...',
+    maxHeight: '230px',
+    onChange(nextId) {
+      if (catHiddenEl) catHiddenEl.value = nextId ? String(nextId) : '';
+      if (relatedPicker) relatedPicker.setExcludeIds(nextId ? [nextId] : []);
+      renderLivePreview();
+    }
+  });
+
+  relatedPicker = TopicPicker.mount(document.getElementById('paper-related-topics-picker'), {
+    mode: 'multi',
+    selected: initialRelatedIds,
+    activeOnly: true,
+    excludeIds: initialPrimaryId ? [initialPrimaryId] : [],
+    compact: true,
+    emptyLabel: 'بدون موضوع مرتبط اضافی (اختیاری)',
+    maxHeight: '200px',
+    onChange() {
+      renderLivePreview();
+    }
+  });
+
+  // Researcher "پیشنهاد موضوع جدید" button (available to ALL authenticated researchers)
+  const suggestBtn = document.getElementById('btn-suggest-topic');
+  if (suggestBtn) {
+    suggestBtn.addEventListener('click', () => {
+      let sugParentPicker = null;
+      Modal.open({
+        title: 'پیشنهاد موضوع جدید در حوزه‌های علوم و مهندسی کامپیوتر',
+        bodyHtml: `
+          <div class="pv-alert pv-alert-info text-xs mb-3">
+            پیشنهاد شما ابتدا در وضعیت <strong>«در انتظار بررسی»</strong> ثبت می‌شود و پس از تأیید مدیر سامانه، به‌صورت خودکار در تمام بخش‌های سامانه قابل انتخاب خواهد بود.
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <div class="pv-form-group">
+                <label class="pv-label" for="sug-name">نام فارسی موضوع پیشنهادی <span class="req">*</span></label>
+                <input type="text" id="sug-name" class="pv-input" placeholder="مثال: یادگیری فدرال">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="pv-form-group">
+                <label class="pv-label" for="sug-en">نام انگلیسی موضوع</label>
+                <input type="text" id="sug-en" class="pv-input" dir="ltr" placeholder="Federated Learning">
+              </div>
+            </div>
+          </div>
+          <div class="pv-form-group">
+            <label class="pv-label">موضوع والد پیشنهادی (از درخت حوزه‌های علمی)</label>
+            <div id="sug-parent-picker"></div>
+          </div>
+          <div class="pv-form-group">
+            <label class="pv-label" for="sug-desc">توضیحات کوتاه موضوع</label>
+            <textarea id="sug-desc" class="pv-textarea" rows="2" placeholder="محدوده علمی و کاربرد این موضوع..."></textarea>
+          </div>
+          <div class="pv-form-group mb-0">
+            <label class="pv-label" for="sug-reason">دلیل پیشنهاد <span class="req">*</span></label>
+            <textarea id="sug-reason" class="pv-textarea" rows="2" placeholder="چرا افزودن این موضوع برای مقالات پژوهشی ضروری است؟"></textarea>
+          </div>
+          <div id="sug-err" class="pv-alert pv-alert-danger mt-2 hidden"></div>
+        `,
+        footerHtml: `
+          <button type="button" class="pv-btn pv-btn-secondary" id="sug-cancel">انصراف</button>
+          <button type="button" class="pv-btn pv-btn-primary" id="sug-submit">ارسال پیشنهاد برای بررسی مدیر</button>
+        `,
+        onMount(overlay) {
+          sugParentPicker = TopicPicker.mount(overlay.querySelector('#sug-parent-picker'), {
+            mode: 'single',
+            selected: primaryPicker ? primaryPicker.getValue() : null,
+            activeOnly: true,
+            compact: true,
+            emptyLabel: 'حوزه اصلی جدید (بدون والد)',
+            maxHeight: '160px'
+          });
+          overlay.querySelector('#sug-cancel').addEventListener('click', () => Modal.close());
+          overlay.querySelector('#sug-submit').addEventListener('click', () => {
+            const res = CategoryService.submitSuggestion(user, {
+              name: overlay.querySelector('#sug-name').value,
+              name_en: overlay.querySelector('#sug-en').value,
+              description: overlay.querySelector('#sug-desc').value,
+              suggested_parent_id: sugParentPicker ? sugParentPicker.getValue() : null,
+              reason: overlay.querySelector('#sug-reason').value
+            });
+            if (!res.ok) {
+              const errEl = overlay.querySelector('#sug-err');
+              errEl.textContent = res.error;
+              errEl.classList.remove('hidden');
+              return;
+            }
+            Modal.close();
+            Toast.success(`پیشنهاد موضوع «${res.suggestion.name}» با وضعیت «در انتظار بررسی» برای مدیر سامانه ارسال شد.`);
+          });
+        }
+      });
+    });
+  }
+
+  // Inline direct topic creation ONLY for users with categories.create permission
   const inlineNewBtn = document.getElementById('btn-inline-new-topic');
   if (inlineNewBtn && CategoryService.canManageCategories(user, 'categories.create')) {
     inlineNewBtn.classList.remove('hidden');
     inlineNewBtn.addEventListener('click', () => {
+      let quickParentPicker = null;
       Modal.open({
-        title: 'ایجاد موضوع علمی جدید',
+        title: 'ایجاد مستقیم موضوع علمی جدید',
         bodyHtml: `
           <div class="pv-form-group">
             <label class="pv-label" for="quick-cat-name">نام فارسی موضوع <span class="req">*</span></label>
@@ -88,103 +196,43 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
             <input type="text" id="quick-cat-en" class="pv-input" dir="ltr" placeholder="Federated Learning">
           </div>
           <div class="pv-form-group mb-0">
-            <label class="pv-label" for="quick-cat-parent">موضوع والد (اختیاری)</label>
-            <select id="quick-cat-parent" class="pv-select">
-              <option value="">حوزه اصلی</option>
-              ${CategoryService.getFlattenedOptions({ activeOnly: true })
-                .map((o) => `<option value="${o.id}">${escapeHtml(o.indentedLabel)}</option>`)
-                .join('')}
-            </select>
+            <label class="pv-label">موضوع والد (اختیاری)</label>
+            <div id="qc-parent-picker"></div>
           </div>
         `,
         footerHtml: `
           <button type="button" class="pv-btn pv-btn-secondary" id="qc-cancel">انصراف</button>
-          <button type="button" class="pv-btn pv-btn-primary" id="qc-save">ثبت موضوع</button>
+          <button type="button" class="pv-btn pv-btn-primary" id="qc-save">ثبت و انتخاب موضوع</button>
         `,
         onMount(overlay) {
+          quickParentPicker = TopicPicker.mount(overlay.querySelector('#qc-parent-picker'), {
+            mode: 'single',
+            selected: primaryPicker ? primaryPicker.getValue() : null,
+            activeOnly: true,
+            compact: true,
+            emptyLabel: 'حوزه اصلی جدید',
+            maxHeight: '160px'
+          });
           overlay.querySelector('#qc-cancel').addEventListener('click', () => Modal.close());
           overlay.querySelector('#qc-save').addEventListener('click', () => {
             const res = CategoryService.createCategory(user, {
               name: overlay.querySelector('#quick-cat-name').value,
               name_en: overlay.querySelector('#quick-cat-en').value,
-              parent_id: overlay.querySelector('#quick-cat-parent').value || null
+              parent_id: quickParentPicker ? quickParentPicker.getValue() : null
             });
             if (!res.ok) return Toast.error(res.error);
             Modal.close();
-            Toast.success(`موضوع «${res.category.name}» اضافه شد.`);
-            populateTopicSelectors(res.category.id);
+            Toast.success(`موضوع «${res.category.name}» ایجاد و انتخاب شد.`);
+            if (primaryPicker) {
+              primaryPicker.setValue(res.category.id);
+              if (catHiddenEl) catHiddenEl.value = String(res.category.id);
+            }
+            if (relatedPicker) relatedPicker.refresh();
+            renderLivePreview();
           });
         }
       });
     });
-  }
-
-  function populateSubtopics(primaryId, preselectSubId = null) {
-    if (!subEl) return;
-    subEl.innerHTML = '';
-    if (!primaryId) {
-      subEl.innerHTML = '<option value="">ابتدا موضوع اصلی را انتخاب کنید...</option>';
-      return;
-    }
-    const subs = CategoryService.getSubtopics(Number(primaryId), { activeOnly: true });
-    if (subs.length === 0) {
-      subEl.innerHTML = '<option value="">زیرموضوعی برای این حوزه ثبت نشده است</option>';
-      return;
-    }
-    const defOpt = document.createElement('option');
-    defOpt.value = '';
-    defOpt.textContent = 'بدون زیرموضوع خاص (اختیاری)';
-    subEl.appendChild(defOpt);
-    subs.forEach((s) => {
-      const opt = document.createElement('option');
-      opt.value = s.id;
-      opt.textContent = s.name;
-      if (preselectSubId && Number(preselectSubId) === Number(s.id)) opt.selected = true;
-      subEl.appendChild(opt);
-    });
-  }
-
-  function renderRelatedTopics() {
-    if (!relatedWrap) return;
-    const primaryId = Number(catEl.value || 0);
-    const activeTopics = CategoryService.getAll({ activeOnly: true }).filter((c) => Number(c.id) !== primaryId);
-    relatedWrap.innerHTML = activeTopics
-      .slice(0, 24)
-      .map((c) => {
-        const active = selectedRelatedIds.has(Number(c.id));
-        return `
-          <button type="button" class="pv-btn pv-btn-sm ${active ? 'pv-btn-primary' : 'pv-btn-secondary'}" data-rel-cat="${c.id}" style="border-radius:var(--pv-radius-pill);font-size:0.75rem;">
-            ${escapeHtml(c.name)}
-          </button>
-        `;
-      })
-      .join('');
-    relatedWrap.querySelectorAll('[data-rel-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.dataset.relCat);
-        if (selectedRelatedIds.has(id)) selectedRelatedIds.delete(id);
-        else selectedRelatedIds.add(id);
-        renderRelatedTopics();
-        renderLivePreview();
-      });
-    });
-  }
-
-  function populateTopicSelectors(selectPrimaryId = null, selectSubId = null) {
-    const currentVal = selectPrimaryId || catEl.value || (editingPaper ? String(editingPaper.category_id) : '');
-    catEl.innerHTML = '<option value="">انتخاب موضوع فعال...</option>';
-    const flat = CategoryService.getFlattenedOptions({ activeOnly: false });
-    flat.forEach((c) => {
-      if (c.is_active || (editingPaper && Number(editingPaper.category_id) === Number(c.id))) {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = c.is_active ? c.indentedLabel : `${c.indentedLabel} (غیرفعال)`;
-        if (String(currentVal) === String(c.id)) opt.selected = true;
-        catEl.appendChild(opt);
-      }
-    });
-    populateSubtopics(catEl.value, selectSubId ?? editingPaper?.subtopic_id);
-    renderRelatedTopics();
   }
 
   function renderLivePreview() {
@@ -192,9 +240,9 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
     const t = titleEl.value.trim() || 'عنوان مقاله علمی شما در اینجا نمایش داده می‌شود';
     const a = authorsEl.value.trim() || 'نام نویسندگان مقاله';
     const y = yearEl.value.trim() || '2025';
-    const cat = CategoryService.getById(Number(catEl.value));
-    const sub = subEl?.value ? CategoryService.getById(Number(subEl.value)) : null;
-    const catName = cat ? cat.name : 'موضوع انتخاب‌نشده';
+    const selId = primaryPicker ? primaryPicker.getValue() : null;
+    const path = selId ? CategoryService.getPath(selId).map((c) => c.name).join(' ← ') : 'موضوع انتخاب‌نشده';
+    const relIds = relatedPicker ? relatedPicker.getValue() : [];
     const doi = doiEl.value.trim();
     const venue = venueEl?.value.trim() || '';
     const pType = typeEl?.value || 'پژوهشی';
@@ -203,16 +251,16 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
     previewEl.innerHTML = `
       <article class="pv-paper-card">
         <div class="pv-paper-cover">
-          <span class="pv-badge" style="background:rgba(168,213,184,0.18);color:#A8D5B8;border:1px solid rgba(168,213,184,0.28);">${escapeHtml(catName)}</span>
+          <span class="pv-badge" style="background:rgba(168,213,184,0.18);color:#A8D5B8;border:1px solid rgba(168,213,184,0.28);">${escapeHtml(path)}</span>
           <span class="text-xs fw-bold" style="color:#E2F2E8;">${escapeHtml(y)}</span>
         </div>
         <div class="pv-paper-card-body">
           <div class="pv-paper-title">${escapeHtml(t)}</div>
           <div class="pv-paper-meta"><span>${escapeHtml(a)}</span></div>
-          ${sub ? `<div class="text-xs mt-1" style="color:var(--pv-primary);">زیرموضوع: ${escapeHtml(sub.name)}</div>` : ''}
           <div class="d-flex flex-wrap gap-1 mt-2">
             <span class="pv-badge pv-badge-neutral">${escapeHtml(pType)}</span>
             ${venue ? `<span class="pv-badge pv-badge-neutral">${escapeHtml(venue)}</span>` : ''}
+            ${relIds.length > 0 ? `<span class="pv-badge pv-badge-primary">+${relIds.length} موضوع مرتبط</span>` : ''}
           </div>
           ${doi ? `<div class="text-xs mono-text text-muted mt-2">DOI: ${escapeHtml(doi)}</div>` : ''}
           <div class="d-flex align-center gap-2 mt-3 pt-2" style="border-top:1px solid var(--pv-border);">
@@ -259,7 +307,6 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
     }
   }
 
-  // Prefill if editing
   if (editingPaper) {
     document.getElementById('form-page-title').textContent = 'ویرایش مشخصات مقاله';
     document.getElementById('paper-submit-btn').textContent = 'ذخیره تغییرات مقاله';
@@ -277,16 +324,10 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
     if (additionalEl) additionalEl.value = editingPaper.additional_info || '';
   }
 
-  populateTopicSelectors(editingPaper?.category_id, editingPaper?.subtopic_id);
   renderPdfInfo();
   renderLivePreview();
 
-  catEl.addEventListener('change', () => {
-    populateSubtopics(catEl.value);
-    renderRelatedTopics();
-    renderLivePreview();
-  });
-  [titleEl, titleEnEl, authorsEl, yearEl, subEl, doiEl, typeEl, venueEl, urlEl].forEach((el) => {
+  [titleEl, titleEnEl, authorsEl, yearEl, doiEl, typeEl, venueEl, urlEl].forEach((el) => {
     if (el) el.addEventListener('input', renderLivePreview);
     if (el) el.addEventListener('change', renderLivePreview);
   });
@@ -313,14 +354,20 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
     alertBox.className = 'hidden';
     alertBox.innerHTML = '';
 
+    const chosenTopicId = primaryPicker ? primaryPicker.getValue() : null;
+    // Resolve root domain + subtopic cleanly while preserving exact chosen node ID
+    const trail = chosenTopicId ? CategoryService.getPath(chosenTopicId) : [];
+    const rootDomainId = trail.length > 0 ? trail[0].id : chosenTopicId;
+    const subtopicId = trail.length > 1 ? chosenTopicId : null;
+
     const payload = {
       title: titleEl.value,
       title_en: titleEnEl?.value || '',
       authors: authorsEl.value,
       publication_year: yearEl.value,
-      category_id: catEl.value,
-      subtopic_id: subEl?.value || null,
-      related_category_ids: Array.from(selectedRelatedIds),
+      category_id: rootDomainId || '',
+      subtopic_id: subtopicId,
+      related_category_ids: relatedPicker ? relatedPicker.getValue() : [],
       doi: doiEl.value,
       paper_type: typeEl?.value || 'پژوهشی',
       venue: venueEl?.value || '',
@@ -342,7 +389,6 @@ import { clearFormErrors, showFieldError, validatePaperFile } from '../utils/val
         authors: 'paper-authors',
         publication_year: 'paper-year',
         category_id: 'paper-category',
-        subtopic_id: 'paper-subtopic',
         doi: 'paper-doi',
         paper_url: 'paper-url'
       };

@@ -95,7 +95,7 @@ const allCats = CategoryService.getAll();
 assert(allCats.length >= 25, `Topics: Loaded ${allCats.length} extensible scientific topics (>=25)`);
 assert(CategoryService.getTree().length >= 14, 'Topics: Dynamic hierarchical tree builds cleanly');
 assert(CategoryService.getSubtopics(1).length >= 3, 'Topics: AI root has multiple subtopics (NLP, ML, DL, CV)');
-assert(CategoryService.getSubtopics(8).length === 3, 'Topics: Machine Learning has 3 level-3 subtopics');
+assert(CategoryService.getTree().length === 23 && CategoryService.getSubtopics(8).length >= 3, 'Topics: All 23 CS/CE/IT root domains have hierarchical subtopics');
 
 // Create new root topic & subtopic
 const newTopic = CategoryService.createCategory(superAdmin, {

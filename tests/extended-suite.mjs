@@ -166,9 +166,9 @@ await test('All JS modules pass node --check syntax verification', () => {
 });
 
 // --- JSON Seed Integrity ---
-await test('All 15 JSON seed files (12 ERD + 3 RBAC) parse cleanly', () => {
+await test('All 17 JSON seed files (12 ERD + 3 RBAC + 2 CS Taxonomy) parse cleanly', () => {
   const files = fs.readdirSync(path.join(ROOT, 'data')).filter((f) => f.endsWith('.json'));
-  assert(files.length === 15, `Expected 15 JSON files (12 Phase-1 ERD + 3 RBAC), got ${files.length}`);
+  assert(files.length === 17, `Expected 17 JSON files (12 Phase-1 ERD + 3 RBAC + 2 CS Taxonomy), got ${files.length}`);
   for (const f of files) {
     const parsed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf-8'));
     assert(Array.isArray(parsed), `${f} must be a JSON array`);
@@ -191,7 +191,10 @@ await test('All 17 HTML pages serve HTTP 200 on local server', async () => {
     '/pages/researcher/profile.html',
     '/pages/admin/dashboard.html',
     '/pages/admin/moderation.html',
-    '/pages/admin/reports.html'
+    '/pages/admin/reports.html',
+    '/pages/admin/roles.html',
+    '/pages/admin/categories.html',
+    '/pages/researcher/search.html'
   ];
 
   const srv = http.createServer((req, res) => {

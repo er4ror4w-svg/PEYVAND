@@ -18,7 +18,7 @@
         <div class="pv-page-header">
           <div>
             <h1 class="pv-page-title" id="form-page-title">ثبت مقاله علمی جدید</h1>
-            <p class="pv-page-subtitle">فیلدهای ضروری و فراداده علمی مقاله را تکمیل کنید. طبق قانون BR-14، درج لینک معتبر یا بارگذاری فایل PDF الزامی است.</p>
+            <p class="pv-page-subtitle">عنوان مقاله، حوزه‌های علمی (ساختار درختی علوم کامپیوتر) و کلیدواژه‌های آزاد به‌صورت مستقل ثبت می‌شوند. درج لینک معتبر یا PDF الزامی است (BR-14).</p>
           </div>
           <a href="./papers.html" class="pv-btn pv-btn-secondary">بازگشت به کتابخانه</a>
         </div>
@@ -29,15 +29,20 @@
               <div id="paper-form-alert" class="hidden"></div>
 
               <form id="paper-form" novalidate>
-                <!-- Section 1: Required Core Information -->
+                <!-- Section 1: Paper Title & Core Identifiers -->
                 <div class="d-flex align-center justify-between mb-3 pb-2" style="border-bottom:1px solid var(--pv-border);">
-                  <h2 class="pv-card-title" style="font-size:1rem;">۱. اطلاعات ضروری مقاله</h2>
+                  <h2 class="pv-card-title" style="font-size:1rem;">۱. عنوان و مشخصات اصلی مقاله</h2>
                   <span class="pv-badge pv-badge-primary">الزامی</span>
                 </div>
 
                 <div class="pv-form-group">
-                  <label for="paper-title" class="pv-label">عنوان فارسی یا اصلی مقاله <span class="req">*</span></label>
+                  <label for="paper-title" class="pv-label">عنوان اصلی / فارسی مقاله (متن آزاد مطابق اثر واقعی) <span class="req">*</span></label>
                   <input type="text" id="paper-title" class="pv-input" placeholder="عنوان کامل مقاله علمی" required>
+                </div>
+
+                <div class="pv-form-group">
+                  <label for="paper-title-en" class="pv-label">عنوان انگلیسی مقاله (اختیاری)</label>
+                  <input type="text" id="paper-title-en" class="pv-input ltr-text" placeholder="Exact English Title (if applicable)">
                 </div>
 
                 <div class="pv-grid pv-grid-2">
@@ -51,27 +56,48 @@
                   </div>
                 </div>
 
-                <div class="pv-grid pv-grid-2">
-                  <div class="pv-form-group">
-                    <div class="d-flex justify-between align-center">
-                      <label for="paper-category" class="pv-label">موضوع علمی اصلی <span class="req">*</span></label>
-                      <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm hidden" id="btn-inline-new-topic" style="padding:0.1rem 0.4rem;font-size:0.75rem;">+ موضوع جدید</button>
-                    </div>
-                    <select id="paper-category" class="pv-select" required>
-                      <option value="">انتخاب موضوع فعال...</option>
-                    </select>
-                  </div>
-                  <div class="pv-form-group">
-                    <label for="paper-subtopic" class="pv-label">زیرموضوع تخصصی (اختیاری)</label>
-                    <select id="paper-subtopic" class="pv-select">
-                      <option value="">ابتدا موضوع اصلی را انتخاب کنید...</option>
-                    </select>
+                <!-- Section 2: Scientific Topics (Searchable Tree — Separate from Title & Keywords) -->
+                <div class="d-flex align-center justify-between mt-4 mb-3 pb-2 flex-wrap gap-2" style="border-bottom:1px solid var(--pv-border);">
+                  <h2 class="pv-card-title" style="font-size:1rem;">۲. موضوع علمی و زیرموضوع‌ها (ساختار درختی علوم کامپیوتر)</h2>
+                  <div class="d-flex align-center gap-1">
+                    <button type="button" class="pv-btn pv-btn-outline pv-btn-sm" id="btn-suggest-topic">پیشنهاد موضوع جدید</button>
+                    <button type="button" class="pv-btn pv-btn-primary pv-btn-sm hidden" id="btn-inline-new-topic">+ ایجاد مستقیم موضوع</button>
                   </div>
                 </div>
 
                 <div class="pv-form-group">
-                  <label for="paper-url" class="pv-label">لینک آنلاین مقاله (URL)</label>
-                  <input type="url" id="paper-url" class="pv-input ltr-text" placeholder="https://arxiv.org/abs/...">
+                  <label class="pv-label">موضوع علمی اصلی (جست‌وجو یا انتخاب از ۲۳ حوزه علوم و مهندسی کامپیوتر) <span class="req">*</span></label>
+                  <input type="hidden" id="paper-category" value="">
+                  <div id="paper-primary-topic-picker"></div>
+                  <span class="pv-field-error" data-error-for="paper-category"></span>
+                </div>
+
+                <div class="pv-form-group">
+                  <label class="pv-label">موضوعات مرتبط اضافی (چندانتخابی — اختیاری)</label>
+                  <div id="paper-related-topics-picker"></div>
+                </div>
+
+                <!-- Section 3: Free Keywords & Academic Metadata -->
+                <div class="d-flex align-center justify-between mt-4 mb-3 pb-2" style="border-bottom:1px solid var(--pv-border);">
+                  <h2 class="pv-card-title" style="font-size:1rem;">۳. کلیدواژه‌ها، منبع و فراداده تکمیلی</h2>
+                  <span class="pv-badge pv-badge-neutral">مستقل از دسته‌بندی</span>
+                </div>
+
+                <div class="pv-form-group">
+                  <label for="paper-keywords" class="pv-label">کلیدواژه‌های آزاد (فارسی و انگلیسی — جداشده با ویرگول)</label>
+                  <input type="text" id="paper-keywords" class="pv-input" placeholder="مثال: Self-Attention، بهینه‌سازی حافظه، LoRA، بازیابی معنایی">
+                  <div class="pv-help-text">کلیدواژه‌ها عبارت‌های آزاد و مستقل از ساختار موضوعات علمی سامانه هستند.</div>
+                </div>
+
+                <div class="pv-grid pv-grid-2">
+                  <div class="pv-form-group">
+                    <label for="paper-url" class="pv-label">لینک آنلاین مقاله (URL)</label>
+                    <input type="url" id="paper-url" class="pv-input ltr-text" placeholder="https://arxiv.org/abs/...">
+                  </div>
+                  <div class="pv-form-group">
+                    <label for="paper-doi" class="pv-label">شناسه DOI (یکتا در کتابخانه شما — BR-02)</label>
+                    <input type="text" id="paper-doi" class="pv-input ltr-text mono-text" placeholder="10.48550/arXiv.1706.03762">
+                  </div>
                 </div>
 
                 <div class="pv-form-group">
@@ -81,23 +107,6 @@
                     <div class="fw-bold text-primary">برای انتخاب فایل PDF کلیک کنید</div>
                     <div class="text-xs text-muted mt-1">تنها فرمت <span class="mono-text">.pdf</span> تا سقف ۱۵ مگابایت مجاز است.</div>
                     <div id="selected-pdf-info"></div>
-                  </div>
-                </div>
-
-                <!-- Section 2: Optional Rich Academic Metadata -->
-                <div class="d-flex align-center justify-between mt-4 mb-3 pb-2" style="border-bottom:1px solid var(--pv-border);">
-                  <h2 class="pv-card-title" style="font-size:1rem;">۲. فراداده علمی تکمیلی</h2>
-                  <span class="pv-badge pv-badge-neutral">اختیاری</span>
-                </div>
-
-                <div class="pv-grid pv-grid-2">
-                  <div class="pv-form-group">
-                    <label for="paper-title-en" class="pv-label">عنوان انگلیسی مقاله</label>
-                    <input type="text" id="paper-title-en" class="pv-input ltr-text" placeholder="English Title (if applicable)">
-                  </div>
-                  <div class="pv-form-group">
-                    <label for="paper-doi" class="pv-label">شناسه DOI (یکتا در کتابخانه شما — BR-02)</label>
-                    <input type="text" id="paper-doi" class="pv-input ltr-text mono-text" placeholder="10.48550/arXiv.1706.03762">
                   </div>
                 </div>
 
@@ -126,22 +135,12 @@
                 </div>
 
                 <div class="pv-form-group">
-                  <label for="paper-keywords" class="pv-label">کلیدواژه‌ها (جداشده با ویرگول)</label>
-                  <input type="text" id="paper-keywords" class="pv-input" placeholder="مثال: یادگیری عمیق، ترنسفورمر، بازیابی اطلاعات">
-                </div>
-
-                <div class="pv-form-group">
-                  <label class="pv-label">موضوعات مرتبط اضافی (چندانتخابی)</label>
-                  <div class="d-flex flex-wrap gap-1" id="paper-related-topics"></div>
-                </div>
-
-                <div class="pv-form-group">
                   <label for="paper-abstract" class="pv-label">چکیده مقاله</label>
                   <textarea id="paper-abstract" class="pv-textarea" rows="3" placeholder="خلاصه کوتاهی از مسئله، روش پیشنهادی و دستاوردهای مقاله..."></textarea>
                 </div>
 
                 <div class="pv-form-group">
-                  <label for="paper-additional" class="pv-label">اطلاعات تکمیلی (شماره جلد، صفحات، کد منبع و ...)</label>
+                  <label for="paper-additional" class="pv-label">اطلاعات تکمیلی (شماره جلد، صفحات، مخزن کد و ...)</label>
                   <textarea id="paper-additional" class="pv-textarea" rows="2" placeholder="اطلاعات کتاب‌شناختی یا یادداشت ساختاری اضافی..."></textarea>
                 </div>
 

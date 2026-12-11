@@ -21,6 +21,7 @@ import {
   Toast
 } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
+import { TopicPicker } from '../components/topicPicker.js';
 import { debounce, escapeHtml, getQueryParam } from '../utils/helpers.js';
 
 const VIEW_MODE_KEY = 'peyvand_papers_view';
@@ -63,10 +64,11 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
 
   const categories = CategoryService.getAll();
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
-  CategoryService.getFlattenedOptions({ activeOnly: true }).forEach((c) => {
+  // Populate quick select with ONLY the 23 major CS/CE/IT domains (no 502-item flat dropdown)
+  CategoryService.getRoots({ activeOnly: true }).forEach((c) => {
     const opt = document.createElement('option');
     opt.value = c.id;
-    opt.textContent = c.indentedLabel;
+    opt.textContent = c.name;
     categorySelect.appendChild(opt);
   });
 
@@ -89,8 +91,33 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
     pageSize: PAGE_SIZE_DEFAULT
   };
   if (state.search && searchInput) searchInput.value = state.search;
-  if (state.categoryId && categorySelect) categorySelect.value = state.categoryId;
+  if (state.categoryId && categorySelect) {
+    const selCat = CategoryService.getById(state.categoryId);
+    if (selCat && !selCat.parent_id) categorySelect.value = state.categoryId;
+  }
   if (state.status && statusSelect) statusSelect.value = state.status;
+
+  // Mount compact searchable hierarchical TopicPicker for selecting any of the 502 CS/CE/IT topics/subtopics
+  let papersTopicPicker = null;
+  const papersTreeEl = document.getElementById('papers-tree-picker');
+  if (papersTreeEl) {
+    papersTopicPicker = TopicPicker.mount(papersTreeEl, {
+      mode: 'single',
+      compact: true,
+      activeOnly: true,
+      selected: state.categoryId ? Number(state.categoryId) : null,
+      placeholder: 'جست‌وجو در ۵۰۲ موضوع و زیرشاخه علوم کامپیوتر...',
+      emptyLabel: 'همه حوزه‌ها و زیرموضوعات (برای انتخاب دقیق کلیک کنید)',
+      maxHeight: '220px',
+      onChange(val) {
+        state.categoryId = val ? String(val) : '';
+        const cObj = val ? CategoryService.getById(val) : null;
+        categorySelect.value = cObj && !cObj.parent_id ? String(cObj.id) : '';
+        state.page = 1;
+        render();
+      }
+    });
+  }
   if (state.scope && scopeSelect) scopeSelect.value = state.scope;
   if (state.sort && sortSelect) sortSelect.value = state.sort;
 
@@ -187,6 +214,7 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
     state.page = 1;
     searchInput.value = '';
     categorySelect.value = '';
+    if (papersTopicPicker) papersTopicPicker.setValue(null);
     statusSelect.value = '';
     scopeSelect.value = 'all';
     sortSelect.value = 'newest';
@@ -428,6 +456,7 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
   );
   categorySelect.addEventListener('change', (e) => {
     state.categoryId = e.target.value;
+    if (papersTopicPicker) papersTopicPicker.setValue(state.categoryId ? Number(state.categoryId) : null);
     state.page = 1;
     render();
   });

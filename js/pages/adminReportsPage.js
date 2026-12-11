@@ -34,7 +34,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
   if (printBtn) printBtn.innerHTML = `${pvIcon('printer', 16)} <span>چاپ گزارش</span>`;
 
   // Populate category filters for RP-03 & RP-04
-  const cats = CategoryService.getAll();
+  const cats = CategoryService.getRoots({ activeOnly: false });
   ['rp3-cat', 'rp4-cat'].forEach((id) => {
     const sel = document.getElementById(id);
     cats.forEach((c) => {
@@ -110,7 +110,7 @@ import { escapeHtml, formatPersianDate, formatPersianDateTime } from '../utils/h
 
   /* ---------- RP-01 ---------- */
   function renderRP01() {
-    const rows = ReportService.getRP01({
+    const rows = ReportService.getRP01({ rootOnly: true, 
       fromDate: document.getElementById('rp1-from').value,
       toDate: document.getElementById('rp1-to').value,
       activeOnly: document.getElementById('rp1-status').value,

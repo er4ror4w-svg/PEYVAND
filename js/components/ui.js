@@ -777,11 +777,16 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
         })
         .slice(0, 5);
 
+      const allCats = DataRepository.getAll('categories');
+      const matchedTopics = allCats
+        .filter((c) => c.is_active && tokens.every((tok) => normalizeText(`${c.name} ${c.name_en || ''} ${c.description || ''}`).includes(tok)))
+        .slice(0, 4);
+
       const matchedUsers = DataRepository.getAll('users')
         .filter((u) => (isAdmin || u.is_active) && normalizeText(`${u.full_name} ${u.email}`).includes(q))
         .slice(0, 2);
 
-      if (matchedPages.length === 0 && papers.length === 0 && matchedUsers.length === 0) {
+      if (matchedPages.length === 0 && papers.length === 0 && matchedUsers.length === 0 && matchedTopics.length === 0) {
         qsResults.innerHTML = `<div class="text-center text-muted text-sm" style="padding:0.9rem;">${escapeHtml(
           I18n.t('quick_search_empty')
         )}</div>`;
@@ -798,6 +803,20 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
             </a>
           `
           )
+          .join('');
+        const topicRows = matchedTopics
+          .map((c) => {
+            const parentObj = c.parent_id ? allCats.find((p) => Number(p.id) === Number(c.parent_id)) : null;
+            return `
+            <a class="pv-qs-item" href="${resolvePath(`pages/researcher/search.html?category=${c.id}`)}">
+              <div style="min-width:0;">
+                <div class="fw-bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)}</div>
+                <div class="text-xs text-muted">${parentObj ? escapeHtml(parentObj.name + ' ← ') : 'حوزه اصلی علوم کامپیوتر'}${c.name_en ? ' • ' + escapeHtml(c.name_en) : ''}</div>
+              </div>
+              <span class="pv-badge pv-badge-completed">${pvIcon('tag', 14)}</span>
+            </a>
+          `;
+          })
           .join('');
         const paperRows = papers
           .map(

@@ -15,6 +15,7 @@ import { PrivateNoteService } from '../services/studyService.js';
 import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { renderAppShell, Toast } from '../components/ui.js';
+import { TopicPicker } from '../components/topicPicker.js';
 import { pvIcon } from '../components/icons.js';
 import { AvatarService } from '../components/avatars.js';
 import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
@@ -58,6 +59,7 @@ import { clearFormErrors, showFieldError } from '../utils/validation.js';
   const themeSelect = document.getElementById('pref-theme-select');
   let selectedInterests = new Set((user.research_interests || []).map(Number));
 
+  let interestsPicker = null;
   function renderInterestsPicker() {
     const grid = document.getElementById('prof-interests-grid');
     const privacyEl = document.getElementById('prof-show-interests');
@@ -66,27 +68,21 @@ import { clearFormErrors, showFieldError } from '../utils/validation.js';
     }
     if (!grid) return;
 
-    const topics = CategoryService.getAll({ activeOnly: true });
-    grid.innerHTML = topics
-      .map((t) => {
-        const active = selectedInterests.has(Number(t.id));
-        return `
-          <button type="button" class="pv-btn pv-btn-sm ${active ? 'pv-btn-primary' : 'pv-btn-secondary'}" data-interest-id="${t.id}" style="border-radius:var(--pv-radius-pill);">
-            ${pvIcon(t.icon || 'tag', 14)}
-            <span>${escapeHtml(t.name)}</span>
-          </button>
-        `;
-      })
-      .join('');
-
-    grid.querySelectorAll('[data-interest-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.dataset.interestId);
-        if (selectedInterests.has(id)) selectedInterests.delete(id);
-        else selectedInterests.add(id);
-        renderInterestsPicker();
+    if (!interestsPicker) {
+      interestsPicker = TopicPicker.mount(grid, {
+        mode: 'multi',
+        activeOnly: true,
+        selected: Array.from(selectedInterests),
+        placeholder: 'جست‌وجوی حوزه یا زیرشاخه علوم کامپیوتر و فناوری اطلاعات...',
+        emptyLabel: 'هنوز حوزه پژوهشی انتخاب نکرده‌اید',
+        maxHeight: '260px',
+        onChange(ids) {
+          selectedInterests = new Set(ids.map(Number));
+        }
       });
-    });
+    } else {
+      interestsPicker.setValue(Array.from(selectedInterests));
+    }
   }
 
   function renderProfileUI() {
