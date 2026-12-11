@@ -21,7 +21,7 @@ import {
   Toast
 } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
-import { debounce, escapeHtml } from '../utils/helpers.js';
+import { debounce, escapeHtml, getQueryParam } from '../utils/helpers.js';
 
 const VIEW_MODE_KEY = 'peyvand_papers_view';
 
@@ -81,15 +81,20 @@ const VIEW_MODE_KEY = 'peyvand_papers_view';
   }
 
   const state = {
-    search: '',
-    categoryId: '',
-    status: '',
-    scope: 'all',
-    sort: 'newest',
+    search: getQueryParam('q') || '',
+    categoryId: getQueryParam('category') || '',
+    status: getQueryParam('status') || '',
+    scope: getQueryParam('scope') || 'all',
+    sort: getQueryParam('sort') || 'newest',
     viewMode: savedView,
     page: 1,
     pageSize: PAGE_SIZE_DEFAULT
   };
+  if (state.search && searchInput) searchInput.value = state.search;
+  if (state.categoryId && categorySelect) categorySelect.value = state.categoryId;
+  if (state.status && statusSelect) statusSelect.value = state.status;
+  if (state.scope && scopeSelect) scopeSelect.value = state.scope;
+  if (state.sort && sortSelect) sortSelect.value = state.sort;
 
   // Mount Grid / List View Switcher next to clear filters button
   if (clearBtn && clearBtn.parentElement && !document.getElementById('pv-view-switcher')) {

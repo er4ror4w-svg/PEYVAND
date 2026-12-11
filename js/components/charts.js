@@ -1,6 +1,7 @@
 /**
- * PEYVAND Lightweight RTL/LTR & Light/Dark SVG Charting Component
- * Zero external CDN dependencies — works reliably online & offline.
+ * PEYVAND Lightweight RTL/LTR & Light/Dark Interactive SVG Charting Component
+ * Includes animated donut rendering, hover tooltips, dynamic center readout,
+ * and horizontal bar charts with zero external CDN dependencies.
  */
 
 import { escapeHtml } from '../utils/helpers.js';
@@ -29,7 +30,7 @@ export function renderHorizontalBarChart(container, items, { valueSuffix = '', m
                 <span style="font-weight:600;color:var(--pv-text);">${escapeHtml(item.label)}</span>
                 <span style="font-weight:700;color:${color};">${escapeHtml(String(val))}${escapeHtml(valueSuffix)}</span>
               </div>
-              <div class="pv-progress" style="height:11px;">
+              <div class="pv-progress" style="height:10px;">
                 <div class="pv-progress-fill" style="width:${pct}%;background:${color};"></div>
               </div>
               ${item.sublabel ? `<div class="text-xs text-muted mt-1">${escapeHtml(item.sublabel)}</div>` : ''}
@@ -55,22 +56,30 @@ export function renderDonutChart(container, segments, centerLabel = '') {
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
   const pctSign = I18n.pick('٪', '%');
+  const defaultCenterText = centerLabel || I18n.pick('مجموع', 'Total');
 
   const circles = segments
-    .map((seg) => {
+    .map((seg, idx) => {
       const val = Number(seg.value) || 0;
       const frac = val / total;
+      const pct = Math.round(frac * 100);
       const dash = frac * circumference;
       const circle = `
         <circle
-          cx="75" cy="75" r="${radius}"
+          class="pv-donut-seg"
+          data-seg-idx="${idx}"
+          data-seg-label="${escapeHtml(seg.label)}"
+          data-seg-val="${val}"
+          data-seg-pct="${pct}"
+          cx="78" cy="78" r="${radius}"
           fill="transparent"
           stroke="${seg.color}"
           stroke-width="20"
           stroke-dasharray="${dash} ${circumference - dash}"
           stroke-dashoffset="${-offset}"
+          style="animation-delay:${idx * 0.08}s;"
         >
-          <title>${escapeHtml(seg.label)}: ${val} (${Math.round(frac * 100)}%)</title>
+          <title>${escapeHtml(seg.label)}: ${val} (${pct}${pctSign})</title>
         </circle>
       `;
       offset += dash;
@@ -79,35 +88,64 @@ export function renderDonutChart(container, segments, centerLabel = '') {
     .join('');
 
   const legend = segments
-    .map((seg) => {
+    .map((seg, idx) => {
       const pct = Math.round(((Number(seg.value) || 0) / total) * 100);
       return `
-        <div class="d-flex align-center justify-between gap-2 text-sm" style="padding:0.28rem 0;">
+        <div class="d-flex align-center justify-between gap-2 text-sm pv-donut-legend-row" data-seg-idx="${idx}" style="padding:0.32rem 0.45rem;border-radius:var(--pv-radius-sm);cursor:pointer;transition:background 0.15s ease;">
           <span class="d-flex align-center gap-2">
             <span style="width:12px;height:12px;border-radius:3px;background:${seg.color};display:inline-block;flex-shrink:0;"></span>
             <span>${escapeHtml(seg.label)}</span>
           </span>
-          <strong>${seg.value} (${pct}${pctSign})</strong>
+          <strong>${seg.value} <span class="text-xs text-muted">(${pct}${pctSign})</span></strong>
         </div>
       `;
     })
     .join('');
 
   container.innerHTML = `
-    <div class="d-flex flex-wrap align-center gap-4" style="justify-content:center;">
-      <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="${escapeHtml(
-        I18n.pick('نمودار توزیع آماری', 'Statistical distribution chart')
-      )}">
-        <g transform="rotate(-90 75 75)">
-          <circle cx="75" cy="75" r="${radius}" fill="transparent" stroke="var(--pv-border)" stroke-width="20"></circle>
-          ${circles}
-        </g>
-        <text x="75" y="72" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pv-heading-color)">${total}</text>
-        <text x="75" y="92" text-anchor="middle" font-size="11" fill="var(--pv-text-muted)">${escapeHtml(
-          centerLabel || I18n.pick('مجموع', 'Total')
-        )}</text>
-      </svg>
+    <div class="d-flex flex-wrap align-center gap-4" style="justify-content:center;position:relative;">
+      <div style="position:relative;width:156px;height:156px;flex-shrink:0;">
+        <svg width="156" height="156" viewBox="0 0 156 156" role="img" aria-label="${escapeHtml(
+          I18n.pick('نمودار توزیع آماری', 'Statistical distribution chart')
+        )}">
+          <g transform="rotate(-90 78 78)">
+            <circle cx="78" cy="78" r="${radius}" fill="transparent" stroke="var(--pv-border)" stroke-width="20"></circle>
+            ${circles}
+          </g>
+          <text class="pv-donut-center-val" x="78" y="75" text-anchor="middle" font-size="22" font-weight="800" fill="var(--pv-heading-color)">${total}</text>
+          <text class="pv-donut-center-lbl" x="78" y="95" text-anchor="middle" font-size="11" fill="var(--pv-text-muted)">${escapeHtml(defaultCenterText)}</text>
+        </svg>
+        <div class="pv-chart-tooltip" style="top:-10px;left:50%;transform:translateX(-50%);"></div>
+      </div>
       <div style="min-width:190px;flex:1;">${legend}</div>
     </div>
   `;
+
+  const tooltip = container.querySelector('.pv-chart-tooltip');
+  const centerVal = container.querySelector('.pv-donut-center-val');
+  const centerLbl = container.querySelector('.pv-donut-center-lbl');
+
+  const highlightSeg = (idx) => {
+    const seg = segments[idx];
+    if (!seg) return;
+    const pct = Math.round(((Number(seg.value) || 0) / total) * 100);
+    if (centerVal) centerVal.textContent = `${pct}${pctSign}`;
+    if (centerLbl) centerLbl.textContent = seg.label;
+    if (tooltip) {
+      tooltip.textContent = `${seg.label}: ${seg.value} (${pct}${pctSign})`;
+      tooltip.classList.add('visible');
+    }
+  };
+
+  const resetSeg = () => {
+    if (centerVal) centerVal.textContent = String(total);
+    if (centerLbl) centerLbl.textContent = defaultCenterText;
+    if (tooltip) tooltip.classList.remove('visible');
+  };
+
+  container.querySelectorAll('.pv-donut-seg, .pv-donut-legend-row').forEach((el) => {
+    const idx = Number(el.dataset.segIdx);
+    el.addEventListener('mouseenter', () => highlightSeg(idx));
+    el.addEventListener('mouseleave', resetSeg);
+  });
 }

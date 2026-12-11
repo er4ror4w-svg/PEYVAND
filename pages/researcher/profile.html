@@ -28,6 +28,36 @@
 
         <div id="profile-stats" class="pv-grid pv-grid-4 mb-4"></div>
 
+        <!-- Minimal SVG Avatar Picker -->
+        <section class="pv-card mb-4" id="avatar-picker-section">
+          <div class="pv-card-header flex-wrap gap-2">
+            <div>
+              <h2 class="pv-card-title">انتخاب و شخصی‌سازی آواتار پژوهشی</h2>
+              <div class="text-xs text-muted">آواتار انتخابی شما در سربرگ، منوی کاربری، داشبورد، نظرات و فهرست پژوهشگران نمایش داده می‌شود</div>
+            </div>
+            <div class="d-flex flex-wrap gap-1" id="avatar-style-tabs">
+              <button type="button" class="pv-btn pv-btn-primary pv-btn-sm" data-av-style="all">همه (۱۶)</button>
+              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-av-style="minimal">مینیمال</button>
+              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-av-style="islamic">هندسه اسلامی</button>
+              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-av-style="geometric">انتزاعی</button>
+              <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm" data-av-style="academic">علمی</button>
+            </div>
+          </div>
+          <div class="pv-card-body">
+            <div class="d-flex flex-wrap align-center justify-between gap-3 mb-3 pb-3" style="border-bottom:1px solid var(--pv-border);">
+              <div class="d-flex align-center gap-3">
+                <div id="avatar-live-preview"></div>
+                <div>
+                  <div class="fw-bold text-sm" id="avatar-preview-name">پیش‌نمایش آواتار انتخاب‌شده</div>
+                  <div class="text-xs text-muted">برای ذخیره دائمی آواتار در حافظه مرورگر، دکمه ذخیره را بزنید.</div>
+                </div>
+              </div>
+              <button type="button" id="btn-save-avatar" class="pv-btn pv-btn-primary pv-btn-sm">ذخیره آواتار انتخاب‌شده</button>
+            </div>
+            <div class="pv-avatar-gallery" id="avatar-gallery-grid"></div>
+          </div>
+        </section>
+
         <!-- Language & Appearance Preferences Card -->
         <section class="pv-card mb-4">
           <div class="pv-card-header">

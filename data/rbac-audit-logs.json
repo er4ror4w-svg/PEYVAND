@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "actor_id": 5,
+    "action": "ROLE_SEED_INITIALIZED",
+    "target_type": "Role",
+    "target_id": 1,
+    "summary": "مقداردهی اولیه ۴ نقش پایه سامانه (مدیر ارشد، مدیر سامانه، پژوهشگر، کاربر عادی) با رعایت کامل حریم خصوصی BR-04.",
+    "created_at": "2026-09-01T08:05:00Z"
+  },
+  {
+    "id": 2,
+    "actor_id": 5,
+    "action": "USER_ROLE_ASSIGNED",
+    "target_type": "User",
+    "target_id": 8,
+    "summary": "تخصیص نقش «مدیر سامانه (Admin)» به دکتر زهرا فرهادی جهت نظارت علمی بر دسته‌بندی‌ها و گزارش‌ها.",
+    "created_at": "2026-09-22T11:00:00Z"
+  },
+  {
+    "id": 3,
+    "actor_id": 5,
+    "action": "USER_ROLE_ASSIGNED",
+    "target_type": "User",
+    "target_id": 11,
+    "summary": "تخصیص نقش «کاربر عادی (User)» به سینا رضوانی برای دسترسی مطالعه و جست‌وجو.",
+    "created_at": "2026-09-28T10:20:00Z"
+  }
+]

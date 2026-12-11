@@ -76,7 +76,7 @@
   ```bash
   npm test
   ```
-  نتیجه تأییدشده: **۷۹ از ۷۹ تست PASS** (`domain.test.mjs`: 33، `extended-suite.mjs`: 10، `bundle-boot.test.mjs`: 13، `enhanced-suite.mjs`: 23).
+  نتیجه تأییدشده: **۱۰۹ از ۱۰۹ تست PASS** (`domain.test.mjs`: 33، `extended-suite.mjs`: 10، `bundle-boot.test.mjs`: 15، `enhanced-suite.mjs`: 23، `rbac-search-avatar.test.mjs`: 28).
 - **تست مرورگر محلی (ویندوز):** `npm run test:e2e`
 - **بازسازی باندل پس از ویرایش ماژول‌ها:** `npm run build`
 - **مستندات فنی پروژه در پوشه `docs/`:**
@@ -87,3 +87,5 @@
   - `docs/user-guide.md` — راهنمای کاربری پژوهشگر و مدیر
   - `docs/testing-report.md` — گزارش کامل تست‌های خودکار و کیفیت
   - `docs/MANUAL_TEST_CHECKLIST.md` — چک‌لیست ۲۸ سناریویی تست دستی و دفاع
+
+  - `docs/CHANGELOG_ENHANCED_FINAL.md` — ماتریس تطبیق، مستند تغییرات RBAC/آواتار/داشبورد/جست‌وجو و راهنمای اتصال فاز ۳

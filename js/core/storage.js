@@ -49,7 +49,7 @@ export const StorageService = {
   async init() {
     if (memoryDb) return memoryDb;
     const existing = migrateIfNeeded(readRawStorage());
-    if (existing && existing.users && existing.papers && existing.categories) {
+    if (existing && existing.users && existing.papers && existing.categories && existing.roles && existing.roleAssignments) {
       memoryDb = existing;
       return memoryDb;
     }
@@ -192,6 +192,13 @@ export const DataRepository = {
     db[collection].push(newRecord);
     StorageService.commit();
     return newRecord;
+  },
+
+  replaceAll(collection, records) {
+    const db = StorageService.getDb();
+    db[collection] = Array.isArray(records) ? records : [];
+    StorageService.commit();
+    return db[collection];
   },
 
   update(collection, id, patch) {

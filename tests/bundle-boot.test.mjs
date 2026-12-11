@@ -111,10 +111,12 @@ const tests = [
   ['profile', 'USER', ''],
   ['admin-dashboard', 'ADMIN', ''],
   ['admin-moderation', 'ADMIN', ''],
-  ['admin-reports', 'ADMIN', '']
+  ['admin-reports', 'ADMIN', ''],
+  ['admin-roles', 'ADMIN', ''],
+  ['search', 'USER', '?q=Attention']
 ];
 
 for (const [pk, role, qs] of tests) {
   await runPageTest(pk, role, qs);
 }
-console.log('\n=== ALL 13/13 PAGE CONTROLLERS BOOTED CLEANLY ON file:// (ZERO ERRORS) ===');
+console.log('\n=== ALL 15/15 PAGE CONTROLLERS BOOTED CLEANLY ON file:// (ZERO ERRORS) ===');

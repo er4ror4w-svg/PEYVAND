@@ -123,21 +123,28 @@ export const AccessControl = {
    * @param {string|string[]|null} allowedRoles - null (any logged-in user), 'USER', 'ADMIN', or ['USER','ADMIN']
    */
   requireAuth(allowedRoles = null) {
-    const user = SessionService.getCurrentUser();
-    if (!user) {
+    const sessionUser = SessionService.getCurrentUser();
+    if (!sessionUser) {
       const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
       window.location.href = resolvePath(`pages/public/auth.html?next=${returnUrl}`);
       return null;
     }
 
+    // Tamper guard: validate session user against authoritative store (prevents LocalStorage role spoofing)
+    const storedUser = DataRepository.getById('users', sessionUser.id);
+    if (!storedUser || !storedUser.is_active || storedUser.role !== sessionUser.role) {
+      window.location.href = resolvePath('pages/public/403.html');
+      return null;
+    }
+
     if (allowedRoles) {
       const list = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
-      if (!list.includes(user.role)) {
+      if (!list.includes(storedUser.role)) {
         window.location.href = resolvePath('pages/public/403.html');
         return null;
       }
     }
-    return user;
+    return storedUser;
   },
 
   denyWith403() {

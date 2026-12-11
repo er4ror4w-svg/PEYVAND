@@ -10,6 +10,7 @@ import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { Toast } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
+import { AvatarService } from '../components/avatars.js';
 import { ROLES } from '../config/constants.js';
 import { escapeHtml, getInitials } from '../utils/helpers.js';
 
@@ -236,7 +237,7 @@ export function computeTopPapers(papers, shares, comments, summaries) {
         (u) => `
         <div class="pv-card">
           <div class="pv-card-body d-flex align-center gap-3">
-            <div class="pv-avatar" style="width:44px;height:44px;font-size:0.95rem;flex-shrink:0;">${escapeHtml(getInitials(u.full_name))}</div>
+            ${AvatarService.renderAvatar(u, 44)}
             <div style="min-width:0;flex:1;">
               <div class="fw-bold text-sm" style="color:var(--pv-heading-color);">${escapeHtml(u.full_name)}</div>
               <div class="text-xs text-muted mb-1" style="direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.email)}</div>

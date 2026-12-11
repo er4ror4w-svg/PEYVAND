@@ -9,6 +9,7 @@ import { AccessControl, PermissionService } from '../core/permissions.js';
 import { ROLES, PAPER_SECTIONS } from '../config/constants.js';
 import { PaperService } from '../services/paperService.js';
 import { UserService } from '../services/authService.js';
+import { AvatarService } from '../components/avatars.js';
 import { ReadingProgressService, SummaryService } from '../services/studyService.js';
 import { SharingService, CommentService } from '../services/collaborationService.js';
 import {
@@ -248,7 +249,7 @@ import { getQueryParam, escapeHtml, formatPersianDateTime } from '../utils/helpe
           <article style="padding:1rem;border:1px solid var(--pv-border);border-radius:var(--pv-radius-md);margin-bottom:0.85rem;background:var(--pv-surface);">
             <div class="d-flex justify-between align-center flex-wrap gap-2 mb-2">
               <div class="d-flex align-center gap-2 flex-wrap">
-                <strong class="text-sm text-primary">${escapeHtml(author?.full_name || 'کاربر')}</strong>
+                ${AvatarService.renderAvatar(author || c.user_id, 28)}<strong class="text-sm text-primary">${escapeHtml(author?.full_name || 'کاربر')}</strong>
                 ${
                   c.target_section
                     ? `<span class="pv-badge pv-badge-gold">بخش هدف: ${escapeHtml(c.target_section)}</span>`

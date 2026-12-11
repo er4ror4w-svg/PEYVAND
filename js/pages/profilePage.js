@@ -12,6 +12,7 @@ import { ThemeService } from '../core/theme.js';
 import { I18n } from '../core/i18n.js';
 import { renderAppShell, Toast } from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
+import { AvatarService } from '../components/avatars.js';
 import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
 
 (async function init() {
@@ -143,6 +144,66 @@ import { escapeHtml, formatPersianDate } from '../utils/helpers.js';
     Toast.success(I18n.pick('رمز عبور شما با موفقیت تغییر یافت.', 'Password updated successfully.'));
   });
 
+
+  // 16-Avatar Minimal SVG Picker
+  let pendingAvatarId = AvatarService.getAvatarId(user.id);
+  let activeAvStyle = 'all';
+
+  function renderAvatarPicker() {
+    const grid = document.getElementById('avatar-gallery-grid');
+    const prevEl = document.getElementById('avatar-live-preview');
+    const prevNameEl = document.getElementById('avatar-preview-name');
+    if (!grid) return;
+
+    const catalog = AvatarService.getCatalog();
+    const selectedItem = catalog.find((a) => a.id === pendingAvatarId) || catalog[0];
+    if (prevEl) {
+      prevEl.innerHTML = `<span class="pv-avatar-svg" style="width:64px;height:64px;">${selectedItem.svg}</span>`;
+    }
+    if (prevNameEl) {
+      prevNameEl.textContent = `${user.full_name} — ${I18n.isEn() ? selectedItem.name_en : selectedItem.name_fa}`;
+    }
+
+    const filtered = activeAvStyle === 'all' ? catalog : catalog.filter((a) => a.style === activeAvStyle);
+    grid.innerHTML = filtered
+      .map(
+        (av) => `
+      <button type="button" class="pv-avatar-option ${av.id === pendingAvatarId ? 'selected' : ''}" data-avatar-id="${av.id}">
+        <span class="pv-avatar-svg" style="width:46px;height:46px;">${av.svg}</span>
+        <span class="text-xs" style="text-align:center;line-height:1.3;">${escapeHtml(I18n.isEn() ? av.name_en : av.name_fa)}</span>
+      </button>
+    `
+      )
+      .join('');
+
+    grid.querySelectorAll('[data-avatar-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pendingAvatarId = btn.dataset.avatarId;
+        renderAvatarPicker();
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-av-style]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeAvStyle = btn.dataset.avStyle;
+      document.querySelectorAll('[data-av-style]').forEach((b) => {
+        b.className = `pv-btn pv-btn-sm ${b.dataset.avStyle === activeAvStyle ? 'pv-btn-primary' : 'pv-btn-secondary'}`;
+      });
+      renderAvatarPicker();
+    });
+  });
+
+  const saveAvBtn = document.getElementById('btn-save-avatar');
+  if (saveAvBtn) {
+    saveAvBtn.addEventListener('click', () => {
+      AvatarService.setAvatarId(user.id, pendingAvatarId);
+      mountShell();
+      Toast.success(I18n.pick('آواتار جدید شما ذخیره و در کل سامانه اعمال شد.', 'Your avatar has been saved and updated everywhere.'));
+    });
+  }
+
   mountShell();
   renderProfileUI();
+  renderAvatarPicker();
 })();

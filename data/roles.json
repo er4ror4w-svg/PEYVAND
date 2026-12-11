@@ -1,0 +1,73 @@
+[
+  {
+    "id": 1,
+    "slug": "super_admin",
+    "name": "مدیر ارشد (Super Admin)",
+    "description": "دسترسی کامل مدیریتی، تعریف و ویرایش نقش‌ها و مجوزها، مدیریت مدیران دیگر، تنظیمات حساس و مشاهده تمام گزارش‌های مدیریتی (حذف‌نشدنی).",
+    "base_role": "ADMIN",
+    "is_system": true,
+    "permissions": [
+      "users.view", "users.create", "users.edit", "users.block", "users.delete",
+      "roles.view", "roles.create", "roles.edit", "roles.delete", "roles.assign",
+      "papers.view", "papers.create", "papers.edit", "papers.delete", "papers.approve",
+      "categories.view", "categories.create", "categories.edit", "categories.delete",
+      "shares.view", "shares.create", "shares.revoke",
+      "reports.view", "reports.export",
+      "settings.view", "settings.edit",
+      "feedback.view", "feedback.handle", "feedback.manage"
+    ],
+    "created_at": "2026-09-01T08:00:00Z",
+    "updated_at": "2026-09-01T08:00:00Z"
+  },
+  {
+    "id": 2,
+    "slug": "admin",
+    "name": "مدیر سامانه (Admin)",
+    "description": "مدیریت کاربران، نظارت بر مقالات و دسته‌بندی‌ها، رسیدگی به بازخوردها و مشاهده گزارش‌های آماری مطابق مجوزهای اختصاص‌یافته.",
+    "base_role": "ADMIN",
+    "is_system": true,
+    "permissions": [
+      "users.view", "users.edit", "users.block",
+      "roles.view",
+      "papers.view", "papers.approve", "papers.delete",
+      "categories.view", "categories.create", "categories.edit",
+      "shares.view", "shares.revoke",
+      "reports.view", "reports.export",
+      "settings.view",
+      "feedback.view", "feedback.handle"
+    ],
+    "created_at": "2026-09-01T08:00:00Z",
+    "updated_at": "2026-09-01T08:00:00Z"
+  },
+  {
+    "id": 3,
+    "slug": "researcher",
+    "name": "پژوهشگر (Researcher)",
+    "description": "ثبت و مدیریت مقالات شخصی، نگارش خلاصه رسمی، ثبت یادداشت کاملاً خصوصی (BR-04)، ساخت فهرست مطالعه، اشتراک‌گذاری مجاز و مشارکت در هم‌اندیشی.",
+    "base_role": "USER",
+    "is_system": true,
+    "permissions": [
+      "papers.view", "papers.create", "papers.edit", "papers.delete",
+      "categories.view",
+      "shares.view", "shares.create", "shares.revoke",
+      "feedback.view"
+    ],
+    "created_at": "2026-09-01T08:00:00Z",
+    "updated_at": "2026-09-01T08:00:00Z"
+  },
+  {
+    "id": 4,
+    "slug": "user",
+    "name": "کاربر عادی (User)",
+    "description": "مشاهده مقالات و خلاصه‌های مجاز، جست‌وجوی پیشرفته و استفاده از امکانات پایه اختصاص‌داده‌شده.",
+    "base_role": "USER",
+    "is_system": true,
+    "permissions": [
+      "papers.view",
+      "categories.view",
+      "shares.view"
+    ],
+    "created_at": "2026-09-01T08:00:00Z",
+    "updated_at": "2026-09-01T08:00:00Z"
+  }
+]

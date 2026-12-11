@@ -1,0 +1,322 @@
+/* ============================================================
+   PEYVAND Islamic-Academic Geometry, 12-Col Dashboard Grid,
+   Minimal SVG Avatars, RBAC Matrix & Interactive Chart Styles
+   ============================================================ */
+
+/* Subtle 8-Pointed Islamic Star / Girih Pattern (used sparingly on hero, greeting, auth, empty states) */
+.pv-islamic-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--pv-radius-lg);
+  background: linear-gradient(135deg, #101714 0%, #174D38 58%, #087F5B 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(200, 164, 93, 0.32);
+  box-shadow: var(--pv-shadow-md);
+}
+
+.pv-islamic-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C8A45D' stroke-width='1'%3E%3Cpolygon points='40,6 49,23 68,23 54,36 60,55 40,45 20,55 26,36 12,23 31,23'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.pv-islamic-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pv-gold-hairline {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--pv-gold), transparent);
+  opacity: 0.65;
+  margin: 0.75rem 0;
+}
+
+.pv-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pv-neon);
+  box-shadow: 0 0 8px rgba(0, 255, 30, 0.7);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Subtle Islamic Arch Accent for Empty States */
+.pv-empty-state {
+  position: relative;
+  background-image: radial-gradient(circle at top center, var(--pv-gold-soft) 0%, transparent 62%);
+}
+
+/* 12-Column Responsive Dashboard Grid */
+.pv-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.pv-col-12 { grid-column: span 12; }
+.pv-col-8  { grid-column: span 8; }
+.pv-col-7  { grid-column: span 7; }
+.pv-col-6  { grid-column: span 6; }
+.pv-col-5  { grid-column: span 5; }
+.pv-col-4  { grid-column: span 4; }
+.pv-col-3  { grid-column: span 3; }
+
+@media (max-width: 1120px) {
+  .pv-col-8, .pv-col-7, .pv-col-5, .pv-col-4 { grid-column: span 12; }
+  .pv-col-3 { grid-column: span 6; }
+}
+@media (max-width: 720px) {
+  .pv-col-6, .pv-col-3 { grid-column: span 12; }
+}
+
+/* 8-Card Uniform Clickable KPI Grid */
+.pv-kpi-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 1180px) {
+  .pv-kpi-grid-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .pv-kpi-grid-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+}
+
+.pv-kpi-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.05rem;
+  min-height: 92px;
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  box-shadow: var(--pv-shadow-xs);
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.pv-kpi-link::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--pv-primary);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.pv-kpi-link:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--pv-shadow-md);
+  border-color: var(--pv-gold-border);
+  color: inherit;
+}
+
+.pv-kpi-link:hover::after {
+  opacity: 1;
+}
+
+/* Minimal SVG Avatar System (Replaces initials circles everywhere) */
+.pv-avatar-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid var(--pv-gold-border);
+  background: var(--pv-surface-muted);
+  box-shadow: var(--pv-shadow-xs);
+}
+
+.pv-avatar-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pv-avatar-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 0.7rem;
+}
+
+.pv-avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.35rem;
+  border-radius: var(--pv-radius-md);
+  border: 1.5px solid var(--pv-border);
+  background: var(--pv-surface);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.pv-avatar-option:hover {
+  transform: translateY(-2px);
+  border-color: var(--pv-primary);
+}
+
+.pv-avatar-option.selected {
+  border-color: var(--pv-gold);
+  background: var(--pv-gold-soft);
+  box-shadow: 0 0 0 2px var(--pv-gold-border);
+}
+
+/* Interactive Donut Chart Animation & Tooltip */
+@keyframes pvDonutDraw {
+  from { stroke-opacity: 0.15; stroke-width: 10; }
+  to   { stroke-opacity: 1; stroke-width: 20; }
+}
+
+.pv-donut-seg {
+  cursor: pointer;
+  animation: pvDonutDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: stroke-width 0.18s ease, opacity 0.18s ease;
+}
+
+.pv-donut-seg:hover {
+  stroke-width: 24;
+  opacity: 0.92;
+}
+
+.pv-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  background: var(--pv-charcoal);
+  color: #FFFFFF;
+  border: 1px solid var(--pv-gold-border);
+  border-radius: var(--pv-radius-sm);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  box-shadow: var(--pv-shadow-md);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pv-chart-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* RBAC Permission Matrix */
+.pv-perm-group {
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-surface-muted);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.pv-perm-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-perm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.5rem;
+}
+
+.pv-perm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--pv-radius-sm);
+  background: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: border-color 0.15s ease;
+}
+
+.pv-perm-item:hover {
+  border-color: var(--pv-primary);
+}
+
+/* Mobile Responsive Table-to-Card for Dashboard & Search */
+@media (max-width: 768px) {
+  .pv-responsive-cards table,
+  .pv-responsive-cards thead,
+  .pv-responsive-cards tbody,
+  .pv-responsive-cards tr,
+  .pv-responsive-cards td {
+    display: block;
+    width: 100%;
+  }
+  .pv-responsive-cards thead {
+    display: none;
+  }
+  .pv-responsive-cards tr {
+    border: 1px solid var(--pv-border);
+    border-radius: var(--pv-radius-md);
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    background: var(--pv-surface);
+  }
+  .pv-responsive-cards td {
+    border: none !important;
+    padding: 0.3rem 0 !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .pv-responsive-cards td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pv-text-muted);
+    flex-shrink: 0;
+  }
+}
+
+/* Search History Chips */
+.pv-search-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.74rem;
+  border-radius: var(--pv-radius-pill);
+  border: 1px solid var(--pv-border);
+  background: var(--pv-surface-muted);
+  color: var(--pv-text-secondary);
+  cursor: pointer;
+}
+
+.pv-chip-btn:hover {
+  border-color: var(--pv-primary);
+  color: var(--pv-primary);
+}

@@ -1,39 +1,42 @@
 /* ============================================================
-   PEYVAND Design System — Emerald Academic SaaS Palette
-   Charcoal (#101714), Deep Forest (#174D38), Primary Green (#16A34A),
-   Neon Accent (#00FF1E — sparingly), Soft Mint (#A8D5B8), Sage BG (#F4F7F4)
-   Typography: Vazirmatn (Body) + Estedad (Headings)
+   PEYVAND Design System — Islamic-Academic Emerald & Ivory Identity
+   Deep Charcoal (#101714), Identity Emerald (#087F5B), Deep Forest (#174D38),
+   Active Emerald (#16A34A), Soft Sage (#A8D5B8), Subtle Gold (#C8A45D),
+   Warm Ivory (#F4F1E8), Pure White (#FFFFFF), Neon Accent (#00FF1E sparingly)
+   Typography: Vazirmatn (Body) + Estedad (Headings) + Inter (English/DOI)
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-@import url('https://cdn.jsdelivr.net/gh/aminabedi68/Estedad@master/dist/font-face.css');
+@import url('https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 
 :root,
 [data-theme="light"] {
-  /* Core Emerald-Charcoal Brand Tokens */
+  /* Core Islamic-Academic Brand Tokens */
   --pv-charcoal: #101714;
+  --pv-emerald: #087F5B;
   --pv-forest: #174D38;
-  --pv-primary: #16A34A;
-  --pv-primary-dark: #15803D;
-  --pv-primary-light: #22C55E;
-  --pv-primary-soft: rgba(22, 163, 74, 0.11);
+  --pv-primary: #087F5B;
+  --pv-primary-dark: #174D38;
+  --pv-primary-light: #16A34A;
+  --pv-primary-soft: rgba(8, 127, 91, 0.1);
   --pv-primary-border: #A8D5B8;
 
-  /* Controlled Neon Green Accent (tiny indicators & subtle focus highlights only) */
+  /* Controlled Neon Green Accent (live status dot & tiny indicators only) */
   --pv-neon: #00FF1E;
   --pv-mint: #A8D5B8;
 
-  /* Secondary / Complementary Academic Accent */
-  --pv-gold: #174D38;
-  --pv-gold-dark: #103828;
-  --pv-gold-soft: rgba(23, 77, 56, 0.1);
+  /* Restrained Subtle Gold (decorative geometry, featured accents, arches) */
+  --pv-gold: #C8A45D;
+  --pv-gold-dark: #A17F3B;
+  --pv-gold-soft: rgba(200, 164, 93, 0.14);
+  --pv-gold-border: rgba(200, 164, 93, 0.36);
+
   --pv-accent: #16A34A;
-  --pv-accent-soft: rgba(22, 163, 74, 0.1);
+  --pv-accent-soft: rgba(22, 163, 74, 0.11);
 
   /* Reading Status Semantic Colors (consistent across all pages) */
   --pv-status-queued: #0F766E;
   --pv-status-queued-bg: #CCFBF1;
-  --pv-status-reading: #D97706;
+  --pv-status-reading: #B47B2B;
   --pv-status-reading-bg: #FEF3C7;
   --pv-status-completed: #16A34A;
   --pv-status-completed-bg: #DCFCE7;
@@ -42,48 +45,48 @@
   --pv-danger: #DC2626;
   --pv-danger-dark: #B91C1C;
   --pv-danger-bg: #FEE2E2;
-  --pv-warning: #D97706;
+  --pv-warning: #C88A1E;
   --pv-warning-bg: #FEF3C7;
   --pv-success: #16A34A;
   --pv-success-bg: #DCFCE7;
-  --pv-info: #0F766E;
-  --pv-info-bg: #CCFBF1;
+  --pv-info: #087F5B;
+  --pv-info-bg: #E6F4EF;
 
-  /* Light Mode Surfaces (#F4F7F4 + #FFFFFF) */
-  --pv-bg: #F4F7F4;
-  --pv-bg-elevated: #EAF1EC;
+  /* Light Mode Surfaces — Warm Ivory (#F4F1E8) + Crisp White (#FFFFFF) */
+  --pv-bg: #F4F1E8;
+  --pv-bg-elevated: #ECE7DA;
   --pv-surface: #FFFFFF;
-  --pv-surface-muted: #EFF4F0;
-  --pv-surface-glass: rgba(255, 255, 255, 0.9);
-  --pv-border: #DCE6DF;
-  --pv-border-strong: #C2D4C8;
+  --pv-surface-muted: #F8F6F0;
+  --pv-surface-glass: rgba(255, 255, 255, 0.92);
+  --pv-border: #E2DDD0;
+  --pv-border-strong: #C9C2B0;
 
-  /* Dark Charcoal-Forest Sidebar (Always dark, inspired by premium SaaS reference) */
-  --pv-sidebar-bg: linear-gradient(180deg, #101714 0%, #132820 65%, #174D38 100%);
-  --pv-sidebar-border: rgba(168, 213, 184, 0.14);
+  /* Dark Charcoal-Forest Sidebar with Subtle Gold Hairline */
+  --pv-sidebar-bg: linear-gradient(180deg, #101714 0%, #122920 62%, #174D38 100%);
+  --pv-sidebar-border: rgba(200, 164, 93, 0.22);
 
   --pv-text: #101714;
-  --pv-text-secondary: #3B4C43;
-  --pv-text-muted: #62756B;
+  --pv-text-secondary: #37473F;
+  --pv-text-muted: #617269;
   --pv-text-inverse: #FFFFFF;
   --pv-heading-color: #101714;
 
   --pv-input-bg: #FFFFFF;
-  --pv-table-head-bg: #EFF4F0;
-  --pv-table-hover-bg: #F6FAF7;
-  --pv-skeleton-base: #DCE6DF;
-  --pv-skeleton-shine: #F4F7F4;
+  --pv-table-head-bg: #F3EFE4;
+  --pv-table-hover-bg: #F9F7F1;
+  --pv-skeleton-base: #E5E0D3;
+  --pv-skeleton-shine: #F4F1E8;
 
-  /* Typography: Vazirmatn (Body) + Estedad (Headings) */
+  /* Typography: Vazirmatn (Body) + Estedad (Headings) + Inter (English/DOI) */
   --pv-font-body: 'Vazirmatn', 'Estedad', 'Inter', system-ui, -apple-system, sans-serif;
   --pv-font-heading: 'Estedad', 'Vazirmatn', 'Inter', system-ui, sans-serif;
   --pv-font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
 
   /* Layout Dimensions */
-  --pv-sidebar-w: 270px;
+  --pv-sidebar-w: 274px;
   --pv-sidebar-collapsed-w: 78px;
   --pv-topbar-h: 68px;
-  --pv-container-max: 1340px;
+  --pv-container-max: 1380px;
 
   /* Spacing Scale */
   --pv-sp-1: 0.25rem;
@@ -121,21 +124,23 @@
 }
 
 /* ============================================================
-   Dark Mode — Strict Charcoal & Deep Forest Green Identity
-   (NEVER blue — pure #101714 / #14211B / #174D38 / #16A34A)
+   Dark Mode — Deep Charcoal & Forest Emerald + Subtle Gold
    ============================================================ */
 [data-theme="dark"] {
-  --pv-primary: #22C55E;
-  --pv-primary-dark: #16A34A;
+  --pv-emerald: #10B981;
+  --pv-primary: #16A34A;
+  --pv-primary-dark: #087F5B;
   --pv-primary-light: #4ADE80;
-  --pv-primary-soft: rgba(34, 197, 94, 0.16);
-  --pv-primary-border: rgba(168, 213, 184, 0.3);
+  --pv-primary-soft: rgba(22, 163, 74, 0.18);
+  --pv-primary-border: rgba(168, 213, 184, 0.32);
 
-  --pv-gold: #16A34A;
-  --pv-gold-dark: #15803D;
-  --pv-gold-soft: rgba(22, 163, 74, 0.16);
+  --pv-gold: #D4B46E;
+  --pv-gold-dark: #B69249;
+  --pv-gold-soft: rgba(200, 164, 93, 0.16);
+  --pv-gold-border: rgba(212, 180, 110, 0.36);
+
   --pv-accent: #22C55E;
-  --pv-accent-soft: rgba(34, 197, 94, 0.15);
+  --pv-accent-soft: rgba(34, 197, 94, 0.16);
 
   --pv-status-queued: #2DD4BF;
   --pv-status-queued-bg: rgba(15, 118, 110, 0.24);
@@ -154,34 +159,34 @@
   --pv-info: #2DD4BF;
   --pv-info-bg: rgba(15, 118, 110, 0.24);
 
-  /* Charcoal-Forest Dark Surfaces */
-  --pv-bg: #0B110E;
+  /* Deep Charcoal & Forest Dark Surfaces */
+  --pv-bg: #0D1411;
   --pv-bg-elevated: #101714;
-  --pv-surface: #141E19;
-  --pv-surface-muted: #1B2922;
-  --pv-surface-glass: rgba(20, 30, 25, 0.9);
-  --pv-border: #24382E;
-  --pv-border-strong: #324D40;
+  --pv-surface: #14201B;
+  --pv-surface-muted: #1A2A23;
+  --pv-surface-glass: rgba(20, 32, 27, 0.92);
+  --pv-border: #243A30;
+  --pv-border-strong: #325042;
 
-  --pv-sidebar-bg: linear-gradient(180deg, #090E0C 0%, #0F1D17 65%, #133628 100%);
-  --pv-sidebar-border: rgba(168, 213, 184, 0.14);
+  --pv-sidebar-bg: linear-gradient(180deg, #090E0C 0%, #0F1F18 65%, #133B2C 100%);
+  --pv-sidebar-border: rgba(212, 180, 110, 0.2);
 
-  --pv-text: #EDF5F0;
-  --pv-text-secondary: #BDD1C5;
-  --pv-text-muted: #8AA395;
+  --pv-text: #EEF5F0;
+  --pv-text-secondary: #C2D4C9;
+  --pv-text-muted: #8FA89A;
   --pv-text-inverse: #FFFFFF;
-  --pv-heading-color: #F4F9F6;
+  --pv-heading-color: #F6FAF7;
 
-  --pv-input-bg: #0E1612;
-  --pv-table-head-bg: #182620;
-  --pv-table-hover-bg: rgba(34, 197, 94, 0.07);
-  --pv-skeleton-base: #1D2D25;
-  --pv-skeleton-shine: #273D32;
+  --pv-input-bg: #0F1814;
+  --pv-table-head-bg: #182821;
+  --pv-table-hover-bg: rgba(22, 163, 74, 0.08);
+  --pv-skeleton-base: #1D2E26;
+  --pv-skeleton-shine: #273E33;
 
-  --pv-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --pv-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --pv-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.46);
-  --pv-shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.58);
+  --pv-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.42);
+  --pv-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.36);
+  --pv-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+  --pv-shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.6);
 
   color-scheme: dark;
 }

@@ -1,9 +1,7 @@
-/* ============================================================
-   PEYVAND Main Stylesheet Entry Point
-   ============================================================ */
-@import url('./variables.css');
-@import url('./reset.css');
-@import url('./layout.css');
-@import url('./components.css');
-@import url('./animations.css');
-@import url('./responsive.css');
+@import './reset.css';
+@import './variables.css';
+@import './layout.css';
+@import './components.css';
+@import './animations.css';
+@import './responsive.css';
+@import './islamic-theme.css';

@@ -166,9 +166,9 @@ await test('All JS modules pass node --check syntax verification', () => {
 });
 
 // --- JSON Seed Integrity ---
-await test('All 12 finalized JSON seed files parse cleanly', () => {
+await test('All 15 JSON seed files (12 ERD + 3 RBAC) parse cleanly', () => {
   const files = fs.readdirSync(path.join(ROOT, 'data')).filter((f) => f.endsWith('.json'));
-  assert(files.length === 12, `Expected 12 JSON files, got ${files.length}`);
+  assert(files.length === 15, `Expected 15 JSON files (12 Phase-1 ERD + 3 RBAC), got ${files.length}`);
   for (const f of files) {
     const parsed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf-8'));
     assert(Array.isArray(parsed), `${f} must be a JSON array`);
@@ -176,7 +176,7 @@ await test('All 12 finalized JSON seed files parse cleanly', () => {
 });
 
 // --- Live HTTP 200 Check on All 14 HTML Pages ---
-await test('All 14 HTML pages serve HTTP 200 on local server', async () => {
+await test('All 16 HTML pages serve HTTP 200 on local server', async () => {
   const htmlPages = [
     '/index.html',
     '/pages/public/auth.html',

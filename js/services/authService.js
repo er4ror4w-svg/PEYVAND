@@ -163,6 +163,13 @@ export const UserService = {
     if (!adminUser || adminUser.role !== ROLES.ADMIN) {
       return { ok: false, error: 'فقط مدیر سامانه مجاز به تغییر وضعیت حساب کاربران است.' };
     }
+    const assigns = DataRepository.getAll('roleAssignments');
+    const roles = DataRepository.getAll('roles');
+    const targetAssign = assigns.find((a) => a.user_id === Number(targetUserId));
+    const targetRole = targetAssign ? roles.find((r) => r.id === targetAssign.role_id) : null;
+    if (targetRole && targetRole.slug === 'super_admin') {
+      return { ok: false, error: 'حساب مدیر ارشد (Super Admin) قابل غیرفعال‌سازی یا حذف نیست.' };
+    }
     if (Number(adminUser.id) === Number(targetUserId)) {
       return { ok: false, error: 'امکان غیرفعال‌سازی حساب کاربری خود مدیر سامانه وجود ندارد.' };
     }

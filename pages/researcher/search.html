@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جست‌وجوی پیشرفته مقالات — سامانه پیوند</title>
+  <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+<body data-page="search">
+  <div class="pv-app-shell">
+    <div id="pv-sidebar-mount"></div>
+    <div class="pv-main-wrapper">
+      <div id="pv-topbar-mount"></div>
+      <main class="pv-page-content">
+        <div class="pv-page-header">
+          <div>
+            <h1 class="pv-page-title">جست‌وجوی پیشرفته مقالات (FR-05)</h1>
+            <p class="pv-page-subtitle">جست‌وجوی چندمعیاره فارسی و انگلیسی با یکسان‌سازی ی/ک، فیلتر ترکیبی، ذخیره فیلترهای پرکاربرد و رعایت کامل حریم خصوصی</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="adv-save-preset-btn" class="pv-btn pv-btn-secondary">ذخیره فیلتر فعلی</button>
+            <a href="./papers.html" class="pv-btn pv-btn-primary">کتابخانه مقالات</a>
+          </div>
+        </div>
+
+        <!-- Saved Filter Presets Bar -->
+        <div id="adv-presets-bar" class="mb-3"></div>
+
+        <!-- Advanced Filters Card -->
+        <section class="pv-card mb-4" aria-label="فیلترهای جست‌وجوی پیشرفته">
+          <div class="pv-card-body">
+            <div class="pv-grid pv-grid-4 mb-3">
+              <div>
+                <label for="adv-q" class="pv-label">کلیدواژه، عنوان، DOI یا متن خلاصه</label>
+                <input type="search" id="adv-q" class="pv-input" placeholder="مثال: Transformer یا 10.48550 یا امنیت...">
+              </div>
+              <div>
+                <label for="adv-author" class="pv-label">نام نویسنده</label>
+                <input type="text" id="adv-author" class="pv-input" placeholder="مثال: Vaswani، He، Goodfellow...">
+              </div>
+              <div>
+                <label for="adv-category" class="pv-label">دسته‌بندی علمی</label>
+                <select id="adv-category" class="pv-select">
+                  <option value="">همه دسته‌بندی‌ها</option>
+                </select>
+              </div>
+              <div>
+                <label for="adv-status" class="pv-label">وضعیت مطالعه شما</label>
+                <select id="adv-status" class="pv-select">
+                  <option value="">همه وضعیت‌ها</option>
+                  <option value="QUEUED">در صف مطالعه</option>
+                  <option value="READING">در حال مطالعه</option>
+                  <option value="COMPLETED">تمام‌شده</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pv-grid pv-grid-4">
+              <div>
+                <label class="pv-label">بازه سال انتشار</label>
+                <div class="d-flex gap-1">
+                  <input type="number" id="adv-year-from" class="pv-input ltr-text" placeholder="از (مثلاً 2015)" min="1900" max="2027">
+                  <input type="number" id="adv-year-to" class="pv-input ltr-text" placeholder="تا (مثلاً 2026)" min="1900" max="2027">
+                </div>
+              </div>
+              <div>
+                <label for="adv-scope" class="pv-label">مالکیت و نشان‌گذاری</label>
+                <select id="adv-scope" class="pv-select">
+                  <option value="all">همه مقالات مجاز</option>
+                  <option value="owned">فقط مقالات من</option>
+                  <option value="shared">فقط اشتراکی با من</option>
+                  <option value="favorites">فقط مقالات نشان‌شده</option>
+                </select>
+              </div>
+              <div>
+                <label for="adv-has-summary" class="pv-label">وضعیت خلاصه رسمی</label>
+                <select id="adv-has-summary" class="pv-select">
+                  <option value="all">همه (با یا بدون خلاصه)</option>
+                  <option value="yes">فقط دارای خلاصه رسمی</option>
+                  <option value="no">فقط بدون خلاصه</option>
+                </select>
+              </div>
+              <div>
+                <label for="adv-sort" class="pv-label">مرتب‌سازی نتایج</label>
+                <select id="adv-sort" class="pv-select">
+                  <option value="newest">جدیدترین ثبت</option>
+                  <option value="popular">محبوب‌ترین</option>
+                  <option value="year_desc">سال انتشار (نزولی)</option>
+                  <option value="year_asc">سال انتشار (صعودی)</option>
+                  <option value="title_asc">عنوان (الفبایی)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex justify-between align-center flex-wrap gap-2 mt-3 pt-3" style="border-top:1px solid var(--pv-border);">
+              <div id="adv-results-count" class="text-sm fw-bold"></div>
+              <div class="d-flex align-center gap-2">
+                <div class="d-flex gap-1" id="adv-view-toggle"></div>
+                <button type="button" id="adv-clear-btn" class="pv-btn pv-btn-ghost pv-btn-sm">حذف همه فیلترها</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Container -->
+        <section class="pv-card">
+          <div class="pv-card-body pv-responsive-cards" id="adv-results-container"></div>
+        </section>
+        <div id="adv-pagination"></div>
+      </main>
+      <div id="pv-footer-mount"></div>
+    </div>
+  </div>
+
+  <script src="../../js/dist/seed-data.js"></script>
+  <script src="../../js/dist/peyvand-app.js"></script>
+</body>
+</html>

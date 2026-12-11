@@ -1,6 +1,8 @@
 /**
- * Controller for PG-03: Researcher Dashboard (Modern Emerald Academic SaaS Edition)
- * Duotone SVG icons, Emerald Charts, Progress Bar, Suggested Next Reads, Favorites & Recent Notes.
+ * Controller for PG-03: Redesigned Researcher Dashboard (Islamic-Academic Edition)
+ * 8 uniform clickable KPI cards, interactive animated donut chart with tooltip,
+ * searchable/sortable/paginated accessible papers table with mobile card view,
+ * Continue Reading, Suggested Reads, Recently Viewed, Favorites, Reading Lists, Shares & Activity.
  */
 
 import { StorageService, DataRepository } from '../core/storage.js';
@@ -11,16 +13,32 @@ import { ReadingProgressService, ReadingListService } from '../services/studySer
 import { SharingService } from '../services/collaborationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
 import { RecentViewService } from '../services/recentViewService.js';
+import { RbacService } from '../services/rbacService.js';
 import { I18n } from '../core/i18n.js';
-import { renderAppShell, renderEmptyState, Toast } from '../components/ui.js';
+import { AvatarService } from '../components/avatars.js';
+import {
+  renderAppShell,
+  renderEmptyState,
+  renderPagination,
+  Modal,
+  Toast
+} from '../components/ui.js';
 import { pvIcon } from '../components/icons.js';
 import { renderDonutChart, renderHorizontalBarChart } from '../components/charts.js';
-import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
+import { escapeHtml, formatPersianDateTime, normalizeText } from '../utils/helpers.js';
 
 (async function init() {
   await StorageService.init();
   const user = AccessControl.requireAuth(ROLES.USER);
   if (!user) return;
+
+  const tableState = {
+    search: '',
+    status: '',
+    sort: 'newest',
+    page: 1,
+    pageSize: 6
+  };
 
   function mountShell() {
     renderAppShell({
@@ -37,25 +55,82 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
     });
   }
 
+  function openQuickAddToList(paper) {
+    const myLists = ReadingListService.getMyLists(user.id);
+    if (myLists.length === 0) {
+      Toast.warning('ابتدا در صفحه فهرست‌های مطالعه یک فهرست ایجاد کنید.');
+      return;
+    }
+    Modal.open({
+      title: 'افزودن به فهرست مطالعه',
+      bodyHtml: `
+        <p class="text-sm mb-3">مقاله: <strong>${escapeHtml(paper.title)}</strong></p>
+        <div class="pv-form-group mb-0">
+          <label for="dash-list-sel" class="pv-label">انتخاب فهرست</label>
+          <select id="dash-list-sel" class="pv-select">
+            ${myLists.map((l) => `<option value="${l.id}">${escapeHtml(l.title)} (${l.items.length})</option>`).join('')}
+          </select>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="pv-btn pv-btn-secondary" id="dl-cancel">انصراف</button>
+        <button type="button" class="pv-btn pv-btn-primary" id="dl-ok">افزودن</button>
+      `,
+      onMount(overlay) {
+        overlay.querySelector('#dl-cancel').addEventListener('click', () => Modal.close());
+        overlay.querySelector('#dl-ok').addEventListener('click', () => {
+          const listId = Number(overlay.querySelector('#dash-list-sel').value);
+          const res = ReadingListService.addPaperToList(user, listId, paper.id);
+          if (res.ok) {
+            Toast.success('مقاله با موفقیت به فهرست اضافه شد.');
+            Modal.close();
+            renderDashboard();
+          } else {
+            Toast.warning(res.error);
+          }
+        });
+      }
+    });
+  }
+
   function renderDashboard() {
+    // 1. Welcome Banner with SVG Avatar & RBAC Role
+    const userRole = RbacService.getUserRole(user.id);
+    const avEl = document.getElementById('dash-welcome-avatar');
+    if (avEl) avEl.innerHTML = AvatarService.renderAvatar(user, 56);
+    const rolePill = document.getElementById('dash-role-pill');
+    if (rolePill) rolePill.textContent = userRole ? userRole.name : 'پژوهشگر فعال سامانه پیوند';
     const greetEl = document.getElementById('dash-greeting');
     if (greetEl) greetEl.textContent = I18n.t('dash_welcome', { name: user.full_name });
 
     const accessiblePapers = PaperService.getAccessiblePapers(user);
     const categories = new Map(CategoryService.getAll().map((c) => [c.id, c.name]));
+    const summarySet = new Set(DataRepository.getAll('summaries').map((s) => s.paper_id));
     const myLists = ReadingListService.getMyLists(user.id);
     const sharedWithMe = SharingService.getPapersSharedWithMe(user.id);
+    const activeSharesCount = DataRepository.getAll('shares').filter(
+      (s) => !s.is_revoked && (s.owner_id === user.id || s.recipient_id === user.id)
+    ).length;
     const favIds = new Set(FavoriteService.getIds(user.id));
+    const myLogs = DataRepository.getAll('activityLogs')
+      .filter((l) => l.user_id === user.id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     let queued = 0;
     let reading = 0;
     let completed = 0;
+    const readingPapers = [];
     const queuedPapers = [];
+    const statusMap = new Map();
+
     accessiblePapers.forEach((p) => {
       const st = ReadingProgressService.getStatus(user.id, p.id);
+      statusMap.set(p.id, st);
       if (st === READING_STATUS.COMPLETED) completed++;
-      else if (st === READING_STATUS.READING) reading++;
-      else {
+      else if (st === READING_STATUS.READING) {
+        reading++;
+        readingPapers.push(p);
+      } else {
         queued++;
         queuedPapers.push(p);
       }
@@ -64,126 +139,102 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
     const total = accessiblePapers.length;
     const pctDone = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-    // KPIs with Duotone SVG icons
-    document.getElementById('dash-kpis').innerHTML = `
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon primary">${pvIcon('books', 24)}</div>
-        <div>
-          <div class="pv-stat-value">${total}</div>
-          <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_total'))}</div>
-        </div>
-      </div>
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon queued">${pvIcon('clock', 24)}</div>
-        <div>
-          <div class="pv-stat-value" style="color:var(--pv-status-queued);">${queued}</div>
-          <div class="pv-stat-label">${escapeHtml(I18n.t('status_QUEUED'))}</div>
-        </div>
-      </div>
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon reading">${pvIcon('book-open', 24)}</div>
-        <div>
-          <div class="pv-stat-value" style="color:var(--pv-status-reading);">${reading}</div>
-          <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_reading'))}</div>
-        </div>
-      </div>
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon completed">${pvIcon('check-circle', 24)}</div>
-        <div>
-          <div class="pv-stat-value" style="color:var(--pv-status-completed);">${completed}</div>
-          <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_completed'))}</div>
-        </div>
-      </div>
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon gold">${pvIcon('star', 24)}</div>
-        <div>
-          <div class="pv-stat-value" style="color:var(--pv-gold);">${favIds.size}</div>
-          <div class="pv-stat-label">${escapeHtml(I18n.t('dash_kpi_favorites'))}</div>
-        </div>
-      </div>
-      <div class="pv-stat-card">
-        <div class="pv-stat-icon primary">${pvIcon('bookmark-simple', 24)}</div>
-        <div>
-          <div class="pv-stat-value">${myLists.length} / ${sharedWithMe.length}</div>
-          <div class="pv-stat-label">${escapeHtml(I18n.pick('فهرست‌ها / اشتراکی‌ها', 'Lists / Shared'))}</div>
-        </div>
-      </div>
-    `;
+    // 2. 8 Uniform Clickable KPI Cards
+    const kpiCards = [
+      { href: './papers.html', icon: 'books', iconCls: 'primary', val: total, label: 'کل مقالات قابل دسترس', color: 'var(--pv-primary)' },
+      { href: './papers.html?status=QUEUED', icon: 'clock', iconCls: 'queued', val: queued, label: 'در صف مطالعه', color: 'var(--pv-status-queued)' },
+      { href: './papers.html?status=READING', icon: 'book-open', iconCls: 'reading', val: reading, label: 'در حال مطالعه', color: 'var(--pv-status-reading)' },
+      { href: './papers.html?status=COMPLETED', icon: 'check-circle', iconCls: 'completed', val: completed, label: 'مقالات تکمیل‌شده', color: 'var(--pv-status-completed)' },
+      { href: './reading-lists.html', icon: 'bookmark-simple', iconCls: 'primary', val: myLists.length, label: 'فهرست‌های مطالعه', color: 'var(--pv-primary-dark)' },
+      { href: './collaboration.html', icon: 'share-network', iconCls: 'queued', val: activeSharesCount, label: 'اشتراک‌گذاری‌های فعال', color: 'var(--pv-status-queued)' },
+      { href: './papers.html?scope=favorites', icon: 'star', iconCls: 'gold', val: favIds.size, label: 'مقالات نشان‌شده', color: 'var(--pv-gold-dark)' },
+      { href: '#dash-activity-section', icon: 'chart-line-up', iconCls: 'completed', val: myLogs.length, label: 'فعالیت‌های اخیر', color: 'var(--pv-primary)' }
+    ];
 
-    // Overall Progress Bar + Emerald Donut Chart + Suggested Next Reads
-    const chartEl = document.getElementById('dash-progress-chart');
-    if (chartEl) {
-      let progWrap = document.getElementById('dash-overall-progress');
-      if (!progWrap) {
-        progWrap = document.createElement('div');
-        progWrap.id = 'dash-overall-progress';
-        progWrap.className = 'mb-3';
-        chartEl.parentElement.insertBefore(progWrap, chartEl);
-      }
+    document.getElementById('dash-kpis').innerHTML = kpiCards
+      .map(
+        (k) => `
+      <a href="${k.href}" class="pv-kpi-link">
+        <div class="pv-stat-icon ${k.iconCls}">${pvIcon(k.icon, 22)}</div>
+        <div style="min-width:0;">
+          <div class="pv-stat-value" style="color:${k.color};">${k.val}</div>
+          <div class="pv-stat-label">${escapeHtml(k.label)}</div>
+        </div>
+      </a>
+    `
+      )
+      .join('');
+
+    // 3. Interactive Donut Chart & Progress Bar + Category Chart
+    const progWrap = document.getElementById('dash-overall-progress');
+    if (progWrap) {
       progWrap.innerHTML = `
         <div class="d-flex justify-between align-center text-sm mb-1">
-          <span class="fw-bold">${escapeHtml(I18n.t('dash_progress_title'))}</span>
-          <span class="fw-bold" style="color:var(--pv-primary);">${pctDone}${I18n.pick('٪', '%')} (${completed}/${total})</span>
+          <span class="fw-bold">درصد پیشرفت کلی مطالعه</span>
+          <span class="fw-bold" style="color:var(--pv-primary);">${pctDone}٪ (${completed} از ${total})</span>
         </div>
         <div class="pv-progress">
           <div class="pv-progress-fill completed" style="width:${pctDone}%;"></div>
         </div>
       `;
-
-      renderDonutChart(
-        chartEl,
-        [
-          { label: I18n.t('status_QUEUED'), value: queued, color: '#0F766E' },
-          { label: I18n.t('status_READING'), value: reading, color: '#D97706' },
-          { label: I18n.t('status_COMPLETED'), value: completed, color: '#16A34A' }
-        ],
-        I18n.pick('مقاله', 'Papers')
-      );
-
-      // Suggested Next Reads strip below chart
-      let nextWrap = document.getElementById('dash-next-reads');
-      if (!nextWrap) {
-        nextWrap = document.createElement('div');
-        nextWrap.id = 'dash-next-reads';
-        nextWrap.className = 'mt-3 pt-3';
-        nextWrap.style.borderTop = '1px solid var(--pv-border)';
-        chartEl.parentElement.appendChild(nextWrap);
-      }
-      if (queuedPapers.length > 0) {
-        nextWrap.innerHTML = `
-          <div class="text-xs fw-bold mb-2 d-flex align-center gap-1" style="color:var(--pv-primary);">
-            ${pvIcon('target', 15)} <span>${escapeHtml(I18n.pick('پیشنهاد مطالعه بعدی (در صف)', 'Suggested Next Reads'))}</span>
-          </div>
-          ${queuedPapers
-            .slice(0, 2)
-            .map(
-              (p) => `
-            <a href="./paper-detail.html?id=${p.id}" class="d-flex justify-between align-center text-xs mb-1" style="padding:0.45rem 0.65rem;border-radius:var(--pv-radius-sm);background:var(--pv-surface-muted);color:var(--pv-text);">
-              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%;">${escapeHtml(p.title)}</span>
-              <span class="pv-badge pv-badge-queued">${p.publication_year}</span>
-            </a>
-          `
-            )
-            .join('')}
-        `;
-      } else {
-        nextWrap.innerHTML = '';
-      }
     }
 
-    // Recent papers with quick status dropdown
-    const recent = [...accessiblePapers]
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-      .slice(0, 5);
+    renderDonutChart(
+      document.getElementById('dash-progress-chart'),
+      [
+        { label: I18n.t('status_QUEUED'), value: queued, color: '#0F766E' },
+        { label: I18n.t('status_READING'), value: reading, color: '#C8A45D' },
+        { label: I18n.t('status_COMPLETED'), value: completed, color: '#16A34A' }
+      ],
+      I18n.pick('مقاله', 'Papers')
+    );
 
+    const catChartEl = document.getElementById('dash-category-chart');
+    if (catChartEl) {
+      const catCounts = new Map();
+      accessiblePapers.forEach((p) => {
+        const name = categories.get(p.category_id) || 'سایر';
+        catCounts.set(name, (catCounts.get(name) || 0) + 1);
+      });
+      const catRows = Array.from(catCounts.entries())
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+      renderHorizontalBarChart(catChartEl, catRows);
+    }
+
+    // 4. Interactive Accessible Papers Table (Search + Filter + Sort + Paginate + Inline Actions)
+    let filtered = [...accessiblePapers];
+    if (tableState.status) {
+      filtered = filtered.filter((p) => statusMap.get(p.id) === tableState.status);
+    }
+    if (tableState.search.trim()) {
+      const q = normalizeText(tableState.search);
+      filtered = filtered.filter((p) =>
+        normalizeText(`${p.title} ${p.authors} ${categories.get(p.category_id) || ''}`).includes(q)
+      );
+    }
+
+    if (tableState.sort === 'newest') filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    else if (tableState.sort === 'year_desc') filtered.sort((a, b) => b.publication_year - a.publication_year);
+    else if (tableState.sort === 'title_asc') filtered.sort((a, b) => a.title.localeCompare(b.title, 'fa'));
+    else if (tableState.sort === 'status') {
+      const rank = { READING: 1, QUEUED: 2, COMPLETED: 3 };
+      filtered.sort((a, b) => (rank[statusMap.get(a.id)] || 9) - (rank[statusMap.get(b.id)] || 9));
+    }
+
+    const startIdx = (tableState.page - 1) * tableState.pageSize;
+    const pageRows = filtered.slice(startIdx, startIdx + tableState.pageSize);
     const recentEl = document.getElementById('dash-recent-papers');
+    const pagEl = document.getElementById('dash-table-pagination');
+    if (pagEl) pagEl.innerHTML = '';
+
     if (recentEl) {
-      if (recent.length === 0) {
+      if (pageRows.length === 0) {
         recentEl.innerHTML = renderEmptyState({
           icon: 'file-pdf',
-          title: I18n.pick('هنوز مقاله‌ای ثبت نشده است', 'No papers added yet'),
-          description: I18n.pick('اولین مقاله پژوهشی خود را ثبت کنید تا چرخه مطالعه را آغاز نمایید.', 'Add your first research paper to get started.'),
-          actionHtml: `<a href="./paper-form.html" class="pv-btn pv-btn-primary pv-btn-sm">${escapeHtml(I18n.t('nav_paper_form'))}</a>`
+          title: 'مقاله‌ای با این فیلتر یافت نشد',
+          description: 'فیلتر جست‌وجو را تغییر دهید یا مقاله جدیدی ثبت کنید.',
+          actionHtml: '<a href="./paper-form.html" class="pv-btn pv-btn-primary pv-btn-sm">ثبت مقاله جدید</a>'
         });
       } else {
         recentEl.innerHTML = `
@@ -191,32 +242,46 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
             <table class="pv-table">
               <thead>
                 <tr>
-                  <th>${escapeHtml(I18n.pick('عنوان مقاله', 'Paper Title'))}</th>
-                  <th>${escapeHtml(I18n.pick('دسته‌بندی', 'Category'))}</th>
-                  <th>${escapeHtml(I18n.pick('وضعیت مطالعه شما', 'Your Status'))}</th>
-                  <th>${escapeHtml(I18n.pick('عملیات', 'Action'))}</th>
+                  <th>عنوان مقاله</th>
+                  <th>دسته‌بندی</th>
+                  <th>سال</th>
+                  <th>وضعیت مطالعه</th>
+                  <th style="width:44px;">نشان</th>
+                  <th>عملیات</th>
                 </tr>
               </thead>
               <tbody>
-                ${recent
+                ${pageRows
                   .map((p) => {
-                    const st = ReadingProgressService.getStatus(user.id, p.id);
+                    const st = statusMap.get(p.id);
+                    const isFav = favIds.has(p.id);
+                    const hasSum = summarySet.has(p.id);
                     return `
                       <tr>
-                        <td>
-                          <a href="./paper-detail.html?id=${p.id}" class="fw-bold">${escapeHtml(p.title)}</a>
-                          <div class="text-xs text-muted">${escapeHtml(p.authors)} (${p.publication_year})</div>
+                        <td data-label="عنوان مقاله">
+                          <a href="./paper-detail.html?id=${p.id}" class="fw-bold" style="display:block;line-height:1.45;">${escapeHtml(p.title)}</a>
+                          <div class="text-xs text-muted">${escapeHtml(p.authors)}</div>
+                          ${hasSum ? '<span class="pv-badge pv-badge-gold mt-1">دارای خلاصه</span>' : ''}
                         </td>
-                        <td><span class="pv-badge pv-badge-muted">${escapeHtml(categories.get(p.category_id) || '—')}</span></td>
-                        <td>
-                          <select class="pv-select pv-quick-status" data-paper-id="${p.id}" style="padding:0.3rem 0.5rem;font-size:0.8rem;min-width:130px;" aria-label="${escapeHtml(I18n.pick('تغییر سریع وضعیت', 'Quick status'))}">
-                            <option value="QUEUED" ${st === 'QUEUED' ? 'selected' : ''}>${escapeHtml(I18n.t('status_QUEUED'))}</option>
-                            <option value="READING" ${st === 'READING' ? 'selected' : ''}>${escapeHtml(I18n.t('status_READING'))}</option>
-                            <option value="COMPLETED" ${st === 'COMPLETED' ? 'selected' : ''}>${escapeHtml(I18n.t('status_COMPLETED'))}</option>
+                        <td data-label="دسته‌بندی"><span class="pv-badge pv-badge-muted">${escapeHtml(categories.get(p.category_id) || '—')}</span></td>
+                        <td data-label="سال" class="fw-bold text-sm">${p.publication_year}</td>
+                        <td data-label="وضعیت مطالعه">
+                          <select class="pv-select pv-quick-status" data-paper-id="${p.id}" style="padding:0.28rem 0.45rem;font-size:0.78rem;min-width:122px;" aria-label="تغییر سریع وضعیت">
+                            <option value="QUEUED" ${st === 'QUEUED' ? 'selected' : ''}>در صف مطالعه</option>
+                            <option value="READING" ${st === 'READING' ? 'selected' : ''}>در حال مطالعه</option>
+                            <option value="COMPLETED" ${st === 'COMPLETED' ? 'selected' : ''}>تمام‌شده</option>
                           </select>
                         </td>
-                        <td>
-                          <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.pick('میز کار', 'Open'))}</a>
+                        <td data-label="نشان">
+                          <button type="button" class="pv-fav-btn ${isFav ? 'active' : ''}" data-dash-fav="${p.id}" style="color:${isFav ? 'var(--pv-gold)' : 'var(--pv-text-muted)'};" aria-label="نشان‌گذاری">
+                            ${pvIcon(isFav ? 'star-fill' : 'star', 16)}
+                          </button>
+                        </td>
+                        <td data-label="عملیات">
+                          <div class="d-flex flex-wrap gap-1">
+                            <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-primary pv-btn-sm">میز کار</a>
+                            <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm btn-dash-list" data-pid="${p.id}" title="افزودن به فهرست">${pvIcon('bookmark-simple', 14)}</button>
+                          </div>
                         </td>
                       </tr>
                     `;
@@ -229,73 +294,193 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
 
         recentEl.querySelectorAll('.pv-quick-status').forEach((sel) => {
           sel.addEventListener('change', (e) => {
-            const pid = Number(e.target.dataset.paperId);
-            const res = ReadingProgressService.updateStatus(user, pid, e.target.value);
+            const res = ReadingProgressService.updateStatus(user, Number(e.target.dataset.paperId), e.target.value);
             if (res.ok) {
-              Toast.success(I18n.pick('وضعیت مطالعه شما به‌روزرسانی شد.', 'Reading status updated.'));
+              Toast.success('وضعیت مطالعه به‌روزرسانی شد.');
               renderDashboard();
-            } else {
-              Toast.error(res.error);
-            }
+            } else Toast.error(res.error);
           });
         });
+
+        recentEl.querySelectorAll('[data-dash-fav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const added = FavoriteService.toggle(user.id, Number(btn.dataset.dashFav));
+            Toast.info(added ? 'به علاقه‌مندی‌ها اضافه شد.' : 'از علاقه‌مندی‌ها حذف شد.');
+            renderDashboard();
+          });
+        });
+
+        recentEl.querySelectorAll('.btn-dash-list').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const paper = accessiblePapers.find((x) => x.id === Number(btn.dataset.pid));
+            if (paper) openQuickAddToList(paper);
+          });
+        });
+
+        if (pagEl && filtered.length > tableState.pageSize) {
+          pagEl.appendChild(
+            renderPagination({
+              currentPage: tableState.page,
+              totalItems: filtered.length,
+              pageSize: tableState.pageSize,
+              onPageChange: (next) => {
+                tableState.page = next;
+                renderDashboard();
+              }
+            })
+          );
+        }
       }
     }
 
-    // Category Distribution Bar Chart
-    const catChartEl = document.getElementById('dash-category-chart');
-    if (catChartEl) {
-      const catCounts = new Map();
-      accessiblePapers.forEach((p) => {
-        const name = categories.get(p.category_id) || I18n.pick('سایر', 'Other');
-        catCounts.set(name, (catCounts.get(name) || 0) + 1);
-      });
-      const catRows = Array.from(catCounts.entries())
-        .map(([label, value]) => ({ label, value }))
-        .sort((a, b) => b.value - a.value);
-      renderHorizontalBarChart(catChartEl, catRows);
+    // 5. Continue Reading (READING status)
+    const contEl = document.getElementById('dash-continue-reading');
+    if (contEl) {
+      if (readingPapers.length === 0) {
+        contEl.innerHTML = renderEmptyState({
+          icon: 'book-open',
+          title: 'مقاله‌ای در حال مطالعه ندارید',
+          description: 'وضعیت یکی از مقالات صف مطالعه را به «در حال مطالعه» تغییر دهید.'
+        });
+      } else {
+        contEl.innerHTML = readingPapers
+          .slice(0, 4)
+          .map(
+            (p) => `
+          <div class="d-flex justify-between align-center gap-2" style="padding:0.65rem 0;border-bottom:1px solid var(--pv-border);">
+            <div style="min-width:0;">
+              <a href="./paper-detail.html?id=${p.id}" class="fw-bold text-sm" style="display:block;">${escapeHtml(p.title)}</a>
+              <div class="text-xs text-muted">${escapeHtml(categories.get(p.category_id) || '—')} • ${p.publication_year}</div>
+            </div>
+            <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-primary pv-btn-sm">ادامه</a>
+          </div>
+        `
+          )
+          .join('');
+      }
     }
 
-    // Recently Viewed Papers (via RecentViewService)
+    // 6. Suggested Next Reads (QUEUED + preferred categories)
+    const sugEl = document.getElementById('dash-suggested-reads');
+    if (sugEl) {
+      if (queuedPapers.length === 0) {
+        sugEl.innerHTML = renderEmptyState({
+          icon: 'target',
+          title: 'صف مطالعه شما کامل شده است',
+          description: 'مقاله جدیدی ثبت کنید یا از کتابخانه مقالات اشتراکی بازدید کنید.'
+        });
+      } else {
+        sugEl.innerHTML = queuedPapers
+          .slice(0, 4)
+          .map(
+            (p) => `
+          <div class="d-flex justify-between align-center gap-2" style="padding:0.65rem 0;border-bottom:1px solid var(--pv-border);">
+            <div style="min-width:0;">
+              <a href="./paper-detail.html?id=${p.id}" class="fw-bold text-sm" style="display:block;">${escapeHtml(p.title)}</a>
+              <div class="text-xs text-muted">${escapeHtml(categories.get(p.category_id) || '—')} • ${escapeHtml(p.authors)}</div>
+            </div>
+            <a href="./paper-detail.html?id=${p.id}" class="pv-btn pv-btn-secondary pv-btn-sm">شروع</a>
+          </div>
+        `
+          )
+          .join('');
+      }
+    }
+
+    // 7. Recently Viewed Papers
     const rvEl = document.getElementById('dash-recent-views');
     if (rvEl) {
       const paperById = new Map(accessiblePapers.map((p) => [p.id, p]));
       const recentViewed = RecentViewService.getRecent(user.id)
         .map((entry) => ({ paper: paperById.get(entry.paperId), viewedAt: entry.viewedAt }))
         .filter((x) => Boolean(x.paper))
-        .slice(0, 5);
+        .slice(0, 4);
 
       if (recentViewed.length === 0) {
         rvEl.innerHTML = renderEmptyState({
           icon: 'clock',
-          title: I18n.pick('هنوز مقاله‌ای را اخیراً باز نکرده‌اید', 'No recently viewed papers'),
-          description: I18n.pick('با باز کردن هر مقاله از کتابخانه، دسترسی سریع به آن در اینجا ثبت می‌شود.', 'Papers you open will appear here for quick access.')
+          title: 'بازدید اخیری ثبت نشده است',
+          description: 'مقالاتی که باز می‌کنید اینجا نمایش داده می‌شوند.'
         });
       } else {
         rvEl.innerHTML = recentViewed
           .map(
             (item) => `
-            <div style="padding:0.6rem 0;border-bottom:1px solid var(--pv-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
-              <div style="min-width:0;">
-                <a href="./paper-detail.html?id=${item.paper.id}" class="fw-bold text-sm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.paper.title)}</a>
-                <div class="text-xs text-muted">${escapeHtml(categories.get(item.paper.category_id) || '—')} • ${escapeHtml(formatPersianDateTime(item.viewedAt))}</div>
-              </div>
-              <a href="./paper-detail.html?id=${item.paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.pick('ادامه', 'Open'))}</a>
+          <a href="./paper-detail.html?id=${item.paper.id}" class="d-flex justify-between align-center gap-2" style="padding:0.55rem 0;border-bottom:1px solid var(--pv-border);color:var(--pv-text);">
+            <div style="min-width:0;">
+              <div class="fw-bold text-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.paper.title)}</div>
+              <div class="text-xs text-muted">${escapeHtml(formatPersianDateTime(item.viewedAt))}</div>
             </div>
-          `
+            <span class="pv-badge pv-badge-muted">${item.paper.publication_year}</span>
+          </a>
+        `
           )
           .join('');
       }
     }
 
-    // Shared With Me List
+    // 8. Bookmarked Papers
+    const favEl = document.getElementById('dash-favorites-list');
+    if (favEl) {
+      const favPapers = accessiblePapers.filter((p) => favIds.has(p.id)).slice(0, 4);
+      if (favPapers.length === 0) {
+        favEl.innerHTML = renderEmptyState({
+          icon: 'star',
+          title: 'مقاله نشان‌شده‌ای ندارید',
+          description: 'با کلیک روی آیکون ستاره، مقالات کلیدی را نشان‌گذاری کنید.'
+        });
+      } else {
+        favEl.innerHTML = favPapers
+          .map(
+            (p) => `
+          <a href="./paper-detail.html?id=${p.id}" class="d-flex justify-between align-center gap-2" style="padding:0.55rem 0;border-bottom:1px solid var(--pv-border);color:var(--pv-text);">
+            <div style="min-width:0;">
+              <div class="fw-bold text-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.title)}</div>
+              <div class="text-xs text-muted">${escapeHtml(categories.get(p.category_id) || '—')}</div>
+            </div>
+            <span style="color:var(--pv-gold);">${pvIcon('star-fill', 15)}</span>
+          </a>
+        `
+          )
+          .join('');
+      }
+    }
+
+    // 9. Recent Reading Lists
+    const listsEl = document.getElementById('dash-reading-lists');
+    if (listsEl) {
+      if (myLists.length === 0) {
+        listsEl.innerHTML = renderEmptyState({
+          icon: 'bookmark-simple',
+          title: 'فهرست مطالعه‌ای نساخته‌اید',
+          actionHtml: '<a href="./reading-lists.html" class="pv-btn pv-btn-primary pv-btn-sm">ساخت فهرست</a>'
+        });
+      } else {
+        listsEl.innerHTML = myLists
+          .slice(0, 4)
+          .map(
+            (l) => `
+          <a href="./reading-lists.html" class="d-flex justify-between align-center gap-2" style="padding:0.55rem 0;border-bottom:1px solid var(--pv-border);color:var(--pv-text);">
+            <div style="min-width:0;">
+              <div class="fw-bold text-sm">${escapeHtml(l.title)}</div>
+              <div class="text-xs text-muted">${escapeHtml((l.description || '').slice(0, 48))}</div>
+            </div>
+            <span class="pv-badge pv-badge-primary">${l.items.length} مقاله</span>
+          </a>
+        `
+          )
+          .join('');
+      }
+    }
+
+    // 10. Shared With Me List
     const sharedEl = document.getElementById('dash-shared-list');
     if (sharedEl) {
       if (sharedWithMe.length === 0) {
         sharedEl.innerHTML = renderEmptyState({
           icon: 'share-network',
-          title: I18n.pick('هنوز مقاله‌ای با شما به اشتراک گذاشته نشده است', 'No papers shared with you yet'),
-          description: I18n.pick('مقالات اشتراکی سایر پژوهشگران و استاد راهنما در این بخش نمایش داده می‌شوند.', 'Papers shared by peers or advisors will appear here.')
+          title: 'مقاله‌ای با شما اشتراک‌گذاری نشده است',
+          description: 'مقالات اشتراکی سایر پژوهشگران و استاد راهنما در این بخش نمایش داده می‌شوند.'
         });
       } else {
         sharedEl.innerHTML = sharedWithMe
@@ -305,9 +490,9 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
             <div style="padding:0.65rem 0;border-bottom:1px solid var(--pv-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
               <div style="min-width:0;">
                 <a href="./paper-detail.html?id=${item.paper.id}" class="fw-bold text-sm">${escapeHtml(item.paper.title)}</a>
-                <div class="text-xs text-muted">${escapeHtml(I18n.pick('اشتراک از:', 'Shared by:'))} ${escapeHtml(item.ownerName)}</div>
+                <div class="text-xs text-muted">اشتراک از: ${escapeHtml(item.ownerName)}</div>
               </div>
-              <a href="./paper-detail.html?id=${item.paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">${escapeHtml(I18n.pick('مشاهده', 'View'))}</a>
+              <a href="./paper-detail.html?id=${item.paper.id}" class="pv-btn pv-btn-secondary pv-btn-sm">مشاهده</a>
             </div>
           `
           )
@@ -315,14 +500,9 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       }
     }
 
-    // Recent Activity Feed + Private Notes Preview
+    // 11. Activity Timeline + Private Notes Preview
     const actEl = document.getElementById('dash-timeline');
     if (actEl) {
-      const myLogs = DataRepository.getAll('activityLogs')
-        .filter((l) => l.user_id === user.id)
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-        .slice(0, 6);
-
       const myNotes = DataRepository.getAll('notes')
         .filter((n) => n.user_id === user.id)
         .sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at))
@@ -330,7 +510,7 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
 
       const notesHtml = myNotes.length
         ? `<div class="mb-3">
-            <div class="text-xs fw-bold mb-2 d-flex align-center gap-1" style="color:var(--pv-primary);">${pvIcon('lock', 14)} <span>${escapeHtml(I18n.t('dash_recent_notes'))}</span></div>
+            <div class="text-xs fw-bold mb-2 d-flex align-center gap-1" style="color:var(--pv-primary);">${pvIcon('lock', 14)} <span>آخرین یادداشت‌های خصوصی شما</span></div>
             ${myNotes
               .map(
                 (n) => `
@@ -346,8 +526,9 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
       actEl.innerHTML =
         notesHtml +
         (myLogs.length === 0
-          ? `<div class="text-sm text-muted">${escapeHtml(I18n.pick('فعالیتی ثبت نشده است.', 'No recent activity.'))}</div>`
+          ? '<div class="text-sm text-muted">فعالیتی ثبت نشده است.</div>'
           : myLogs
+              .slice(0, 5)
               .map(
                 (l) => `
               <div style="padding:0.55rem 0;border-bottom:1px solid var(--pv-border);">
@@ -360,6 +541,32 @@ import { escapeHtml, formatPersianDateTime } from '../utils/helpers.js';
     }
 
     I18n.translateDOM(document);
+  }
+
+  // Table filter/sort listeners
+  const tSearch = document.getElementById('dash-table-search');
+  const tStatus = document.getElementById('dash-table-status');
+  const tSort = document.getElementById('dash-table-sort');
+  if (tSearch) {
+    tSearch.addEventListener('input', (e) => {
+      tableState.search = e.target.value;
+      tableState.page = 1;
+      renderDashboard();
+    });
+  }
+  if (tStatus) {
+    tStatus.addEventListener('change', (e) => {
+      tableState.status = e.target.value;
+      tableState.page = 1;
+      renderDashboard();
+    });
+  }
+  if (tSort) {
+    tSort.addEventListener('change', (e) => {
+      tableState.sort = e.target.value;
+      tableState.page = 1;
+      renderDashboard();
+    });
   }
 
   mountShell();

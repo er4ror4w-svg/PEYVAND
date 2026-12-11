@@ -29,6 +29,9 @@ SEED_MAP = [
     ("shares", "shares.json"),
     ("comments", "comments.json"),
     ("activityLogs", "activity-logs.json"),
+    ("roles", "roles.json"),
+    ("roleAssignments", "role-assignments.json"),
+    ("rbacAuditLogs", "rbac-audit-logs.json"),
 ]
 
 # 1. Build js/dist/seed-data.js from the 12 official JSON files
@@ -64,7 +67,9 @@ SHARED_MODULES = [
     "js/services/studyService.js",
     "js/services/collaborationService.js",
     "js/services/reportService.js",
+    "js/services/rbacService.js",
     "js/components/icons.js",
+    "js/components/avatars.js",
     "js/components/charts.js",
     "js/components/ui.js",
 ]
@@ -82,6 +87,8 @@ PAGE_CONTROLLERS = [
     ("admin-dashboard", "js/pages/adminDashboardPage.js"),
     ("admin-moderation", "js/pages/adminModerationPage.js"),
     ("admin-reports", "js/pages/adminReportsPage.js"),
+    ("admin-roles", "js/pages/adminRolesPage.js"),
+    ("search", "js/pages/searchPage.js"),
 ]
 
 
@@ -162,6 +169,8 @@ parts.append("""
     I18n,
     FavoriteService,
     RecentViewService,
+    RbacService,
+    AvatarService,
     NotificationService,
     pvIcon,
     PEYVAND_PAGES
@@ -197,6 +206,8 @@ HTML_PAGE_MAP = {
     "pages/admin/dashboard.html": ("admin-dashboard", "../../"),
     "pages/admin/moderation.html": ("admin-moderation", "../../"),
     "pages/admin/reports.html": ("admin-reports", "../../"),
+    "pages/admin/roles.html": ("admin-roles", "../../"),
+    "pages/researcher/search.html": ("search", "../../"),
 }
 
 FONT_LINK = 'https://fonts.googleapis.com/css2?family=Estedad:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap'

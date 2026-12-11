@@ -15,8 +15,11 @@ import { NotificationService } from '../services/notificationService.js';
 import { FavoriteService } from '../services/favoriteService.js';
 import { RecentViewService } from '../services/recentViewService.js';
 import { pvIcon } from './icons.js';
+import { AvatarService } from './avatars.js';
+import { RbacService } from '../services/rbacService.js';
 
 const SIDEBAR_COLLAPSE_KEY = 'peyvand_sidebar_collapsed';
+const SEARCH_HISTORY_KEY = 'peyvand_search_history_v1';
 
 /* ---------- Initialize Theme, Language & Sidebar State Early ---------- */
 export function initGlobalPreferences() {
@@ -323,6 +326,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
   const researcherMenu = [
     { id: 'dashboard', label: I18n.t('nav_dashboard'), icon: 'squares-four', href: resolvePath('pages/researcher/dashboard.html') },
     { id: 'papers', label: I18n.t('nav_papers'), icon: 'books', href: resolvePath('pages/researcher/papers.html') },
+    { id: 'search', label: I18n.pick('جست‌وجوی پیشرفته', 'Advanced Search'), icon: 'magnifying-glass', href: resolvePath('pages/researcher/search.html') },
     { id: 'paper-form', label: I18n.t('nav_paper_form'), icon: 'file-plus', href: resolvePath('pages/researcher/paper-form.html') },
     { id: 'reading-lists', label: I18n.t('nav_reading_lists'), icon: 'bookmark-simple', href: resolvePath('pages/researcher/reading-lists.html') },
     {
@@ -337,7 +341,8 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
 
   const adminMenu = [
     { id: 'admin-dashboard', label: I18n.t('nav_admin_dashboard'), icon: 'squares-four', href: resolvePath('pages/admin/dashboard.html') },
-    { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'shield-check', href: resolvePath('pages/admin/moderation.html') },
+    { id: 'admin-moderation', label: I18n.t('nav_admin_moderation'), icon: 'users', href: resolvePath('pages/admin/moderation.html') },
+    { id: 'admin-roles', label: I18n.pick('نقش‌ها و سطح دسترسی', 'Roles & Permissions'), icon: 'shield-check', href: resolvePath('pages/admin/roles.html') },
     { id: 'admin-reports', label: I18n.t('nav_admin_reports'), icon: 'chart-line-up', href: resolvePath('pages/admin/reports.html') },
     { id: 'profile', label: I18n.t('nav_admin_profile'), icon: 'user-circle', href: resolvePath('pages/researcher/profile.html') }
   ];
@@ -383,10 +388,10 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
         </nav>
         <div class="pv-sidebar-footer">
           <div class="pv-user-mini">
-            <div class="pv-avatar">${escapeHtml(getInitials(user.full_name))}</div>
+            ${AvatarService.renderAvatar(user, 38)}
             <div class="pv-user-mini-info" style="min-width:0;">
               <div class="pv-user-mini-name">${escapeHtml(user.full_name)}</div>
-              <div class="pv-user-mini-role">${escapeHtml(I18n.t(`role_${user.role}`))}</div>
+              <div class="pv-user-mini-role">${escapeHtml((RbacService.getUserRole(user.id)?.name) || I18n.t(`role_${user.role}`))}</div>
             </div>
           </div>
           <button type="button" class="pv-btn pv-btn-secondary pv-btn-sm w-100" id="pv-logout-btn" title="${escapeHtml(I18n.t('nav_logout'))}">
@@ -482,7 +487,7 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
               aria-expanded="false"
               style="padding:0.25rem 0.5rem;border-radius:var(--pv-radius-pill);"
             >
-              <span class="pv-avatar" style="width:26px;height:26px;font-size:0.7rem;">${escapeHtml(getInitials(user.full_name))}</span>
+              ${AvatarService.renderAvatar(user, 28)}
               <span class="pv-btn-label" style="font-size:0.8rem;">${escapeHtml(user.full_name.split(' ')[0])}</span>
             </button>
             <div class="pv-dropdown-panel pv-profile-menu" id="pv-profile-menu" role="menu">
@@ -677,27 +682,88 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
     });
   }
 
-  // Global Quick Search
+  // Global Quick Search (Two-level: Instant Dropdown + Recent History + Enter -> Advanced Search)
   const qsInput = document.getElementById('pv-quick-search-input');
   const qsResults = document.getElementById('pv-quick-search-results');
   if (qsInput && qsResults) {
-    const runQuickSearch = () => {
-      const q = normalizeText(qsInput.value);
-      if (!q) {
+    const getSearchHistory = () => {
+      try {
+        const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    };
+    const pushSearchHistory = (term) => {
+      const clean = (term || '').trim();
+      if (clean.length < 2) return;
+      const list = getSearchHistory().filter((t) => t !== clean);
+      list.unshift(clean);
+      try {
+        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
+      } catch {
+        // ignore
+      }
+    };
+
+    let qsTimer = null;
+    const renderHistoryDropdown = () => {
+      const hist = getSearchHistory();
+      if (hist.length === 0) {
         qsResults.classList.remove('open');
         return;
       }
+      qsResults.innerHTML = `
+        <div class="pv-search-history">
+          <span class="text-xs text-muted" style="width:100%;">جست‌وجوهای اخیر:</span>
+          ${hist.map((h) => `<button type="button" class="pv-chip-btn pv-qs-hist-chip" data-term="${escapeHtml(h)}">${escapeHtml(h)}</button>`).join('')}
+        </div>
+        <a class="pv-qs-item" href="${resolvePath('pages/researcher/search.html')}">
+          <span class="text-xs fw-bold" style="color:var(--pv-primary);">باز کردن صفحه جست‌وجوی پیشرفته ←</span>
+          ${pvIcon('magnifying-glass', 14)}
+        </a>
+      `;
+      qsResults.querySelectorAll('.pv-qs-hist-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          qsInput.value = btn.dataset.term;
+          runQuickSearch();
+        });
+      });
+      qsResults.classList.add('open');
+    };
+
+    const runQuickSearch = () => {
+      const rawVal = qsInput.value.trim();
+      const q = normalizeText(rawVal);
+      if (!q) {
+        renderHistoryDropdown();
+        return;
+      }
+      const tokens = q.split(' ').filter(Boolean);
       const shares = DataRepository.getAll('shares').filter((s) => s.recipient_id === user.id && !s.is_revoked);
       const sharedIds = new Set(shares.map((s) => s.paper_id));
+      const catMap = new Map(DataRepository.getAll('categories').map((c) => [c.id, c.name]));
+      const summaryMap = new Map(DataRepository.getAll('summaries').map((s) => [s.paper_id, s]));
+
       const matchedPages = menu
         .filter((m) => normalizeText(`${m.label} ${m.id}`).includes(q))
         .slice(0, 3);
+
+      // Respect BR-01 & BR-04: ONLY accessible papers & public summaries (never private notes!)
       const papers = DataRepository.getAll('papers')
         .filter((p) => isAdmin || p.owner_id === user.id || sharedIds.has(p.id))
-        .filter((p) => normalizeText(`${p.title} ${p.authors} ${p.doi || ''}`).includes(q))
+        .filter((p) => {
+          const sum = summaryMap.get(p.id);
+          const hay = normalizeText(`${p.title} ${p.authors} ${p.doi || ''} ${catMap.get(p.category_id) || ''} ${sum?.summary_text || ''}`);
+          return tokens.every((tok) => hay.includes(tok));
+        })
         .slice(0, 5);
 
-      if (matchedPages.length === 0 && papers.length === 0) {
+      const matchedUsers = DataRepository.getAll('users')
+        .filter((u) => (isAdmin || u.is_active) && normalizeText(`${u.full_name} ${u.email}`).includes(q))
+        .slice(0, 2);
+
+      if (matchedPages.length === 0 && papers.length === 0 && matchedUsers.length === 0) {
         qsResults.innerHTML = `<div class="text-center text-muted text-sm" style="padding:0.9rem;">${escapeHtml(
           I18n.t('quick_search_empty')
         )}</div>`;
@@ -728,14 +794,47 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
           `
           )
           .join('');
-        qsResults.innerHTML = pageRows + paperRows;
+        const userRows = matchedUsers
+          .map(
+            (u) => `
+            <a class="pv-qs-item" href="${resolvePath(isAdmin ? 'pages/admin/moderation.html' : 'pages/researcher/collaboration.html')}">
+              <div class="d-flex align-center gap-2" style="min-width:0;">
+                ${AvatarService.renderAvatar(u, 24)}
+                <div style="min-width:0;">
+                  <div class="fw-bold text-xs">${escapeHtml(u.full_name)}</div>
+                  <div class="text-xs text-muted">${escapeHtml(I18n.pick('پژوهشگر سامانه', 'Platform Member'))}</div>
+                </div>
+              </div>
+              <span class="pv-badge pv-badge-muted">${pvIcon('users', 13)}</span>
+            </a>
+          `
+          )
+          .join('');
+        const advLink = `
+          <a class="pv-qs-item" href="${resolvePath(`pages/researcher/search.html?q=${encodeURIComponent(rawVal)}`)}">
+            <span class="text-xs fw-bold" style="color:var(--pv-primary);">جست‌وجوی پیشرفته برای «${escapeHtml(rawVal)}» (Enter) ←</span>
+            ${pvIcon('magnifying-glass', 14)}
+          </a>
+        `;
+        qsResults.innerHTML = pageRows + paperRows + userRows + advLink;
       }
       qsResults.classList.add('open');
     };
 
-    qsInput.addEventListener('input', runQuickSearch);
+    qsInput.addEventListener('input', () => {
+      clearTimeout(qsTimer);
+      qsTimer = setTimeout(runQuickSearch, 150);
+    });
     qsInput.addEventListener('focus', () => {
       if (qsInput.value.trim()) runQuickSearch();
+      else renderHistoryDropdown();
+    });
+    qsInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && qsInput.value.trim()) {
+        e.preventDefault();
+        pushSearchHistory(qsInput.value);
+        window.location.href = resolvePath(`pages/researcher/search.html?q=${encodeURIComponent(qsInput.value.trim())}`);
+      }
     });
     document.addEventListener('click', (e) => {
       if (!qsResults.contains(e.target) && e.target !== qsInput) {
@@ -776,6 +875,8 @@ export function renderAppShell({ user, activeNav, breadcrumbs = [], onLangChange
       NotificationService.reset();
       FavoriteService.clearAll();
       RecentViewService.clearAll();
+      AvatarService.clearAll();
+      try { localStorage.removeItem(SEARCH_HISTORY_KEY); } catch {}
       Toast.success(I18n.t('toast_reset_done'));
       setTimeout(() => window.location.reload(), 450);
     });

@@ -14,71 +14,141 @@
     <div class="pv-main-wrapper">
       <div id="pv-topbar-mount"></div>
       <main class="pv-page-content">
-        <div class="pv-page-header">
-          <div>
-            <h1 class="pv-page-title" id="dash-greeting">داشبورد پژوهشگر</h1>
-            <p class="pv-page-subtitle">نمای کلی کتابخانه مقالات، پیشرفت مطالعه و فعالیت‌های هم‌اندیشی شما</p>
+        <!-- 1. Islamic-Academic Welcome Banner -->
+        <section class="pv-islamic-banner mb-4" style="padding:1.35rem 1.5rem;" id="dash-welcome-banner" aria-label="خوشامدگویی پژوهشگر">
+          <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div class="d-flex align-center gap-3">
+              <div id="dash-welcome-avatar"></div>
+              <div>
+                <div class="d-flex align-center gap-2 mb-1">
+                  <span class="pv-live-dot"></span>
+                  <span class="text-xs" style="color:#A8D5B8;" id="dash-role-pill">پژوهشگر فعال سامانه پیوند</span>
+                </div>
+                <h1 class="mb-1" style="font-size:1.38rem;color:#FFFFFF;font-family:var(--pv-font-heading);" id="dash-greeting">داشبورد پژوهشگر</h1>
+                <p class="mb-0 text-sm" style="color:rgba(255,255,255,0.82);" id="dash-welcome-sub">نمای یکپارچه کتابخانه مقالات، پیشرفت مطالعه، فهرست‌ها و هم‌اندیشی پژوهشی شما</p>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="./paper-form.html" class="pv-btn pv-btn-primary">ثبت مقاله جدید</a>
+              <a href="./search.html" class="pv-btn pv-btn-secondary" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(200,164,93,0.4);">جست‌وجوی پیشرفته</a>
+              <a href="./reading-lists.html" class="pv-btn pv-btn-secondary" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(255,255,255,0.22);">فهرست‌های مطالعه</a>
+            </div>
           </div>
-          <div class="d-flex flex-wrap gap-2">
-            <a href="./paper-form.html" class="pv-btn pv-btn-primary">＋ ثبت مقاله جدید</a>
-            <a href="./reading-lists.html" class="pv-btn pv-btn-secondary">فهرست‌های مطالعه</a>
-          </div>
-        </div>
+        </section>
 
-        <!-- KPI Stats Grid -->
-        <section class="pv-grid pv-grid-4 mb-4" id="dash-kpis" aria-label="آمار کلی پژوهشگر"></section>
+        <!-- 2. 8 Uniform Clickable KPI Cards -->
+        <section class="pv-kpi-grid-8 mb-4" id="dash-kpis" aria-label="کارت‌های آماری داشبورد"></section>
 
-        <!-- Main 2-Column Area -->
-        <div class="pv-grid pv-grid-sidebar mb-4">
-          <!-- Recent Papers -->
-          <section class="pv-card">
-            <div class="pv-card-header">
-              <h2 class="pv-card-title">آخرین مقالات در دسترس شما</h2>
+        <!-- 3. 12-Column Core Row: Interactive Papers Table (8) + Study Analytics (4) -->
+        <div class="pv-grid-12 mb-4">
+          <section class="pv-card pv-col-8">
+            <div class="pv-card-header flex-wrap gap-2">
+              <div>
+                <h2 class="pv-card-title">آخرین مقالات در دسترس شما</h2>
+                <div class="text-xs text-muted">تغییر وضعیت مستقیم، نشان‌گذاری، مرتب‌سازی و جست‌وجو داخل جدول</div>
+              </div>
               <a href="./papers.html" class="pv-btn pv-btn-ghost pv-btn-sm">مشاهده همه مقالات ←</a>
             </div>
-            <div class="pv-card-body" id="dash-recent-papers"></div>
+            <div class="pv-card-body">
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <input type="search" id="dash-table-search" class="pv-input" style="flex:1;min-width:190px;" placeholder="جست‌وجو در عنوان یا نویسنده...">
+                <select id="dash-table-status" class="pv-select" style="width:auto;min-width:140px;" aria-label="فیلتر وضعیت جدول">
+                  <option value="">همه وضعیت‌ها</option>
+                  <option value="QUEUED">در صف مطالعه</option>
+                  <option value="READING">در حال مطالعه</option>
+                  <option value="COMPLETED">تمام‌شده</option>
+                </select>
+                <select id="dash-table-sort" class="pv-select" style="width:auto;min-width:145px;" aria-label="مرتب‌سازی جدول">
+                  <option value="newest">جدیدترین ثبت</option>
+                  <option value="year_desc">سال انتشار (جدیدتر)</option>
+                  <option value="title_asc">عنوان (الفبا)</option>
+                  <option value="status">وضعیت مطالعه</option>
+                </select>
+              </div>
+              <div class="pv-responsive-cards" id="dash-recent-papers"></div>
+              <div id="dash-table-pagination" class="mt-3"></div>
+            </div>
           </section>
 
-          <!-- Progress Chart -->
-          <section class="pv-card">
+          <div class="pv-col-4 d-flex flex-column gap-4">
+            <section class="pv-card">
+              <div class="pv-card-header">
+                <h2 class="pv-card-title">تحلیل و توزیع وضعیت مطالعه</h2>
+              </div>
+              <div class="pv-card-body">
+                <div id="dash-overall-progress" class="mb-3"></div>
+                <div id="dash-progress-chart"></div>
+              </div>
+            </section>
+
+            <section class="pv-card">
+              <div class="pv-card-header">
+                <h2 class="pv-card-title">توزیع موضوعی مقالات</h2>
+              </div>
+              <div class="pv-card-body" id="dash-category-chart"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 4. Continue Reading + Suggested Next Reads -->
+        <div class="pv-grid-12 mb-4">
+          <section class="pv-card pv-col-6">
             <div class="pv-card-header">
-              <h2 class="pv-card-title">توزیع وضعیت مطالعه شخصی</h2>
+              <h2 class="pv-card-title">ادامه مطالعه (در حال مطالعه)</h2>
+              <a href="./papers.html?status=READING" class="pv-btn pv-btn-ghost pv-btn-sm">مشاهده همه ←</a>
             </div>
-            <div class="pv-card-body" id="dash-progress-chart"></div>
+            <div class="pv-card-body" id="dash-continue-reading"></div>
+          </section>
+
+          <section class="pv-card pv-col-6">
+            <div class="pv-card-header">
+              <h2 class="pv-card-title">پیشنهادهای مطالعه بعدی</h2>
+              <a href="./papers.html?status=QUEUED" class="pv-btn pv-btn-ghost pv-btn-sm">مشاهده همه ←</a>
+            </div>
+            <div class="pv-card-body" id="dash-suggested-reads"></div>
           </section>
         </div>
 
-        <!-- Category Distribution & Recently Viewed Papers -->
-        <div class="pv-grid pv-grid-2 mb-4">
-          <section class="pv-card">
-            <div class="pv-card-header">
-              <h2 class="pv-card-title">توزیع موضوعی مقالات شما</h2>
-            </div>
-            <div class="pv-card-body" id="dash-category-chart"></div>
-          </section>
-
-          <section class="pv-card">
+        <!-- 5. Recently Viewed + Bookmarked + Reading Lists -->
+        <div class="pv-grid-12 mb-4">
+          <section class="pv-card pv-col-4">
             <div class="pv-card-header">
               <h2 class="pv-card-title">آخرین مقالات مشاهده‌شده</h2>
-              <a href="./papers.html" class="pv-btn pv-btn-ghost pv-btn-sm">کاوش کتابخانه ←</a>
+              <a href="./papers.html" class="pv-btn pv-btn-ghost pv-btn-sm">کتابخانه ←</a>
             </div>
             <div class="pv-card-body" id="dash-recent-views"></div>
           </section>
+
+          <section class="pv-card pv-col-4">
+            <div class="pv-card-header">
+              <h2 class="pv-card-title">مقالات نشان‌شده</h2>
+              <a href="./papers.html?scope=favorites" class="pv-btn pv-btn-ghost pv-btn-sm">مشاهده همه ←</a>
+            </div>
+            <div class="pv-card-body" id="dash-favorites-list"></div>
+          </section>
+
+          <section class="pv-card pv-col-4">
+            <div class="pv-card-header">
+              <h2 class="pv-card-title">فهرست‌های مطالعه اخیر</h2>
+              <a href="./reading-lists.html" class="pv-btn pv-btn-ghost pv-btn-sm">مدیریت ←</a>
+            </div>
+            <div class="pv-card-body" id="dash-reading-lists"></div>
+          </section>
         </div>
 
-        <!-- Second Row: Shared With Me + Activity Timeline -->
-        <div class="pv-grid pv-grid-2">
-          <section class="pv-card">
+        <!-- 6. Shared Papers + Recent Research Activity & Private Notes -->
+        <div class="pv-grid-12" id="dash-activity-section">
+          <section class="pv-card pv-col-6">
             <div class="pv-card-header">
-              <h2 class="pv-card-title">مقالات اشتراکی با من</h2>
+              <h2 class="pv-card-title">آخرین اشتراک‌گذاری‌ها</h2>
               <a href="./collaboration.html" class="pv-btn pv-btn-ghost pv-btn-sm">مرکز هم‌اندیشی ←</a>
             </div>
             <div class="pv-card-body" id="dash-shared-list"></div>
           </section>
 
-          <section class="pv-card">
+          <section class="pv-card pv-col-6">
             <div class="pv-card-header">
-              <h2 class="pv-card-title">آخرین فعالیت‌های پژوهشی</h2>
+              <h2 class="pv-card-title">فعالیت‌های پژوهشی و یادداشت‌های اخیر</h2>
             </div>
             <div class="pv-card-body" id="dash-timeline"></div>
           </section>
